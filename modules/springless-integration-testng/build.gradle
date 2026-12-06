@@ -1,5 +1,29 @@
+repositories {
+    maven {
+        url = 'https://mvn.mchv.eu/repository/mchv'
+        content {
+            includeGroup 'it.tdlight'
+        }
+    }
+}
+
 dependencies {
     implementation("dev.quokkify:rest-assured:$q4j")
     implementation("dev.quokkify:config:$q4j")
+    implementation(platform("it.tdlight:tdlight-java-bom:$tdlight"))
+    implementation("it.tdlight:tdlight-java")
+    runtimeOnly("it.tdlight:tdlight-natives::macos_arm64")
+    runtimeOnly("it.tdlight:tdlight-natives::linux_amd64_gnu_ssl3")
     testImplementation("dev.quokkify:testng:$q4j")
+    testImplementation("org.assertj:assertj-core:$assertJ")
+}
+
+tasks.register('telegramLogin', JavaExec) {
+    group = 'verification'
+    description = 'One-time interactive login of the Telegram test-environment user; saves the session.'
+    mainClass = 'io.starter.telegram.TelegramLogin'
+    classpath = sourceSets.main.runtimeClasspath
+    standardInput = System.in
+    workingDir = projectDir
+    jvmArgs '--enable-native-access=ALL-UNNAMED'
 }

@@ -25,6 +25,7 @@ ext {
     jakarta_persistence_api= '3.2.0'
     jackson = '3.2.3'
     q4j = '0.17.0'
+    tdlight = '3.5.9+td.1.8.68'
 }
 
 subprojects {
