@@ -118,7 +118,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RESULTS_PATH/build/allure-results"
-          printf 'Module=%s\n' "$MODULE_NAME" > "$RESULTS_PATH/build/allure-results/ci-env-fragment.properties"
+          printf '%s.Module=%s\n' "$MODULE_NAME" "$MODULE_NAME" > "$RESULTS_PATH/build/allure-results/ci-env-fragment.properties"
           rm -rf allure-artifact
           mkdir -p "allure-artifact/$RESULTS_PATH/build"
           cp -a "$RESULTS_PATH/build/allure-results" "allure-artifact/$RESULTS_PATH/build/"
@@ -202,7 +202,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RESULTS_PATH/build/allure-results"
-          printf 'Module=%s\n' "$MODULE_NAME" > "$RESULTS_PATH/build/allure-results/ci-env-fragment.properties"
+          printf '%s.Module=%s\n' "$MODULE_NAME" "$MODULE_NAME" > "$RESULTS_PATH/build/allure-results/ci-env-fragment.properties"
           rm -rf allure-artifact
           mkdir -p "allure-artifact/$RESULTS_PATH/build"
           cp -a "$RESULTS_PATH/build/allure-results" "allure-artifact/$RESULTS_PATH/build/"
