@@ -5,12 +5,12 @@ This runbook takes the bot from zero to running on a single Linux VPS behind Cad
 Throughout, `/opt/poe` is the example install directory, `poe.quokkify.dev` is a placeholder for your domain (it appears only in the Caddy block, `TELEGRAM_BOT_WEBHOOK` and the monitoring checks), and `<tag>` is a release tag such as `v1.2.3`.
 
 !!! note "What was tested"
-    `compose.prod.yml`, `deploy.sh` and `backup.sh` were exercised on a local Docker host (deploy, redeploy, rollback, backup with upload through rclone to a local S3 stand-in, `cryptcheck`). Steps marked **Not exercised** below use standard documented commands that were not run as part of this repository's verification; double-check them the first time.
+    The deploy, rollback, restore, restore drill, off-site restore, first-start recovery and password rotation steps below were run as written on a local Docker host, against locally built images in a local registry and a local S3 stand-in. Only the server-specific steps marked **Not exercised** (firewall and interactive `rclone config`) were not run; double-check them the first time.
 
 ## Prerequisites
 
 - Linux VPS with 4 GB RAM and root or sudo access.
-- Docker Engine with the Compose v2 plugin. `up --wait` is used together with a one-shot migrations service, so use Compose v2.20 or newer. (This is a recommendation: the repository's verification did not record the Compose version it ran on.)
+- Docker Engine with the Compose v2 plugin. `up --wait` is used together with a one-shot migrations service, so use Compose v2.20 or newer. (That minimum is a recommendation; the local verification ran on Docker Engine 29.10.1 with Compose 5.8.1.)
 - Caddy already installed and managed by systemd.
 - `flock` (util-linux), `curl`, `sha256sum` and `gzip` on the host. These are present on common distributions.
 - `rclone` on the host (see [rclone remotes](#rclone-remotes)).
@@ -40,15 +40,15 @@ Do not delete `.deployed-version` or `.deployed-version.previous`: they are the 
 
 Backups are written to `BACKUP_DIR`, a separate host directory outside the database volume (this runbook uses `/var/backups/poe`).
 
-!!! note "Not exercised"
-    Copying the directory. From a checkout of the release tag on your workstation:
+Create the directory, owned by the deploy user, then copy `tools/deploy/` from a checkout of the release tag on your workstation:
 
-    ```bash
-    git checkout <tag>
-    rsync -a --exclude test/ tools/deploy/ user@your-server:/opt/poe/
-    ```
+```bash
+sudo install -d -o "$USER" -g "$USER" -m 750 /opt/poe     # on the server
+git checkout <tag>                                        # on your workstation
+rsync -a --exclude test/ --exclude .env tools/deploy/ user@your-server:/opt/poe/
+```
 
-    Repeat the same command to update the scripts for a later release. It never touches `.env` or the `.deployed-version*` files, because they do not exist in the source directory.
+Repeat the same `rsync` to update the scripts for a later release. It never touches the server's `.env` or the `.deployed-version*` files.
 
 ## First-time setup
 
@@ -87,7 +87,7 @@ cp .env.example .env
 chmod 600 .env
 ```
 
-Generate every secret on the server and paste it into `.env`:
+Generate every secret on the server and paste it into `.env`. Run the `openssl` command once per value, so that every password is different:
 
 ```bash
 openssl rand -base64 32 | tr -d '/+='   # passwords: DATABASE_PASSWORD, MARIADB_ROOT_PASSWORD, MARIADB_PASSWORD, BACKUP_DB_PASSWORD
@@ -125,26 +125,28 @@ sudo install -d -o "$USER" -m 700 /var/backups/poe
 
 Backups are encrypted on the VPS before upload: an S3 remote holds the bucket, and a `crypt` remote wraps it. `BACKUP_RCLONE_REMOTE` is the name of the crypt remote.
 
+Install rclone from your distribution or rclone.org, create the bucket in your provider's console, then create the two remotes interactively as the user that runs the backups:
+
+```bash
+rclone config
+```
+
+- Create a remote of type `s3` for your provider (for example named `poe-s3`) with the endpoint and keys of a bucket-scoped access key.
+- Create a remote of type `crypt` (for example named `poe-crypt`) whose `remote` is `poe-s3:<bucket>`, with file name encryption on, and set both passwords (password and password2).
+
+Then set `BACKUP_RCLONE_REMOTE=poe-crypt` and `BACKUP_RCLONE_PATH=mariadb` in `.env`.
+
+Store both crypt passwords outside the VPS. If they are lost together with the server, every off-site copy is unreadable.
+
 !!! note "Not exercised"
-    Install rclone from your distribution or rclone.org, then create the two remotes interactively as the user that runs the backups:
+    The interactive `rclone config` dialogue was not run; the verification used an equivalent `rclone.conf` with the same two remote types.
 
-    ```bash
-    rclone config
-    ```
+Check the remote before relying on it:
 
-    - Create a remote of type `s3` for your provider (for example named `poe-s3`) with the endpoint and keys of a bucket-scoped access key.
-    - Create a remote of type `crypt` (for example named `poe-crypt`) whose `remote` is `poe-s3:<bucket>`, with file name encryption on, and set both passwords (password and password2).
-
-    Then set `BACKUP_RCLONE_REMOTE=poe-crypt` and `BACKUP_RCLONE_PATH=mariadb` in `.env`.
-
-    Store both crypt passwords outside the VPS. If they are lost together with the server, every off-site copy is unreadable. `rclone config show` prints the obscured passwords; `rclone reveal` turns them back into the plain ones if you need to record them.
-
-    Check the remote before relying on it:
-
-    ```bash
-    rclone mkdir "poe-crypt:mariadb"
-    rclone lsd "poe-crypt:"
-    ```
+```bash
+rclone mkdir "poe-crypt:mariadb"
+rclone lsd "poe-crypt:"
+```
 
 ### GHCR images
 
@@ -221,6 +223,28 @@ curl -s -o /dev/null -w '%{http_code}\n' https://poe.quokkify.dev/anything     #
 
 Then send the bot a message in Telegram.
 
+### If the first start fails
+
+MariaDB creates its users and passwords from `.env` only when the data volume is empty. If the first start failed, or you edited a password in `.env` after the first start, the database keeps the old credentials and the migrations or applications fail with `Access denied for user`:
+
+```bash
+cd /opt/poe
+export APP_VERSION="$(cat .deployed-version 2>/dev/null || echo <tag>)"
+docker compose -f compose.prod.yml --env-file .env logs migrations
+```
+
+Fix `.env`, then delete the database volume and deploy again:
+
+```bash
+docker compose -f compose.prod.yml --env-file .env down -v
+./deploy.sh <tag>
+```
+
+!!! danger
+    `down -v` deletes the database volume and everything in it. Use it only before real data exists, or after you have verified a dump you can restore (see [Restore](#restore)). To change a password on a running system with data, use [Rotating secrets](#rotating-secrets) instead.
+
+After `down -v`, `deploy.sh` sees no running database and treats the next run as a first deploy (it skips the pre-deploy backup).
+
 ### Nightly backup and monitoring
 
 Run one backup by hand first and check the result:
@@ -278,25 +302,37 @@ This is the same command with the previous tag. Rollback does not undo database 
 
 ### Roll back across a migration
 
-Migrations are forward-only, so an older application version may not work against the newer schema. Restore the dump that `deploy.sh` took just before the migrating deploy, then deploy the old tag:
+Migrations are forward-only, so an older application version may not work against the newer schema. Restore the dump that `deploy.sh` took just before the migrating deploy, then deploy the old tag.
+
+`.deployed-version.previous` is the right target only if the bad release was the last deploy. Check it, and pick the dump:
 
 ```bash
 cd /opt/poe
 export APP_VERSION="$(cat .deployed-version)"
-ls -1t /var/backups/poe/mariadb-*.sql.gz    # find the dump taken right before the bad deploy
+cat .deployed-version.previous         # the tag you are going back to
+ls -1t /var/backups/poe/mariadb-*.sql.gz | head -3
 ```
 
-Then follow [Restore from a local dump](#restore-from-a-local-dump), stopping the application containers first as described there, and finish with:
+The right dump is the newest one made before the bad deploy started (the pre-deploy backup; its UTC timestamp is just before the deploy). Everything written to the database after that dump is lost. Then run:
 
 ```bash
+DUMP=/var/backups/poe/mariadb-<timestamp>.sql.gz
+
+( cd "$(dirname "$DUMP")" && sha256sum -c "$(basename "$DUMP").sha256" )
+gzip -t "$DUMP"
+docker compose -f compose.prod.yml --env-file .env stop spring-telegram-webhook spring-webflux-aggregator
+{ echo 'DROP DATABASE IF EXISTS `mariadb`;'; gunzip -c "$DUMP"; } | MYSQL_PWD="$(grep '^MARIADB_ROOT_PASSWORD=' .env | cut -d= -f2-)" \
+  docker compose -f compose.prod.yml --env-file .env exec -T -e MYSQL_PWD mariadb mariadb -uroot
 ./deploy.sh "$(cat .deployed-version.previous)"
 ```
 
-Everything written to the database after that dump (new users, settings) is lost. Check the dump's timestamp against the time of the deploy before you restore.
+The last command starts the previous release against the restored database. Do not redeploy the current tag here. `deploy.sh` first takes another local backup, of the restored state.
 
 ## Restore
 
-The dump is a gzip-compressed `mariadb-dump --databases mariadb` file named `mariadb-<UTC timestamp>.sql.gz`, with a `.sha256` file next to it. It contains the schema, the data and the Flyway history, and not the database users: those live in MariaDB's system tables and stay as they are. The dump drops and recreates the tables it contains.
+The dump is a gzip-compressed `mariadb-dump --databases mariadb` file named `mariadb-<UTC timestamp>.sql.gz`, with a `.sha256` file next to it. It contains the schema, the data and the Flyway history, and not the database users: those live in MariaDB's system tables and stay as they are.
+
+The dump does not drop the database, so every restore first runs `DROP DATABASE IF EXISTS` in the same pipeline. Without it, tables added by a newer migration would survive the restore while `flyway_schema_history` goes back to the older state.
 
 Restores run as the MariaDB root user, which is reachable only from inside the container (`MARIADB_ROOT_HOST=localhost`). The password goes through the `MYSQL_PWD` environment variable, never through a command-line argument.
 
@@ -308,38 +344,42 @@ export APP_VERSION="$(cat .deployed-version)"
 DUMP=/var/backups/poe/mariadb-<timestamp>.sql.gz
 
 # 1. Verify the dump.
-( cd /var/backups/poe && sha256sum -c "$(basename "$DUMP").sha256" )
+( cd "$(dirname "$DUMP")" && sha256sum -c "$(basename "$DUMP").sha256" )
 gzip -t "$DUMP"
 
 # 2. Stop the applications so nothing writes during the restore. MariaDB keeps running.
 docker compose -f compose.prod.yml --env-file .env stop spring-telegram-webhook spring-webflux-aggregator
 
-# 3. Load the dump as root, inside the container.
-gunzip -c "$DUMP" | MYSQL_PWD="$(grep '^MARIADB_ROOT_PASSWORD=' .env | cut -d= -f2-)" \
+# 3. Drop the database and load the dump as root, inside the container.
+{ echo 'DROP DATABASE IF EXISTS `mariadb`;'; gunzip -c "$DUMP"; } | MYSQL_PWD="$(grep '^MARIADB_ROOT_PASSWORD=' .env | cut -d= -f2-)" \
   docker compose -f compose.prod.yml --env-file .env exec -T -e MYSQL_PWD mariadb mariadb -uroot
 
 # 4. Start everything again on the current tag.
 ./deploy.sh "$APP_VERSION"
 ```
 
-The `sha256sum -c` line must print `OK`. If the checksum or `gzip -t` fails, the dump is corrupt: use the previous one or the off-site copy.
+The `sha256sum -c` line must print `OK`. If the checksum or `gzip -t` fails, the dump is corrupt: use the previous one or the off-site copy. To go back to an older release, use [Roll back across a migration](#roll-back-across-a-migration) instead of step 4.
 
 ### Restore from off-site
 
-Use this when the VPS or its disk is gone, or every local dump is bad. Set up the server first (Docker, `.env`, rclone remotes with the same crypt passwords, copy of `tools/deploy/`), then fetch a dump:
-
-!!! note "Not exercised"
-    Restoring from the remote was not run in this repository's verification; the commands below are standard rclone usage, and the restore drill below is how you confirm them.
+Use this when the VPS or its disk is gone, or every local dump is bad. On a new server, set it up first (Docker, `.env`, rclone remotes with the same crypt passwords, a copy of `tools/deploy/`) and run the [first deploy](#first-deploy), so that MariaDB exists with its users. Then fetch and verify a dump into a private directory:
 
 ```bash
-mkdir -p /var/tmp/poe-restore && cd /var/tmp/poe-restore
-rclone ls "poe-crypt:mariadb"                                  # your BACKUP_RCLONE_REMOTE:BACKUP_RCLONE_PATH
-rclone copy "poe-crypt:mariadb" . --include "mariadb-<timestamp>.sql.gz*"
-sha256sum -c "mariadb-<timestamp>.sql.gz.sha256"
-gzip -t "mariadb-<timestamp>.sql.gz"
+cd /opt/poe
+export APP_VERSION="$(cat .deployed-version)"
+mkdir -m 700 /var/tmp/poe-restore
+( cd /var/tmp/poe-restore &&
+  rclone ls poe-crypt:mariadb &&
+  rclone copy poe-crypt:mariadb . --include "mariadb-<timestamp>.sql.gz*" &&
+  sha256sum -c "mariadb-<timestamp>.sql.gz.sha256" &&
+  gzip -t "mariadb-<timestamp>.sql.gz" )
 ```
 
-On a new server, do the [first deploy](#first-deploy) first so that MariaDB exists with its users, then load the dump with step 3 of [Restore from a local dump](#restore-from-a-local-dump), using this directory as `DUMP`. Redeploy with `./deploy.sh <tag>` afterwards.
+(`poe-crypt:mariadb` is `BACKUP_RCLONE_REMOTE:BACKUP_RCLONE_PATH` from `.env`.) Then load it exactly as in steps 2 to 4 of [Restore from a local dump](#restore-from-a-local-dump): stop the applications, run the `DROP DATABASE` pipeline with `DUMP=/var/tmp/poe-restore/mariadb-<timestamp>.sql.gz`, and start the stack with `./deploy.sh "$APP_VERSION"`. Finally delete the plaintext dump:
+
+```bash
+rm -rf /var/tmp/poe-restore
+```
 
 ## Restore drill
 
@@ -350,51 +390,69 @@ Targets: **RPO 24 h** (a daily backup) and **RTO 30 min** (from a decision to re
 ```bash
 cd /opt/poe
 export APP_VERSION="$(cat .deployed-version)"
-mkdir -p /var/tmp/poe-drill && cd /var/tmp/poe-drill
+MARIADB_IMAGE="$(awk '/image: mariadb/ { print $2 }' compose.prod.yml)"    # the production pin
+mkdir -m 700 /var/tmp/poe-drill
 
 # 1. Fetch the latest off-site dump and verify it.
-rclone ls "poe-crypt:mariadb"
-rclone copy "poe-crypt:mariadb" . --include "mariadb-<latest timestamp>.sql.gz*"
-sha256sum -c "mariadb-<latest timestamp>.sql.gz.sha256"
-gzip -t "mariadb-<latest timestamp>.sql.gz"
+( cd /var/tmp/poe-drill &&
+  rclone ls poe-crypt:mariadb &&
+  rclone copy poe-crypt:mariadb . --include "mariadb-<latest timestamp>.sql.gz*" &&
+  sha256sum -c "mariadb-<latest timestamp>.sql.gz.sha256" &&
+  gzip -t "mariadb-<latest timestamp>.sql.gz" )
 
 # 2. Start a scratch MariaDB (a throwaway password, no published ports).
-docker run -d --name poe-drill -e MARIADB_ROOT_PASSWORD=drill-only mariadb:11.4
-until docker exec -e MYSQL_PWD=drill-only poe-drill mariadb -uroot -e 'SELECT 1' >/dev/null 2>&1; do sleep 2; done
+docker run -d --name poe-drill -e MARIADB_ROOT_PASSWORD=drill-only "$MARIADB_IMAGE"
+# Wait over TCP: the temporary server of the image's init phase does not listen on TCP.
+until docker exec -e MYSQL_PWD=drill-only poe-drill mariadb -h 127.0.0.1 -uroot -e 'SELECT 1' >/dev/null 2>&1; do sleep 2; done
 
 # 3. Restore.
-gunzip -c "mariadb-<latest timestamp>.sql.gz" | docker exec -i -e MYSQL_PWD=drill-only poe-drill mariadb -uroot
+gunzip -c "/var/tmp/poe-drill/mariadb-<latest timestamp>.sql.gz" | docker exec -i -e MYSQL_PWD=drill-only poe-drill mariadb -uroot
 
 # 4. Check the Flyway version and the row counts.
 docker exec -e MYSQL_PWD=drill-only poe-drill mariadb -uroot mariadb -e \
   "SELECT version FROM flyway_schema_history WHERE success = 1 ORDER BY installed_rank DESC LIMIT 1; SELECT COUNT(*) AS users FROM users; SELECT COUNT(*) AS leagues FROM leagues;"
 
 # 5. The same checks against production, as root inside its container.
-cd /opt/poe
 MYSQL_PWD="$(grep '^MARIADB_ROOT_PASSWORD=' .env | cut -d= -f2-)" \
   docker compose -f compose.prod.yml --env-file .env exec -T -e MYSQL_PWD mariadb mariadb -uroot mariadb -e \
   "SELECT version FROM flyway_schema_history WHERE success = 1 ORDER BY installed_rank DESC LIMIT 1; SELECT COUNT(*) AS users FROM users; SELECT COUNT(*) AS leagues FROM leagues;"
 
-# 6. Clean up.
+# 6. Clean up, including the plaintext dump.
 docker rm -f poe-drill
 rm -rf /var/tmp/poe-drill
 ```
 
 The Flyway version must match production, and the row counts must match to within what changed since the dump was taken.
 
-Failure cases the drill should cover at least once:
+Run the steps one at a time on the server and stop at the first error: a failed checksum or download means the later steps are meaningless.
 
-- **Corrupt dump.** Damage a copy (`cp dump.sql.gz bad.sql.gz && printf x >> bad.sql.gz`): `gzip -t` and `sha256sum -c` must fail. Never load a dump that does not pass both.
-- **Unreachable remote.** Set a wrong `BACKUP_RCLONE_REMOTE` for one run (`BACKUP_RCLONE_REMOTE=nope ./backup.sh`): the script must exit non-zero with `rclone copy ... failed; local dumps are kept`, and no heartbeat is sent, so the monitor alerts after its grace time.
+Failure cases to see at least once:
 
-!!! note "Not exercised"
-    The off-site drill itself, and the failure cases against a real remote, were not run in this repository's verification. `backup.sh` was tested against a local S3 stand-in.
+- **Corrupt dump.** Damage a copy of a dump (and its checksum file) in a private directory. Both checks must fail, and a dump that fails either one is never loaded:
+
+    ```bash
+    mkdir -m 700 /var/tmp/poe-corrupt && cd /var/tmp/poe-corrupt
+    cp /var/backups/poe/mariadb-<timestamp>.sql.gz* .
+    printf 'x' | dd of=mariadb-<timestamp>.sql.gz bs=1 seek=60 conv=notrunc
+    sha256sum -c mariadb-<timestamp>.sql.gz.sha256     # FAILED
+    gzip -t mariadb-<timestamp>.sql.gz                 # uncompress failed
+    cd /opt/poe && rm -rf /var/tmp/poe-corrupt
+    ```
+
+- **Unreachable remote.** Set a wrong remote name for one run:
+
+    ```bash
+    BACKUP_RCLONE_REMOTE=nope ./backup.sh
+    echo $?
+    ```
+
+    The script prints `rclone copy to nope:mariadb failed; local dumps are kept`, exits non-zero, does not update `last-success` and sends no heartbeat, so the monitor alerts after its grace time.
 
 Record each drill here:
 
 | Date | Dump (timestamp) | Dump size | Measured time | Flyway version | Result |
 | --- | --- | --- | --- | --- | --- |
-| _go-live drill, to be recorded by the owner_ | | | | | |
+| _to be filled in by the owner at go-live_ | | | | | |
 
 ## Rotating secrets
 
@@ -413,24 +471,26 @@ Revoke the token in @BotFather (`/revoke`), put the new token in `.env` as `TELE
 
 ### Database passwords
 
-The new password must be set in the database first and then in `.env`, because MariaDB reads `.env` only on the first start. Example for the application user:
+MariaDB reads the passwords in `.env` only on the first start, so on a running system the password is changed in the database and in `.env`, then the stack is redeployed. The old password stops working immediately: the applications cannot open new database connections until the redeploy has finished, so expect a short outage. The redeploy also recreates the MariaDB container, because its environment changed; the data volume is kept.
+
+Example for the application user (`DATABASE_USER`, `DATABASE_PASSWORD`). The generated password contains only letters and digits, which keeps the SQL and `sed` quoting below safe. The commands are chained with `&&`, so a failed step stops the rest. `sed -i` here is the GNU form used on the server.
 
 ```bash
 cd /opt/poe
 export APP_VERSION="$(cat .deployed-version)"
+cp .env .env.bak
 DB_USER="$(grep '^DATABASE_USER=' .env | cut -d= -f2-)"
 NEW="$(openssl rand -base64 32 | tr -d '/+=')"
 printf "ALTER USER '%s'@'%%' IDENTIFIED BY '%s';\n" "$DB_USER" "$NEW" |
   MYSQL_PWD="$(grep '^MARIADB_ROOT_PASSWORD=' .env | cut -d= -f2-)" \
-  docker compose -f compose.prod.yml --env-file .env exec -T -e MYSQL_PWD mariadb mariadb -uroot
-echo "$NEW"    # put this value into .env as DATABASE_PASSWORD
-./deploy.sh "$(cat .deployed-version)"
+  docker compose -f compose.prod.yml --env-file .env exec -T -e MYSQL_PWD mariadb mariadb -uroot &&
+  sed -i "s/^DATABASE_PASSWORD=.*/DATABASE_PASSWORD=$NEW/" .env &&
+  ./deploy.sh "$(cat .deployed-version)"
 ```
 
-For the migrations user, read `MARIADB_USER` and update `MARIADB_PASSWORD`; for the backup user, read `BACKUP_DB_USER` and update `BACKUP_DB_PASSWORD`. The passwords generated with `tr -d '/+='` contain only letters and digits, which keeps the SQL quoting above safe.
+When the deploy has finished and the services are healthy, delete the old secrets: `rm .env.bak`. If the deploy fails, the old password is already invalid; fix the cause and run `./deploy.sh "$(cat .deployed-version)"` again.
 
-!!! note "Not exercised"
-    The password rotation command was not run in this repository's verification. Check it on a scratch container first if you are unsure. To rotate `MARIADB_ROOT_PASSWORD`, run `ALTER USER 'root'@'localhost' ...` the same way and then update `.env`.
+For the migrations user, use `MARIADB_USER` and `MARIADB_PASSWORD`; for the backup user, `BACKUP_DB_USER` and `BACKUP_DB_PASSWORD`, with the same steps. Rotating `MARIADB_ROOT_PASSWORD` is not covered here.
 
 ## Memory
 
