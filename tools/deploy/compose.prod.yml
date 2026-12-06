@@ -1,0 +1,126 @@
+# Production stack. Standalone (not layered on tools/docker/*.yml).
+# Run: docker compose -f tools/deploy/compose.prod.yml --env-file <path to .env> up -d --wait
+# Only the webhook is published, on loopback; a host reverse proxy terminates TLS.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  mariadb:
+    image: mariadb:11.4.14@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476
+    restart: unless-stopped
+    command: ["--innodb-buffer-pool-size=256M"]
+    mem_limit: ${MARIADB_MEM_LIMIT:-512m}
+    logging: *logging
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?MARIADB_ROOT_PASSWORD is required}
+      # No root@'%' in production: root is reachable only from inside the container.
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_DATABASE: ${MARIADB_DATABASE:-mariadb}
+      MARIADB_USER: ${MARIADB_USER:?MARIADB_USER is required}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?MARIADB_PASSWORD is required}
+      # Consumed by initdb/10-runtime-user.sh.
+      DATABASE_USER: ${DATABASE_USER:?DATABASE_USER is required}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?DATABASE_PASSWORD is required}
+      BACKUP_DB_USER: ${BACKUP_DB_USER:?BACKUP_DB_USER is required}
+      BACKUP_DB_PASSWORD: ${BACKUP_DB_PASSWORD:?BACKUP_DB_PASSWORD is required}
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  migrations:
+    image: ghcr.io/quokkify/path-of-exile-starter/migrations:${APP_VERSION:?APP_VERSION is required}
+    restart: "no"
+    logging: *logging
+    environment:
+      FLYWAY_BASELINE_ON_MIGRATE: "true"
+      FLYWAY_BASELINE_VERSION: "0"
+      FLYWAY_URL: jdbc:mariadb://mariadb:3306/${MARIADB_DATABASE:-mariadb}
+      FLYWAY_USER: ${MARIADB_USER:?MARIADB_USER is required}
+      FLYWAY_PASSWORD: ${MARIADB_PASSWORD:?MARIADB_PASSWORD is required}
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  spring-webflux-aggregator:
+    image: ghcr.io/quokkify/path-of-exile-starter/spring-webflux-aggregator:${APP_VERSION:?APP_VERSION is required}
+    restart: unless-stopped
+    mem_limit: ${A8R_MEM_LIMIT:-1g}
+    logging: *logging
+    environment:
+      DATABASE_HOST: ${DATABASE_HOST:-mariadb}
+      DATABASE_PORT: ${DATABASE_PORT:-3306}
+      DATABASE_USER: ${DATABASE_USER:?DATABASE_USER is required}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?DATABASE_PASSWORD is required}
+      HTTP_CONNECT_TIMEOUT_MS: ${HTTP_CONNECT_TIMEOUT_MS:-5000}
+      HTTP_RESPONSE_TIMEOUT_MS: ${HTTP_RESPONSE_TIMEOUT_MS:-30000}
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      migrations:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "busybox",
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://localhost:8080/health/ping",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  spring-telegram-webhook:
+    image: ghcr.io/quokkify/path-of-exile-starter/spring-telegram-webhook:${APP_VERSION:?APP_VERSION is required}
+    restart: unless-stopped
+    mem_limit: ${WEBHOOK_MEM_LIMIT:-512m}
+    logging: *logging
+    ports: ["127.0.0.1:5050:5050"]
+    environment:
+      DATABASE_HOST: ${DATABASE_HOST:-mariadb}
+      DATABASE_PORT: ${DATABASE_PORT:-3306}
+      DATABASE_USER: ${DATABASE_USER:?DATABASE_USER is required}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?DATABASE_PASSWORD is required}
+      A8R_BASE_URL: http://spring-webflux-aggregator:8080
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?TELEGRAM_BOT_TOKEN is required}
+      TELEGRAM_BOT_WEBHOOK: ${TELEGRAM_BOT_WEBHOOK:?TELEGRAM_BOT_WEBHOOK is required}
+      TELEGRAM_BOT_SECRET_TOKEN: ${TELEGRAM_BOT_SECRET_TOKEN:?TELEGRAM_BOT_SECRET_TOKEN is required}
+      TELEGRAM_BASE_URL: ${TELEGRAM_BASE_URL:-https://api.telegram.org}
+      HTTP_CONNECT_TIMEOUT_MS: ${HTTP_CONNECT_TIMEOUT_MS:-5000}
+      HTTP_RESPONSE_TIMEOUT_MS: ${HTTP_RESPONSE_TIMEOUT_MS:-30000}
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      migrations:
+        condition: service_completed_successfully
+      spring-webflux-aggregator:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "busybox",
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://localhost:5050/health/ping",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+volumes:
+  mariadb_data:
