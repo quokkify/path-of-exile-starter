@@ -7,6 +7,7 @@
 # Environment:
 #   DEPLOY_DIR            directory with compose.prod.yml, .env and backup.sh (default: tools/deploy)
 #   MINIO_ENDPOINT        S3 endpoint as seen by rclone (default: http://127.0.0.1:9000)
+#   SMOKE_APP_VERSION     image tag used to start the stack (.env may leave APP_VERSION empty)
 #   SMOKE_MINIO_PORT      host port published by test/minio-compose.yml (default: 9000)
 set -euo pipefail
 
@@ -25,6 +26,8 @@ export BACKUP_RCLONE_PATH="mariadb"
 
 minio() { docker compose -f "$TEST_DIR/minio-compose.yml" "$@"; }
 prod() { docker compose -f "$DEPLOY_DIR/compose.prod.yml" --env-file "$DEPLOY_DIR/.env" "$@"; }
+# .env may leave APP_VERSION empty (backup.sh must cope); starting the stack needs an image tag.
+prod_up() { APP_VERSION="${SMOKE_APP_VERSION:?set SMOKE_APP_VERSION to a locally available image tag}" prod "$@"; }
 
 cleanup() {
   minio down -v >/dev/null 2>&1 || true
@@ -153,11 +156,61 @@ retentionKeepsNewest() {
     fail retentionKeepsNewest "expected only the new dump, found: $left"
     return
   fi
+  if [ -n "$(find "$dir" -maxdepth 1 -name '*2020*')" ]; then
+    fail retentionKeepsNewest "old .sha256 sidecars were not pruned"
+    return
+  fi
   if ! gzip -t "$left"; then
     fail retentionKeepsNewest "surviving dump is not valid"
     return
   fi
   pass retentionKeepsNewest
+}
+
+localOnly() {
+  local dir="$WORK/local" before_objects after_objects before_success rc=0
+  mkdir -p "$dir"
+  if ! run_backup "$dir" >"$WORK/local.out" 2>&1; then
+    fail localOnly "initial backup failed: $(cat "$WORK/local.out")"
+    return
+  fi
+  sleep 1
+  before_objects="$(rclone lsf -R "poes3:$MINIO_BUCKET" | wc -l | tr -d ' ')"
+  before_success="$(cat "$dir/last-success")"
+  run_backup "$dir" --local-only >"$WORK/local.out" 2>&1 || rc=$?
+  after_objects="$(rclone lsf -R "poes3:$MINIO_BUCKET" | wc -l | tr -d ' ')"
+  if [ "$rc" -ne 0 ]; then
+    fail localOnly "backup.sh --local-only exited $rc: $(cat "$WORK/local.out")"
+    return
+  fi
+  if [ "$after_objects" != "$before_objects" ]; then
+    fail localOnly "remote objects changed from $before_objects to $after_objects"
+    return
+  fi
+  if [ "$(cat "$dir/last-success")" != "$before_success" ]; then
+    fail localOnly "last-success was modified"
+    return
+  fi
+  if [ ! -f "$dir/last-local-success" ]; then
+    fail localOnly "last-local-success not written"
+    return
+  fi
+  pass localOnly
+}
+
+failedDump() {
+  local dir="$WORK/faildump" rc=0
+  mkdir -p "$dir"
+  BACKUP_DB_PASSWORD=wrong-password run_backup "$dir" >"$WORK/fail.out" 2>&1 || rc=$?
+  if [ "$rc" -eq 0 ]; then
+    fail failedDump "backup.sh succeeded with a wrong password"
+    return
+  fi
+  if [ -n "$(find "$dir" -maxdepth 1 \( -name '*.partial' -o -name 'mariadb-*.sql.gz*' \))" ]; then
+    fail failedDump "dump or partial left behind: $(ls "$dir")"
+    return
+  fi
+  pass failedDump
 }
 
 corruptDumpDetected() {
@@ -176,8 +229,8 @@ corruptDumpDetected() {
   pass corruptDumpDetected
 }
 
-prod up -d --wait mariadb >/dev/null
-prod run --rm migrations >/dev/null
+prod_up up -d --wait mariadb >/dev/null
+prod_up run --rm migrations >/dev/null
 write_rclone_config
 minio up -d >/dev/null 2>&1
 wait_for_minio
@@ -186,6 +239,8 @@ rclone mkdir "poes3:$MINIO_BUCKET"
 happyPath
 remoteDown
 retentionKeepsNewest
+localOnly
+failedDump
 corruptDumpDetected
 
 if [ "$failures" -ne 0 ]; then

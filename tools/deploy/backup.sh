@@ -63,9 +63,19 @@ fi
 # Bounded retries keep an unreachable remote from stalling the run for tens of minutes.
 rclone_opts=(--retries 2 --low-level-retries 3 --contimeout 30s)
 
+# compose.prod.yml requires APP_VERSION for the whole file, but exec does not depend on the tag.
+if [ -z "${APP_VERSION:-}" ]; then
+  APP_VERSION="$(cat .deployed-version 2>/dev/null || true)"
+fi
+export APP_VERSION="${APP_VERSION:-unset}"
+
 compose() { docker compose -f compose.prod.yml --env-file .env "$@"; }
 
 mkdir -p "$BACKUP_DIR"
+
+command -v flock >/dev/null || die "flock not found"
+exec 9>"$BACKUP_DIR/.backup.lock"
+flock -n 9 || die "another backup is running"
 
 timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
 name="mariadb-${timestamp}.sql.gz"
@@ -77,6 +87,8 @@ cleanup_partials() { rm -f -- "$partial" "$sidecar_partial"; }
 trap cleanup_partials EXIT
 
 [ ! -e "$final" ] || die "$name already exists; wait a second and retry"
+# noclobber: never write into a partial that another run created.
+(set -C; : >"$partial") || die "$name.partial already exists"
 
 # Stale partials from a crashed run; recent ones may belong to a run still in progress.
 find "$BACKUP_DIR" -maxdepth 1 -name 'mariadb-*.partial' -mmin +1440 -exec rm -f -- {} +
@@ -89,6 +101,7 @@ done
 if [ -n "$last_dump" ]; then
   needed_kb=$(($(wc -c <"$last_dump") * 2 / 1024 + 1))
   available_kb="$(df -Pk "$BACKUP_DIR" | awk 'NR == 2 { print $4 }')"
+  [[ "$available_kb" =~ ^[0-9]+$ ]] || die "cannot read free disk space of $BACKUP_DIR"
   if [ "$available_kb" -lt "$needed_kb" ]; then
     die "not enough free disk space in $BACKUP_DIR: ${available_kb} KB free, ${needed_kb} KB needed (twice the last dump)"
   fi
@@ -105,7 +118,7 @@ MYSQL_PWD="$BACKUP_DB_PASSWORD" compose exec -T -e MYSQL_PWD mariadb \
 
 # 3. Verify, checksum, then publish under the final name (sidecar first, so a dump never lacks one).
 gzip -t "$partial" || die "dump failed gzip verification"
-[ "$(wc -c <"$partial")" -gt 100 ] || die "dump is suspiciously small"
+gzip -dc "$partial" | tail -n 1 | grep -q '^-- Dump completed' || die "dump has no completion trailer"
 checksum="$(sha256sum "$partial" | awk '{ print $1 }')"
 printf '%s  %s\n' "$checksum" "$name" >"$sidecar_partial"
 mv -- "$sidecar_partial" "$final.sha256"
@@ -130,14 +143,19 @@ find "$BACKUP_DIR" -maxdepth 1 -name 'mariadb-*.sql.gz' ! -name "$name" \
     rm -f -- "$old" "$old.sha256"
   done
 if [ "$local_only" -eq 0 ]; then
-  rclone delete "${rclone_opts[@]}" "$remote" --min-age "${BACKUP_REMOTE_RETENTION_DAYS}d" ||
+  rclone delete "${rclone_opts[@]}" "$remote" --min-age "${BACKUP_REMOTE_RETENTION_DAYS}d" \
+    --include 'mariadb-*.sql.gz' --include 'mariadb-*.sql.gz.sha256' ||
     die "remote retention on $remote failed"
 fi
 
-# 6. Record success and ping the dead-man's-switch monitor, if configured.
-date -u +%Y-%m-%dT%H:%M:%SZ >"$BACKUP_DIR/last-success"
-if [ -n "${BACKUP_HEARTBEAT_URL:-}" ]; then
-  # Not fatal: the backup itself succeeded, and a missed ping makes the monitor alert anyway.
-  curl -fsS --max-time 30 -o /dev/null "$BACKUP_HEARTBEAT_URL" || log "WARNING: heartbeat ping failed"
+# 6. Record success. Local-only runs (pre-deploy) must not reset the off-site dead-man's switch.
+if [ "$local_only" -eq 1 ]; then
+  date -u +%Y-%m-%dT%H:%M:%SZ >"$BACKUP_DIR/last-local-success"
+else
+  date -u +%Y-%m-%dT%H:%M:%SZ >"$BACKUP_DIR/last-success"
+  if [ -n "${BACKUP_HEARTBEAT_URL:-}" ]; then
+    # Not fatal: the backup itself succeeded, and a missed ping makes the monitor alert anyway.
+    curl -fsS --max-time 30 -o /dev/null "$BACKUP_HEARTBEAT_URL" || log "WARNING: heartbeat ping failed"
+  fi
 fi
 log "done"
