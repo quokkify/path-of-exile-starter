@@ -63,7 +63,7 @@ public class WebhookServiceTest {
   }
 
   @Test(description = "Registration posts url and secret_token as JSON to setWebhook")
-  void sendsUrlAndSecretInJsonBody() throws Exception {
+  void sendsUrlAndSecretInJsonBody() {
     WebhookService service = service(respond(HttpStatus.OK, "{\"ok\":true,\"result\":true}"), TIMEOUT);
 
     service.register();
@@ -102,12 +102,23 @@ public class WebhookServiceTest {
         .satisfies(WebhookServiceTest::assertNoLeak);
   }
 
+  @Test(description = "ok=false with an empty description still fails registration")
+  void okFalseWithEmptyDescriptionFails() {
+    WebhookService service = service(respond(HttpStatus.OK, "{\"ok\":false,\"description\":\"\"}"), TIMEOUT);
+
+    assertThatThrownBy(service::register)
+        .isInstanceOf(WebhookRegistrationException.class)
+        .hasMessageStartingWith("Telegram setWebhook rejected")
+        .satisfies(WebhookServiceTest::assertNoLeak);
+  }
+
   @Test(description = "No response within timeout fails registration promptly", timeOut = 2000)
   void timeoutFails() {
     WebhookService service = service(request -> Mono.never(), Duration.ofMillis(200));
 
     assertThatThrownBy(service::register)
         .isInstanceOf(WebhookRegistrationException.class)
+        .hasMessageStartingWith("Telegram setWebhook failed")
         .satisfies(WebhookServiceTest::assertNoLeak);
   }
 
@@ -118,6 +129,7 @@ public class WebhookServiceTest {
 
     assertThatThrownBy(service::register)
         .isInstanceOf(WebhookRegistrationException.class)
+        .hasMessageStartingWith("Telegram setWebhook failed")
         .satisfies(WebhookServiceTest::assertNoLeak);
   }
 }

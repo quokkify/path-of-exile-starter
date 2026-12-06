@@ -2,6 +2,7 @@ package io.starter.service;
 
 import java.time.Duration;
 import java.util.Map;
+import java.util.Optional;
 
 import io.starter.client.HttpTimeouts;
 import io.starter.config.BotConfig;
@@ -46,28 +47,32 @@ public class WebhookService {
   }
 
   public void register() {
-    String description;
+    Optional<String> failure;
     try {
-      description = client.post()
+      failure = client.post()
+          // concatenated, not a URI template: a template would encode ':' as %3A
           .uri(uri -> uri.path("/bot" + botToken + "/setWebhook").build())
           .bodyValue(Map.of("url", webhookUrl, "secret_token", secret.value()))
           .exchangeToMono(response -> response.bodyToMono(String.class).defaultIfEmpty("")
-              .map(body -> parse(response.statusCode().is2xxSuccessful(), response.statusCode().value(), body)))
+              .map(body -> failureReason(response.statusCode().is2xxSuccessful(),
+                  response.statusCode().value(), body)))
           .block(timeout);
-    } catch (WebhookRegistrationException e) {
-      throw e;
     } catch (RuntimeException e) {
+      Throwable root = e;
+      while (root.getCause() != null) {
+        root = root.getCause();
+      }
       throw new WebhookRegistrationException(
-          "Telegram setWebhook failed: " + e.getClass().getSimpleName());
+          "Telegram setWebhook failed: " + root.getClass().getSimpleName());
     }
-    if (description == null || !description.isEmpty()) {
-      throw new WebhookRegistrationException(
-          "Telegram setWebhook rejected: " + (description == null ? "no response" : description));
+    if (failure == null || failure.isPresent()) {
+      throw new WebhookRegistrationException("Telegram setWebhook rejected: "
+          + (failure == null ? "no response" : failure.get()));
     }
     log.info("Telegram webhook registered");
   }
 
-  private static String parse(boolean httpOk, int status, String body) {
+  private static Optional<String> failureReason(boolean httpOk, int status, String body) {
     boolean ok = false;
     String description = null;
     try {
@@ -78,8 +83,8 @@ public class WebhookService {
       // non-JSON body: treated as failure below without echoing it
     }
     if (httpOk && ok) {
-      return "";
+      return Optional.empty();
     }
-    return description != null ? description : "HTTP " + status;
+    return Optional.of(description == null || description.isBlank() ? "HTTP " + status : description);
   }
 }
