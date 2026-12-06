@@ -1,32 +1,85 @@
 package io.starter.service;
 
+import java.time.Duration;
+import java.util.Map;
+
 import io.starter.client.HttpTimeouts;
 import io.starter.config.BotConfig;
 import io.starter.config.third_party.TelegramConfig;
+import io.starter.security.WebhookSecret;
 
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 @Service
+@Slf4j
 public class WebhookService {
 
-  private static final String WEBHOOK = "/bot%s/setWebhook?url=%s";
+  private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
   private final WebClient client;
+  private final String botToken;
+  private final String webhookUrl;
+  private final WebhookSecret secret;
+  private final Duration timeout;
 
-  public WebhookService() {
-    this.client = WebClient.builder()
-        .clientConnector(new ReactorClientHttpConnector(HttpTimeouts.defaults()))
-        .baseUrl(TelegramConfig.BASE_URL)
-        .build();
+  @Autowired
+  public WebhookService(WebhookSecret secret) {
+    this(WebClient.builder()
+            .clientConnector(new ReactorClientHttpConnector(HttpTimeouts.defaults()))
+            .baseUrl(TelegramConfig.BASE_URL)
+            .build(),
+        BotConfig.TOKEN, BotConfig.WEBHOOK, secret, HttpTimeouts.responseTimeout());
   }
 
-  public void assignToken() {
-    client.post()
-        .uri(WEBHOOK.formatted(BotConfig.TOKEN, BotConfig.WEBHOOK))
-        .retrieve()
-        .toBodilessEntity()
-        .subscribe();
+  public WebhookService(WebClient client, String botToken, String webhookUrl, WebhookSecret secret, Duration timeout) {
+    this.client = client;
+    this.botToken = botToken;
+    this.webhookUrl = webhookUrl;
+    this.secret = secret;
+    this.timeout = timeout;
+  }
+
+  public void register() {
+    String description;
+    try {
+      description = client.post()
+          .uri(uri -> uri.path("/bot" + botToken + "/setWebhook").build())
+          .bodyValue(Map.of("url", webhookUrl, "secret_token", secret.value()))
+          .exchangeToMono(response -> response.bodyToMono(String.class).defaultIfEmpty("")
+              .map(body -> parse(response.statusCode().is2xxSuccessful(), response.statusCode().value(), body)))
+          .block(timeout);
+    } catch (WebhookRegistrationException e) {
+      throw e;
+    } catch (RuntimeException e) {
+      throw new WebhookRegistrationException(
+          "Telegram setWebhook failed: " + e.getClass().getSimpleName());
+    }
+    if (description == null || !description.isEmpty()) {
+      throw new WebhookRegistrationException(
+          "Telegram setWebhook rejected: " + (description == null ? "no response" : description));
+    }
+    log.info("Telegram webhook registered");
+  }
+
+  private static String parse(boolean httpOk, int status, String body) {
+    boolean ok = false;
+    String description = null;
+    try {
+      JsonNode json = MAPPER.readTree(body);
+      ok = json.path("ok").asBoolean(false);
+      description = json.path("description").asString(null);
+    } catch (RuntimeException e) {
+      // non-JSON body: treated as failure below without echoing it
+    }
+    if (httpOk && ok) {
+      return "";
+    }
+    return description != null ? description : "HTTP " + status;
   }
 }
