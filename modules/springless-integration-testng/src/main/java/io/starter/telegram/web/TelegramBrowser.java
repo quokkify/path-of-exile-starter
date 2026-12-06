@@ -18,8 +18,8 @@ public final class TelegramBrowser {
 
   public static final Duration SESSION_TIMEOUT = Duration.ofSeconds(30);
 
-  static final String CHAT_LIST = "#chatlist-container, .chatlist";
-  static final String LOGIN_SCREEN = ".page-sign, .page-signQR";
+  static final String CHAT_LIST = "#chatlist-container, .chatlist, #page-chats";
+  static final String LOGIN_SCREEN = "#auth-flow-root canvas, #auth-flow-root input";
 
   private static final Duration POLL = Duration.ofMillis(500);
 

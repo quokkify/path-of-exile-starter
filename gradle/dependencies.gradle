@@ -27,6 +27,8 @@ ext {
     q4j = '0.17.0'
     tdlight = '3.5.9+td.1.8.68'
     selenide = '7.19.3'
+    // q4j 0.17.0 resolves Allure 3.1.1 at runtime; allure-selenide must match it, not $allure
+    allureSelenide = '3.1.1'
 }
 
 subprojects {

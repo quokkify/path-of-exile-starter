@@ -11,9 +11,11 @@ dependencies {
     runtimeOnly("it.tdlight:tdlight-natives::$tdlightNatives")
     implementation("dev.quokkify:selenide:$q4j")
     implementation("com.codeborne:selenide:$selenide")
+    // PageSteps extends AbstractSteps from q4j testng; q4j selenide declares it compileOnly too
+    compileOnly("dev.quokkify:testng:$q4j")
     testImplementation("dev.quokkify:testng:$q4j")
     testImplementation("org.assertj:assertj-core:$assertJ")
-    testImplementation("io.qameta.allure:allure-selenide:$allure")
+    testImplementation("io.qameta.allure:allure-selenide:$allureSelenide")
 }
 
 def telegramE2eGroup = 'telegram-e2e'
