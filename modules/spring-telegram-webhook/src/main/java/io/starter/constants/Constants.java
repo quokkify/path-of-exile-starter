@@ -8,7 +8,7 @@ public class Constants {
     public static final String QUESTION = "What options do you want to choose ?";
     public static final String WELCOME = """
         %s
-        Greetings, Exile **%s**!
+        Greetings, Exile *%s*!
         I will tell you the most profitable ways to earn your first Divine.
         """;
   }
