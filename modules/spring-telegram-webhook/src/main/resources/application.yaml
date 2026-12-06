@@ -2,6 +2,9 @@ server:
   port: 5050
 
 spring:
+  main:
+    web-application-type: reactive
+
   config:
     import: classpath:divination-recipes.yaml
 
