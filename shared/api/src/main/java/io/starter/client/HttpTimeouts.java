@@ -21,10 +21,26 @@ public final class HttpTimeouts {
 
   public static HttpClient defaults() {
     HttpTimeoutConfiguration config = ConfigCache.getOrCreate(HttpTimeoutConfiguration.class);
-    return apply(HttpClient.create(), Duration.ofMillis(config.connectTimeoutMs()), responseTimeout());
+    return apply(HttpClient.create(), connectTimeout(config.connectTimeoutMs()),
+        responseTimeout(config.responseTimeoutMs()));
   }
 
   public static Duration responseTimeout() {
-    return Duration.ofMillis(ConfigCache.getOrCreate(HttpTimeoutConfiguration.class).responseTimeoutMs());
+    return responseTimeout(ConfigCache.getOrCreate(HttpTimeoutConfiguration.class).responseTimeoutMs());
+  }
+
+  static Duration connectTimeout(long millis) {
+    if (millis <= 0 || millis > Integer.MAX_VALUE) {
+      throw new IllegalStateException(
+          "HTTP_CONNECT_TIMEOUT_MS must be between 1 and " + Integer.MAX_VALUE + " milliseconds");
+    }
+    return Duration.ofMillis(millis);
+  }
+
+  static Duration responseTimeout(long millis) {
+    if (millis <= 0) {
+      throw new IllegalStateException("HTTP_RESPONSE_TIMEOUT_MS must be greater than 0 milliseconds");
+    }
+    return Duration.ofMillis(millis);
   }
 }

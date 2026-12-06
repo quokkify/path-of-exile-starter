@@ -34,8 +34,8 @@ public class WebhookControllerTest {
   @BeforeMethod
   void setUp() {
     telegram = mock(Telegram.class);
-    WebhookController controller =
-        new WebhookController(telegram, new TelegramJsonConfig().telegramObjectMapper(), WebhookSecret.of(SECRET));
+    WebhookController controller = new WebhookController(
+        telegram, new TelegramJsonConfig().telegramObjectMapper(), WebhookSecret.of(SECRET));
     client =
         WebTestClient.bindToController(controller)
             .httpMessageCodecs(c -> c.defaultCodecs().maxInMemorySize(LIMIT))
@@ -67,6 +67,22 @@ public class WebhookControllerTest {
   void oversizedBodyIs413() {
     client.post().uri("/").header(HEADER, SECRET).contentType(MediaType.APPLICATION_JSON)
         .bodyValue(new byte[LIMIT + 1]).exchange().expectStatus().isEqualTo(413);
+    verifyNoInteractions(telegram);
+  }
+
+  @Test(description = "Malformed JSON with a valid secret is acknowledged and not consumed")
+  void malformedJsonIs200WithoutConsuming() {
+    client.post().uri("/").header(HEADER, SECRET).contentType(MediaType.APPLICATION_JSON)
+        .bodyValue("{not json").exchange().expectStatus().isOk();
+    verifyNoInteractions(telegram);
+  }
+
+  @Test(description = "Update without a message is acknowledged and not consumed")
+  void updateWithoutMessageIs200WithoutConsuming() {
+    client.post().uri("/").header(HEADER, SECRET).contentType(MediaType.APPLICATION_JSON)
+        .bodyValue("{\"update_id\":7,\"edited_message\":{\"message_id\":2,\"date\":1,"
+            + "\"chat\":{\"id\":3,\"type\":\"private\"}}}")
+        .exchange().expectStatus().isOk();
     verifyNoInteractions(telegram);
   }
 }

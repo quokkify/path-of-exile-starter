@@ -25,7 +25,10 @@ public class DatabaseHealthProbe {
     return Mono.fromCallable(() -> jdbcTemplate.queryForObject("SELECT 1", Integer.class) != null)
         .subscribeOn(Schedulers.boundedElastic())
         .timeout(TIMEOUT)
-        .doOnError(e -> LOG.warn("database health probe failed", e))
+        .doOnError(e -> {
+          LOG.warn("database health probe failed: {}", e.toString());
+          LOG.debug("database health probe failure details", e);
+        })
         .onErrorReturn(false);
   }
 }
