@@ -1,7 +1,8 @@
 # Production readiness for a single VPS — design
 
 Date: 2026-12-06
-Status: approved by owner (2026-12-06)
+Status: approved by owner (2026-12-06); revised the same day after reviewing the issue backlog
+(see "Related issues")
 
 ## Intent
 
@@ -34,8 +35,27 @@ way to ship a tagged version, and backups that survive the loss of the VPS.
    bot that receives nothing.
 6. A release tag produces versioned container images in GHCR; the server runs exactly those images.
 7. Deploy and rollback are one command each; a database dump is taken before every deploy.
-8. Daily backups exist locally and off-site, and the restore procedure has been executed once.
+8. Daily backups exist locally and off-site (encrypted, checksummed), and the restore procedure has
+   been executed and timed once.
 9. The local development loop (`docker compose up` with ngrok and mock-server) keeps working.
+10. Migrations run as a schema-owning user; the applications run as a user that can only read and
+    write rows.
+
+## Related issues
+
+| Issue | Covered here | Closes? |
+| --- | --- | --- |
+| #144 MariaDB backup | all of it: schedule, encrypted off-site copy, checksums, safe retention, failure signalling, RPO/RTO, timed restore drill | Yes, after the owner's go-live restore drill |
+| #958 VPS hardening | items 1–5 (secrets, split DB users, prod compose, CI images, deploy/rollback, limits, restart, log rotation), timeouts from item 6 | No: retry/backoff/Retry-After, errors masked as empty data, honest readiness, overlapping sync, graceful shutdown stay open. Update its checklist |
+| #1064 webhook | items 1–2 (secret token, checked registration with timeout, no token/secret/full update in logs) and the body-size limit from item 5 | No: `update_id` idempotency stays open. Update its checklist |
+| #1062 roadmap | stage 1 progress | No (tracker) |
+
+`#1063`, `#1065`, `#1066` are not addressed; the aggregator health change stays inside the existing
+endpoint so that #1066 can later align it with Actuator.
+
+Exception to #958's forward-only rule: `V1_1__grant_access.sql` is rewritten (see PR 1). No
+production database exists yet, and the original statement resets the `root` password to `root`
+on every fresh database, so it cannot be kept.
 
 ## Non-goals
 
@@ -116,11 +136,19 @@ the server (rejected: slow, memory-hungry Gradle build on a shared 4 GB host).
    timeout, checks the HTTP status and the Telegram `ok` field, logs the Telegram `description`
    on failure (never the token or the URL containing it), and throws so the application does not
    start. Also fixes `AppSpringConfig.setWebhook()` returning `null` as a `Runnable`.
-3. **Database credentials from the environment.**
+3. **Database credentials from the environment, two users.**
    - Both `application.yaml` files use `${DATABASE_USER}` / `${DATABASE_PASSWORD}` with no
      defaults, so a missing value fails startup.
-   - The application user is created by the MariaDB image (`MARIADB_USER`/`MARIADB_PASSWORD`,
-     privileges on the `mariadb` database only). Flyway runs as that same user.
+   - Migration user: created by the MariaDB image from `MARIADB_USER`/`MARIADB_PASSWORD`, with all
+     privileges on the `mariadb` database only. Flyway runs as this user.
+   - Runtime user: created on first database start by an init script
+     `tools/deploy/initdb/10-runtime-user.sh` (mounted into `/docker-entrypoint-initdb.d` by both
+     the dev override and the prod compose), from `DATABASE_USER`/`DATABASE_PASSWORD`, with
+     `SELECT, INSERT, UPDATE, DELETE` on `mariadb.*` only. Hibernate `ddl-auto: validate` needs
+     nothing more. The same script creates the backup user (`BACKUP_DB_USER`/`BACKUP_DB_PASSWORD`,
+     grants in PR 3).
+   - Init scripts run only on an empty volume; changing a password later is an `ALTER USER` step
+     in the runbook.
    - `V1_1__grant_access.sql` is reduced to a no-op statement (kept so the version sequence is
      unchanged). Existing local databases fail Flyway validation on the changed checksum; the
      documented fix is `docker compose down -v`, which also covers the MariaDB 11.2 → 11.4 change
@@ -136,9 +164,18 @@ the server (rejected: slow, memory-hungry Gradle build on a shared 4 GB host).
    and also when a trivial DB query fails. The `TODO` is removed.
 7. **Swallowed exceptions.** The two `catch ... ignored` sites log at `warn` with context, keeping
    their current fallback behavior.
-8. **Dev and CI config follow the new required settings.** `docker-compose.override.yml` and the
+8. **Webhook input limits and logging (#1064 item 5, partly).** Request bodies above 256 KB are
+   rejected with `413` before deserialization. The controller no longer logs the full `Update`
+   (today `log.warn(..., update)`); it logs the update id and type only.
+9. **Dev and CI config follow the new required settings.** `docker-compose.override.yml` and the
    CI compose path provide `DATABASE_USER`, `DATABASE_PASSWORD`, `MARIADB_*`, and
    `TELEGRAM_BOT_SECRET_TOKEN` development values.
+10. **CI webhook registration goes to MockServer.** With fail-fast registration, the CI webhook
+    container (no real bot token) would no longer start. `docker-compose.ci.yml` sets
+    `TELEGRAM_BASE_URL` to the mock-server and a dummy token, and a new expectation under
+    `tools/environment/mock/expectations/telegram/` answers `setWebhook` with
+    `{"ok":true,"result":true}`. The `Tests` workflow already starts mock-server with profile
+    `mock`.
 
 Acceptance: unit tests for the secret-token check (valid, wrong, missing header) and for
 fail-fast registration (non-2xx, `ok:false`, timeout); the existing `Tests` workflow is green;
@@ -148,8 +185,12 @@ local `docker compose up` with ngrok still delivers a message end to end.
 
 1. **Dockerfile.**
    - The runtime stage runs as a dedicated non-root user.
-   - Default `JAVA_TOOL_OPTIONS` uses `-XX:MaxRAMPercentage=75` instead of fixed `-Xmx`; the
-     dev override keeps its existing variable so local behavior can still be tuned.
+   - Default `JAVA_TOOL_OPTIONS` uses `-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError`
+     instead of fixed `-Xmx`, so an OOM restarts the container instead of leaving a broken JVM;
+     the dev override keeps its existing variable so local behavior can still be tuned.
+   - A root `.dockerignore` keeps `.git`, `**/local_resources/` and `*.env` out of the build
+     context (#958 item 1). It must not exclude `modules/*/build/libs/app.jar`, which the
+     `prebuilt` stage copies.
 2. **MariaDB LTS.** Move to the 11.4 LTS line, pinned by digest like the other images (Renovate
    keeps it current).
 3. **Migrations image.** A small image `FROM flyway/flyway` with
@@ -196,13 +237,28 @@ healthy; `docker compose ps` shows only `127.0.0.1:5050` bound; containers run a
    the resulting service status. Rollback is the same command with the previous tag.
    Migrations are forward-only: rolling back across a release that added a migration means
    restoring the pre-deploy dump, which the runbook spells out.
-2. **`tools/deploy/backup.sh`** (runs on the host).
-   - `mariadb-dump --single-transaction` through `docker compose exec`, gzip, a timestamped file
-     in a host backup directory set in `.env`, local retention (default 14 days).
-   - Then an off-site copy with `rclone` installed on the host. The remote is configured once in
-     the host's `rclone.conf` (credentials live there, not in `.env`); `.env` holds only the
-     remote and path names, so B2, R2 or any S3 provider works without code changes.
-   - Non-zero exit on any failure. Run daily from cron.
+2. **`tools/deploy/backup.sh`** (runs on the host; closes #144).
+   - Targets: RPO 24 h (daily run), RTO 30 min, measured in the restore drill. Retention 14 daily
+     dumps locally, 30 off-site.
+   - Before dumping, check free disk space against the size of the last dump times two; fail if
+     short.
+   - `mariadb-dump --single-transaction` through `docker compose exec`, run as a dedicated backup
+     user created by the same init script (`SELECT, LOCK TABLES, SHOW VIEW, EVENT, TRIGGER` on
+     `mariadb.*`). Its password is in `.env` and reaches the client through an option file or
+     environment variable, never a command-line argument.
+   - gzip into a temporary file, verify with `gzip -t`, write a `.sha256` next to it, then rename
+     into the timestamped final name. A partial dump never looks complete.
+   - Off-site copy with `rclone` installed on the host, through a `crypt` remote wrapping the S3
+     remote, so copies are encrypted outside the VPS. Both remotes and the crypt keys live in the
+     host's `rclone.conf`. The runbook tells the owner to store the crypt passwords outside the
+     VPS, because losing them makes the off-site copies unreadable. `.env` holds only the remote
+     and path names. After upload, `rclone cryptcheck` verifies the copy.
+   - Retention prunes only after a new dump has been created, verified and uploaded, and never
+     removes the newest verified dump.
+   - Any failure exits non-zero with a clear message. On success, the script writes a
+     `last-success` timestamp file and, if `BACKUP_HEARTBEAT_URL` is set, pings it (any free
+     dead-man's-switch service; optional, nothing paid is set up). Run daily from cron with
+     output to a log file.
 3. **Caddy snippet.** A ready-to-paste site block in the runbook that proxies only `POST /` and
    `GET /health/ping` to `127.0.0.1:5050` and answers `404` for everything else. The health
    response is `ok`/`starting` and reveals nothing else.
@@ -215,6 +271,13 @@ healthy; `docker compose ps` shows only `127.0.0.1:5050` bound; containers run a
    - Recommended external uptime check on `https://poe.quokkify.dev/health/ping`.
 5. **Project status.** After the first successful production deploy, a follow-up PR updates
    `.github/project-status.yml` (`current_release`, `known_gaps`).
+6. **Restore drill in the runbook.** Restore the latest off-site dump into a scratch database
+   container (never the production one); check the Flyway schema version and row counts of
+   `users` and `leagues` against production; record the measured time and dump size in the
+   runbook. Also cover the failure cases: a corrupt dump fails `gzip -t`/checksum, and an
+   unreachable remote makes `backup.sh` exit non-zero.
+7. **Issue bookkeeping** (after each PR merges, with the owner's go-ahead): tick the covered
+   checklist items in #958 and #1064 and link the PRs; close #144 after the go-live restore drill.
 
 Acceptance for merging PR 3 (done by the builder, locally): `deploy.sh` deploys, re-deploys and
 rolls back between two published tags on a local Docker host; `backup.sh` produces a dump and
@@ -230,7 +293,10 @@ restore drill succeeds. Then the project-status follow-up PR.
 - Secret token and DB credentials are required with no defaults; the app refuses to start without
   them.
 - `V1_1` becomes a no-op instead of being deleted; local databases are recreated once.
-- The application and Flyway share one DB user scoped to the `mariadb` database.
+- Three DB users: migration (schema owner), runtime (row access only) and backup (read-only dump
+  rights), all scoped to the `mariadb` database (owner chose the split).
+- RPO 24 h, RTO 30 min, retention 14 local / 30 off-site, encryption with rclone `crypt`.
+- Body limit 256 KB on the webhook.
 - Images for amd64 and arm64, because the VPS architecture was not stated.
 - Memory limits 1 GB / 512 MB / 512 MB, measured in PR 2, with a 1.5 GB fallback for the aggregator.
 - Timeouts: connect 5 s, response 30 s.
