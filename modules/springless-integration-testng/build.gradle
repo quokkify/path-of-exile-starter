@@ -18,6 +18,27 @@ dependencies {
     testImplementation("org.assertj:assertj-core:$assertJ")
 }
 
+def telegramE2eGroup = 'telegram-e2e'
+
+tasks.named('test', Test) {
+    useTestNG {
+        excludeGroups telegramE2eGroup
+    }
+}
+
+tasks.register('telegramE2eTest', Test) {
+    group = 'verification'
+    description = 'Telegram end-to-end tests against a running stack and the Telegram test environment.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useTestNG {
+        includeGroups telegramE2eGroup
+    }
+    jvmArgs '--enable-native-access=ALL-UNNAMED'
+    environment 'RETRY_COUNT', System.getenv('RETRY_COUNT') ?: '0'
+    outputs.upToDateWhen { false }
+}
+
 tasks.register('telegramLogin', JavaExec) {
     group = 'verification'
     description = 'One-time interactive login of the Telegram test-environment user; saves the session.'

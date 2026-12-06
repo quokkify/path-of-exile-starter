@@ -24,3 +24,62 @@ RETRY_COUNT=0 ./gradlew :modules:springless-integration-testng:test
 ```
 
 Drop `docker-compose.ci.yml` and the `bootJar` step to build the jars inside Docker instead.
+
+## Telegram E2E (manual)
+
+`StartCommandTest` (TestNG group `telegram-e2e`) checks the bot end to end through the
+[Telegram test environment](https://core.telegram.org/bots/features#testing-your-bot): a test-environment
+user sends `/start` to the test bot and expects the greeting and the `Start` / `Settings` / `Feedback`
+keyboard. The default `test` task excludes this group; CI does not run it.
+
+The user side is a [TDLight Java](https://github.com/tdlight-team/tdlight-java) (TDLib) client. It only
+reuses a saved session and never logs in by itself.
+
+### Prerequisites
+
+- A test-environment user account on a real phone number, created with an official Telegram app.
+  The documented `99966XYYYY` test numbers are no longer accepted by Telegram.
+- Keep that account logged in to the test server in a Telegram app. The test environment sends login
+  codes only to the app (no SMS), silently, into the "Telegram" service chat; without an open session
+  you cannot log in again.
+- A test bot created with @BotFather in the test environment.
+- `api_id` and `api_hash` from <https://my.telegram.org> (API development tools).
+- JDK 25.
+
+### One-time login
+
+```bash
+export TG_API_ID=... TG_API_HASH=...
+./gradlew :modules:springless-integration-testng:telegramLogin --console=plain
+```
+
+Answer `phone`, enter the phone number, then the code from the "Telegram" service chat of the
+logged-in test client. The session is written to `TG_SESSION_DIR` (git-ignored). It grants full access
+to the account: keep it private.
+
+### Start the stack against the test environment
+
+The bot registers its webhook through the test Bot API when `/test` follows the token, and the webhook
+must be a public HTTPS URL (ngrok). In `tools/docker/.env` set `TELEGRAM_BOT_TOKEN=<test bot token>/test`
+and `NGROK_AUTHTOKEN`, then:
+
+```bash
+cd tools/docker
+docker compose up -d ngrok
+NGROK_URL=$(curl -s localhost:4040/api/tunnels | python3 -c "import sys,json;print([t['public_url'] for t in json.load(sys.stdin)['tunnels'] if t['public_url'].startswith('https')][0])")
+TELEGRAM_BOT_WEBHOOK="$NGROK_URL/" docker compose up -d --build --wait
+```
+
+### Run
+
+```bash
+E2E_TELEGRAM_BOT_USERNAME=<test bot username> ./gradlew :modules:springless-integration-testng:telegramE2eTest
+```
+
+| Variable                    | Default             | Purpose                                      |
+| --------------------------- | ------------------- | -------------------------------------------- |
+| `TG_API_ID`                 | —                   | Telegram API id                              |
+| `TG_API_HASH`               | —                   | Telegram API hash                            |
+| `TG_SESSION_DIR`            | `.telegram-session` | Saved TDLib session, relative to this module |
+| `E2E_TELEGRAM_BOT_USERNAME` | —                   | Test bot username                            |
+| `TG_REPLY_TIMEOUT_SECONDS`  | `30`                | How long to wait for the bot's reply         |
