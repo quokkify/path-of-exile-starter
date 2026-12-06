@@ -10,4 +10,5 @@ dependencies {
     }
     implementation("javax.xml.bind:jaxb-api:$jaxb")
     runtimeOnly("io.netty:netty-all:$netty")
+    testImplementation("org.springframework:spring-test")
 }

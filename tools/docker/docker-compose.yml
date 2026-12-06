@@ -44,6 +44,20 @@ services:
         condition: service_completed_successfully
       spring-webflux-aggregator:
         condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "busybox",
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://localhost:5050/health/ping",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 60
 
   ngrok:
     image: ngrok/ngrok:3@sha256:14d80d083e5b53145f416bbbd36238336c9de4016c43fd950eb2eb845670583b
