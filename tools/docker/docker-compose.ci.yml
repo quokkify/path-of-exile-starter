@@ -9,6 +9,9 @@ services:
     build:
       args:
         JAR_STAGE: prebuilt
+    depends_on:
+      mock-server:
+        condition: service_healthy
     environment:
       TELEGRAM_BASE_URL: http://mock-server:1080
       TELEGRAM_BOT_TOKEN: "0:ci"

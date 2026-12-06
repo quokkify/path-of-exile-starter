@@ -26,7 +26,7 @@ db="\`$(sql_identifier "$MARIADB_DATABASE")\`.*"
 app_user="'$(sql_string "$DATABASE_USER")'@'%'"
 backup_user="'$(sql_string "$BACKUP_DB_USER")'@'%'"
 
-mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" <<SQL
+MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mariadb -uroot <<SQL
 CREATE USER ${app_user} IDENTIFIED BY '$(sql_string "$DATABASE_PASSWORD")';
 GRANT SELECT, INSERT, UPDATE, DELETE ON ${db} TO ${app_user};
 CREATE USER ${backup_user} IDENTIFIED BY '$(sql_string "$BACKUP_DB_PASSWORD")';
