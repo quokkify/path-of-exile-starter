@@ -1,7 +1,7 @@
 # Production readiness for a single VPS — design
 
 Date: 2026-12-06
-Status: awaiting owner approval
+Status: approved by owner (2026-12-06)
 
 ## Intent
 
