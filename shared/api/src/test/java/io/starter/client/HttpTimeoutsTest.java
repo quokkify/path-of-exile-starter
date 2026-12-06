@@ -3,7 +3,6 @@ package io.starter.client;
 import java.time.Duration;
 
 import io.netty.channel.ChannelOption;
-
 import org.testng.annotations.Test;
 import reactor.netty.http.client.HttpClient;
 

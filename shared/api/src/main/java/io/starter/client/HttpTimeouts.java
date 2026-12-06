@@ -2,9 +2,9 @@ package io.starter.client;
 
 import java.time.Duration;
 
-import io.netty.channel.ChannelOption;
 import io.starter.config.HttpTimeoutConfiguration;
 
+import io.netty.channel.ChannelOption;
 import org.aeonbits.owner.ConfigCache;
 import reactor.netty.http.client.HttpClient;
 
