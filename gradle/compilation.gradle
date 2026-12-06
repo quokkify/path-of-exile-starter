@@ -7,6 +7,7 @@ subprojects {
         tasks.named('bootJar').configure {
             enabled = true
             duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+            archiveFileName = 'app.jar'
         }
     }
 

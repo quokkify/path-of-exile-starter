@@ -1,7 +1,5 @@
 dependencies {
-    implementation("org.awaitility:awaitility:$awaitility")
-    implementation("io.rest-assured:rest-assured:$restAssured")
-    implementation("org.apache.httpcomponents.core5:httpcore5:$httpcore5")
-    implementation("org.slf4j:slf4j-api:$slf4j")
-    testRuntimeOnly("org.slf4j:slf4j-simple:$slf4j")
+    implementation("dev.quokkify:rest-assured:$q4j")
+    implementation("dev.quokkify:config:$q4j")
+    testImplementation("dev.quokkify:testng:$q4j")
 }

@@ -13,20 +13,15 @@ concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  CI: true
+  GRADLE_OPTS: -Dorg.gradle.console=plain
+
 jobs:
-  java:
-    name: Java
+  warm-gradle-cache:
+    name: Warm Gradle dependency cache
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      CI: true
-      GRADLE_OPTS: -Dorg.gradle.console=plain
-      COMPOSE_PROJECT_NAME: path-of-exile-starter
-      COMPOSE_PROFILES: mock
-      NINJA_USE_MOCK_SERVER_AS_PROXY: "true"
-      PATH_OF_EXILE_USE_MOCK_SERVER_AS_PROXY: "true"
-      MOCK_SERVER_HOST: mock-server
-      MOCK_SERVER_PORT: "1080"
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -34,53 +29,215 @@ jobs:
           persist-credentials: false
       - name: Set up Java and Gradle
         id: java
-        uses: quokkify/ci-kit/actions/setup-java-gradle@v4.3.7
+        uses: quokkify/ci-kit/actions/setup-java-gradle@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
         with:
           java-version: "25"
-      - name: Start integration-test services
-        uses: quokkify/ci-kit/actions/compose-up@v4.3.7
+          dependency-cache-mode: warm
+          dependency-cache-save: always
+      - name: Resolve all Gradle dependencies
+        uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
         with:
-          compose-files: |
-            tools/docker/docker-compose.yml
-            tools/docker/docker-compose.override.yml
-          services: mock-server spring-webflux-aggregator spring-telegram-webhook
-          profiles: mock
-          build: "true"
-          additional-compose-args: --quiet-pull
-          wait-urls: http://localhost:1080/mockserver/dashboard
-          timeout-seconds: "600"
-      - name: Run Gradle checks
-        uses: quokkify/ci-kit/actions/gradle-retry@v4.3.7
+          command: ${{ steps.java.outputs.resolve-dependencies-command }}
+
+  build:
+    name: "${{ matrix.name }} / Build"
+    needs: warm-gradle-cache
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: aggregator, module: ":modules:spring-webflux-aggregator" }
+          - { name: webhook, module: ":modules:spring-telegram-webhook" }
+          - {
+              name: integration,
+              module: ":modules:springless-integration-testng",
+            }
+          - { name: shared-api, module: ":shared:api" }
+          - { name: shared-database, module: ":shared:database" }
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          command: ${{ steps.java.outputs.gradle-command }} check --no-parallel --no-daemon --console=plain
+          persist-credentials: false
+      - name: Set up Java and Gradle
+        id: java
+        uses: quokkify/ci-kit/actions/setup-java-gradle@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        with:
+          java-version: "25"
+          dependency-cache-mode: restore
+      - name: Build (check, no tests)
+        uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        with:
+          command: ${{ steps.java.outputs.gradle-command }} ${{ matrix.module }}:check -x ${{ matrix.module }}:test --no-daemon --warning-mode all --console=plain
+
+  unit-tests:
+    name: "${{ matrix.name }} / Test"
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: aggregator
+            module: ":modules:spring-webflux-aggregator"
+            slug: modules-spring-webflux-aggregator
+            results_path: modules/spring-webflux-aggregator
+          - name: webhook
+            module: ":modules:spring-telegram-webhook"
+            slug: modules-spring-telegram-webhook
+            results_path: modules/spring-telegram-webhook
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Java and Gradle
+        id: java
+        uses: quokkify/ci-kit/actions/setup-java-gradle@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        with:
+          java-version: "25"
+          dependency-cache-mode: restore
+      - name: Run tests
+        uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        with:
+          command: ${{ steps.java.outputs.gradle-command }} ${{ matrix.module }}:test --no-daemon --warning-mode all --console=plain
       - name: Publish JUnit summary
         if: ${{ always() }}
-        uses: quokkify/ci-kit/actions/junit-step-summary@v4.3.7
+        uses: quokkify/ci-kit/actions/junit-step-summary@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
         with:
-          junit-paths: "**/build/test-results/**/TEST-*.xml"
-          title: Java test results
-      - name: Gather Allure results
+          junit-paths: ${{ matrix.results_path }}/build/test-results/**/TEST-*.xml
+          title: ${{ matrix.name }} test results
+      - name: Stage Allure results
         if: ${{ always() }}
+        env:
+          MODULE_NAME: ${{ matrix.name }}
+          RESULTS_PATH: ${{ matrix.results_path }}
         run: |
           set -euo pipefail
-          mkdir -p allure-results
-          found=0
-          while IFS= read -r -d '' directory; do
-            found=1
-            cp -a "$directory/." allure-results/
-          done < <(find . -type d -path "*/build/allure-results" -print0)
-          if [[ "$found" -eq 0 ]]; then
-            echo "No Gradle Allure results were produced." >&2
-            exit 1
-          fi
-          printf 'Module=java\n' > allure-results/ci-env-fragment.properties
+          mkdir -p "$RESULTS_PATH/build/allure-results"
+          printf '%s.Module=%s\n' "$MODULE_NAME" "$MODULE_NAME" > "$RESULTS_PATH/build/allure-results/ci-env-fragment.properties"
+          rm -rf allure-artifact
+          mkdir -p "allure-artifact/$RESULTS_PATH/build"
+          cp -a "$RESULTS_PATH/build/allure-results" "allure-artifact/$RESULTS_PATH/build/"
       - name: Upload Allure results
         if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: allure-results-java
-          path: allure-results
+          name: allure-results-${{ matrix.slug }}
+          path: allure-artifact
           if-no-files-found: error
+          retention-days: 14
+      - name: Upload test reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: test-report-${{ matrix.slug }}
+          path: |
+            ${{ matrix.results_path }}/build/reports
+            ${{ matrix.results_path }}/build/test-results
+          retention-days: 14
+
+  integration-tests:
+    name: "integration / Test"
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      COMPOSE_PROJECT_NAME: path-of-exile-starter
+      COMPOSE_PROFILES: mock
+      NINJA_USE_MOCK_SERVER_AS_PROXY: "true"
+      PATH_OF_EXILE_USE_MOCK_SERVER_AS_PROXY: "true"
+      MOCK_SERVER_HOST: mock-server
+      MOCK_SERVER_PORT: "1080"
+      RETRY_COUNT: "0"
+      MODULE_NAME: integration
+      RESULTS_PATH: modules/springless-integration-testng
+      SLUG: modules-springless-integration-testng
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Java and Gradle
+        id: java
+        uses: quokkify/ci-kit/actions/setup-java-gradle@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        with:
+          java-version: "25"
+          dependency-cache-mode: restore
+      - name: Build service jars
+        uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        with:
+          command: ${{ steps.java.outputs.gradle-command }} :modules:spring-webflux-aggregator:bootJar :modules:spring-telegram-webhook:bootJar --no-daemon --console=plain
+      - name: Start integration-test services
+        uses: quokkify/ci-kit/actions/compose-up@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        with:
+          compose-files: |
+            tools/docker/docker-compose.yml
+            tools/docker/docker-compose.override.yml
+            tools/docker/docker-compose.ci.yml
+          services: mock-server spring-webflux-aggregator spring-telegram-webhook
+          profiles: mock
+          build: "true"
+          additional-compose-args: --quiet-pull
+          wait-urls: |
+            http://localhost:1080/mockserver/dashboard
+            http://localhost:8080/health/ping
+            http://localhost:5050/health/ping
+          timeout-seconds: "600"
+      - name: Run integration tests
+        uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        with:
+          command: ${{ steps.java.outputs.gradle-command }} :modules:springless-integration-testng:test --no-daemon --warning-mode all --console=plain
+      - name: Publish JUnit summary
+        if: ${{ always() }}
+        uses: quokkify/ci-kit/actions/junit-step-summary@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        with:
+          junit-paths: modules/springless-integration-testng/build/test-results/**/TEST-*.xml
+          title: integration test results
+      - name: Stage Allure results
+        if: ${{ always() }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RESULTS_PATH/build/allure-results"
+          printf '%s.Module=%s\n' "$MODULE_NAME" "$MODULE_NAME" > "$RESULTS_PATH/build/allure-results/ci-env-fragment.properties"
+          rm -rf allure-artifact
+          mkdir -p "allure-artifact/$RESULTS_PATH/build"
+          cp -a "$RESULTS_PATH/build/allure-results" "allure-artifact/$RESULTS_PATH/build/"
+      - name: Collect Compose logs
+        if: ${{ always() }}
+        run: |
+          mkdir -p logs
+          docker compose \
+            -f tools/docker/docker-compose.yml \
+            -f tools/docker/docker-compose.override.yml \
+            -f tools/docker/docker-compose.ci.yml \
+            logs --no-color > logs/compose.log 2>&1 || true
+      - name: Upload Allure results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: allure-results-${{ env.SLUG }}
+          path: allure-artifact
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload test reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: test-report-${{ env.SLUG }}
+          path: |
+            modules/springless-integration-testng/build/reports
+            modules/springless-integration-testng/build/test-results
+          retention-days: 14
+      - name: Upload Compose logs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: docker-logs-integration
+          path: logs
           retention-days: 14
       - name: Shut down integration-test services
         if: ${{ always() }}
@@ -88,20 +245,24 @@ jobs:
           docker compose
           -f tools/docker/docker-compose.yml
           -f tools/docker/docker-compose.override.yml
+          -f tools/docker/docker-compose.ci.yml
           --profile mock down --volumes --remove-orphans
 
-  validation-complete:
+  tests-complete:
     name: Validation pipeline complete
-    needs: [java]
+    needs: [warm-gradle-cache, build, unit-tests, integration-tests]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Validate required jobs
         env:
-          JAVA_RESULT: ${{ needs.java.result }}
+          NEEDS: ${{ toJSON(needs) }}
         run: |
-          if [[ "$JAVA_RESULT" != "success" ]]; then
-            echo "Required test jobs did not succeed: java=$JAVA_RESULT" >&2
+          failed="$(jq -r 'to_entries[] | select(.value.result != "success") | "\(.key): \(.value.result)"' <<<"$NEEDS")"
+          if [[ -n "$failed" ]]; then
+            echo "Test jobs did not succeed:" >&2
+            echo "$failed" >&2
             exit 1
           fi
+          echo "All test jobs succeeded."

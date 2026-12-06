@@ -1,3 +1,7 @@
+# JAR_STAGE=builder builds the jar with Gradle inside Docker; JAR_STAGE=prebuilt (CI) takes
+# modules/<MODULE>/build/libs/app.jar built on the host.
+ARG JAR_STAGE=builder
+
 # ---------- Build stage ----------
 FROM --platform=$BUILDPLATFORM eclipse-temurin:25.0.4_7-jdk@sha256:97014c4b396021f9ddb7d592a7dbedb0c4e4215c29e03dc01c393558aefb71c2 AS builder
 
@@ -15,6 +19,15 @@ COPY shared ./shared
 
 RUN ./gradlew modules:${MODULE}:bootJar --no-daemon --build-cache -x test
 
+# ---------- Prebuilt jar stage ----------
+FROM scratch AS prebuilt
+
+ARG MODULE
+COPY modules/${MODULE}/build/libs/app.jar /app/modules/${MODULE}/build/libs/app.jar
+
+# ---------- Selected jar source ----------
+FROM ${JAR_STAGE} AS jar
+
 # ---------- Busybox stage ----------
 FROM busybox:1.38.0@sha256:fd7dc98638c8e305f4dc34e979f1c0fdfdcaeb0fbf8fcff77ae834b6da3d7e6e AS bb
 
@@ -28,7 +41,7 @@ WORKDIR /app
 COPY --from=bb /bin/busybox /bin/busybox
 
 # jar
-COPY --from=builder /app/modules/${MODULE}/build/libs/*.jar /app/app.jar
+COPY --from=jar /app/modules/${MODULE}/build/libs/app.jar /app/app.jar
 
 EXPOSE ${PORT}
 
