@@ -1,0 +1,9 @@
+FROM flyway/flyway:13.10.0@sha256:f5dab54b2b51e5aa131ebc2be36fd8a7c18006541db06638469ec26b6ad2bfe2
+
+COPY tools/environment/migrations /flyway/sql
+
+ENV FLYWAY_LOCATIONS=filesystem:/flyway/sql
+
+USER 10001
+
+CMD ["migrate"]

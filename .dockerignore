@@ -1,0 +1,7 @@
+.git
+**/local_resources/
+**/*.env
+.gradle
+.omc
+.superpowers
+docs

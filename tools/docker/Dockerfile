@@ -40,8 +40,14 @@ WORKDIR /app
 
 COPY --from=bb /bin/busybox /bin/busybox
 
+RUN groupadd --system app && useradd --system --gid app --uid 10001 app
+
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
+
 # jar
 COPY --from=jar /app/modules/${MODULE}/build/libs/app.jar /app/app.jar
+
+USER 10001
 
 EXPOSE ${PORT}
 
