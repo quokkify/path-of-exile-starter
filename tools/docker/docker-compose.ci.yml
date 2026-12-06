@@ -1,0 +1,11 @@
+# CI only: build service images from jars built on the runner (./gradlew :modules:<module>:bootJar).
+services:
+  spring-webflux-aggregator:
+    build:
+      args:
+        JAR_STAGE: prebuilt
+
+  spring-telegram-webhook:
+    build:
+      args:
+        JAR_STAGE: prebuilt
