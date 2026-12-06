@@ -43,7 +43,7 @@ public class TelegramWebChatVerification
   public TelegramWebChatVerification replyKeyboardContains(String... labels) {
     reply().shouldBe(Condition.exist, getTimeout());
     Arrays.stream(labels).forEach(label ->
-        page.replyKeyboardButtons().findBy(Condition.text(label)).shouldBe(Condition.visible, getTimeout()));
+        page.freshReplyKeyboardButtons().findBy(Condition.text(label)).shouldBe(Condition.visible, getTimeout()));
     return this;
   }
 

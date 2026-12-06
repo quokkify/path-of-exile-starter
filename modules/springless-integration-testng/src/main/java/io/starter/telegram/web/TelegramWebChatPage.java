@@ -27,6 +27,7 @@ public class TelegramWebChatPage implements Page {
   static final String INLINE_BUTTONS = ".reply-markup-button";
 
   private static final String MID = "data-mid";
+  private static final String STALE = "data-ui-check-stale";
 
   public void openChat(String webUrl, String botUsername, Duration timeout) {
     String bot = botUsername.startsWith("@") ? botUsername.substring(1) : botUsername;
@@ -72,6 +73,21 @@ public class TelegramWebChatPage implements Page {
 
   public ElementsCollection replyKeyboardButtons() {
     return $$(REPLY_KEYBOARD_BUTTONS);
+  }
+
+  /**
+   * Marks the reply keyboard currently on screen. A reply keyboard stays visible until it is replaced, so checks
+   * after the next action accept only buttons rendered by a new reply.
+   */
+  public void markReplyKeyboardStale() {
+    Selenide.executeJavaScript(
+        "var stale = arguments[1];"
+            + " document.querySelectorAll(arguments[0]).forEach(function (b) { b.setAttribute(stale, ''); });",
+        REPLY_KEYBOARD_BUTTONS, STALE);
+  }
+
+  public ElementsCollection freshReplyKeyboardButtons() {
+    return $$(REPLY_KEYBOARD_BUTTONS + ":not([" + STALE + "])");
   }
 
   public ElementsCollection inlineButtons(SelenideElement bubble) {

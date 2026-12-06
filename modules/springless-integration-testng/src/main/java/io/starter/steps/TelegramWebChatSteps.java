@@ -31,6 +31,7 @@ public class TelegramWebChatSteps
   @Step("Send \"{text}\"")
   public TelegramWebChatSteps send(String text) {
     anchor = page.newestMid();
+    page.markReplyKeyboardStale();
     page.send(text);
     return this;
   }
@@ -38,6 +39,7 @@ public class TelegramWebChatSteps
   @Step("Press reply button \"{label}\"")
   public TelegramWebChatSteps pressReplyButton(String label) {
     anchor = page.newestMid();
+    page.markReplyKeyboardStale();
     page.pressReplyButton(label, settings.replyTimeout());
     return this;
   }
