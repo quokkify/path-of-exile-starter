@@ -57,11 +57,13 @@ public final class TelegramUserClient implements AutoCloseable {
       TdApi.AuthorizationState state = update.authorizationState;
       if (state instanceof TdApi.AuthorizationStateReady) {
         ready.complete(null);
-      } else if (state instanceof TdApi.AuthorizationStateWaitPhoneNumber
-          || state instanceof TdApi.AuthorizationStateWaitCode) {
-        ready.completeExceptionally(new IllegalStateException(noSession));
+      } else if (SessionAuthorization.needsInteractiveLogin(state)) {
+        ready.completeExceptionally(new IllegalStateException(
+            noSession + " (state " + state.getClass().getSimpleName() + ")"));
       }
     });
+    builder.setClientInteraction((parameter, info) ->
+        CompletableFuture.failedFuture(new IllegalStateException(noSession + " (asked for " + parameter + ")")));
     AuthenticationSupplier<AuthenticationData> sessionOnly =
         () -> CompletableFuture.failedFuture(new IllegalStateException(noSession));
     SimpleTelegramClient client = builder.build(sessionOnly);

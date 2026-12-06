@@ -47,7 +47,7 @@ public class BotRepliesTest {
     message.replyMarkup = keyboard;
 
     assertThat(BotReplies.toReply(message)).isEqualTo(new BotReply("👋\nGreetings, Exile Yaraslau!",
-        List.of("🎗 Start", "⚙ Settings", "Feedback")));
+        BotReply.Keyboard.REPLY, List.of("🎗 Start", "⚙ Settings", "Feedback")));
   }
 
   @Test
@@ -60,7 +60,10 @@ public class BotRepliesTest {
     };
     message.replyMarkup = keyboard;
 
-    assertThat(BotReplies.toReply(message).buttons()).containsExactly("Skills", "Vendor recipes");
+    BotReply reply = BotReplies.toReply(message);
+
+    assertThat(reply.keyboard()).isEqualTo(BotReply.Keyboard.INLINE);
+    assertThat(reply.buttons()).containsExactly("Skills", "Vendor recipes");
   }
 
   @Test
@@ -68,7 +71,7 @@ public class BotRepliesTest {
     TdApi.Message message = message(BOT_CHAT, 11, false);
     message.content = new TdApi.MessagePhoto();
 
-    assertThat(BotReplies.toReply(message)).isEqualTo(new BotReply("", List.of()));
+    assertThat(BotReplies.toReply(message)).isEqualTo(new BotReply("", BotReply.Keyboard.NONE, List.of()));
   }
 
   private static TdApi.Message message(long chatId, long id, boolean outgoing) {

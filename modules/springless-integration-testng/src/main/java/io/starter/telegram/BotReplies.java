@@ -16,7 +16,15 @@ public final class BotReplies {
 
   public static BotReply toReply(TdApi.Message message) {
     String text = message.content instanceof TdApi.MessageText messageText ? messageText.text.text : "";
-    return new BotReply(text, buttons(message.replyMarkup));
+    return new BotReply(text, keyboard(message.replyMarkup), buttons(message.replyMarkup));
+  }
+
+  private static BotReply.Keyboard keyboard(TdApi.ReplyMarkup markup) {
+    return switch (markup) {
+      case TdApi.ReplyMarkupShowKeyboard _ -> BotReply.Keyboard.REPLY;
+      case TdApi.ReplyMarkupInlineKeyboard _ -> BotReply.Keyboard.INLINE;
+      case null, default -> BotReply.Keyboard.NONE;
+    };
   }
 
   private static List<String> buttons(TdApi.ReplyMarkup markup) {

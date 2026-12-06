@@ -37,6 +37,17 @@ subprojects {
                 snapshotsOnly()
             }
         }
+        // TDLight (Telegram E2E tests) is not on Maven Central; it.tdlight is resolved only from here
+        exclusiveContent {
+            forRepository {
+                maven {
+                    url = 'https://mvn.mchv.eu/repository/mchv'
+                }
+            }
+            filter {
+                includeGroup 'it.tdlight'
+            }
+        }
     }
 
     dependencyManagement {

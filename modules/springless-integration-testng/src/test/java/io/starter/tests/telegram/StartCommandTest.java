@@ -45,6 +45,7 @@ public class StartCommandTest {
     BotReply reply = steps.send("/start");
 
     assertThat(reply.text()).contains("Greetings, Exile").contains(client.me().firstName);
+    assertThat(reply.keyboard()).isEqualTo(BotReply.Keyboard.REPLY);
     assertThat(reply.buttons())
         .anySatisfy(button -> assertThat(button).contains("Start"))
         .anySatisfy(button -> assertThat(button).contains("Settings"))

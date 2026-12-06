@@ -2,7 +2,13 @@ package io.starter.telegram;
 
 import java.util.List;
 
-public record BotReply(String text, List<String> buttons) {
+public record BotReply(String text, Keyboard keyboard, List<String> buttons) {
+
+  public enum Keyboard {
+    NONE,
+    REPLY,
+    INLINE
+  }
 
   public BotReply {
     buttons = List.copyOf(buttons);
