@@ -1,0 +1,156 @@
+name: Images
+
+on:
+  workflow_run:
+    workflows: ["Release Please"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish, e.g. v0.2.0"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: images-${{ github.event.workflow_run.head_sha || inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  CI: true
+  GRADLE_OPTS: -Dorg.gradle.console=plain
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: ghcr.io/quokkify/path-of-exile-starter
+  SOURCE_URL: https://github.com/quokkify/path-of-exile-starter
+
+jobs:
+  resolve:
+    name: Resolve release tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - name: Resolve tag
+        id: tag
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          pattern='^v[0-9]+\.[0-9]+\.[0-9]+$'
+          tag=""
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            if [[ ! "$INPUT_TAG" =~ $pattern ]]; then
+              echo "Tag '$INPUT_TAG' does not match $pattern" >&2
+              exit 1
+            fi
+            if ! git rev-parse --verify --quiet "refs/tags/$INPUT_TAG^{commit}" >/dev/null; then
+              echo "Tag '$INPUT_TAG' does not exist" >&2
+              exit 1
+            fi
+            tag="$INPUT_TAG"
+          else
+            if [[ "$RUN_CONCLUSION" != "success" ]]; then
+              echo "Release Please run concluded '$RUN_CONCLUSION'; nothing to publish."
+            elif [[ ! "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "Unexpected head sha '$HEAD_SHA'" >&2
+              exit 1
+            else
+              tag="$(git tag --points-at "$HEAD_SHA" | grep -E "$pattern" | sort -V | tail -n 1 || true)"
+              if [[ -z "$tag" ]]; then
+                echo "No release tag points at $HEAD_SHA; nothing to publish."
+              fi
+            fi
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Publish images
+    needs: resolve
+    if: ${{ needs.resolve.outputs.tag != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    env:
+      TAG: ${{ needs.resolve.outputs.tag }}
+    steps:
+      - name: Check out release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ needs.resolve.outputs.tag }}
+          persist-credentials: false
+      - name: Set up Java and Gradle
+        id: java
+        uses: quokkify/ci-kit/actions/setup-java-gradle@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        with:
+          java-version: "25"
+          dependency-cache-mode: restore
+      - name: Build service jars
+        uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        with:
+          command: ${{ steps.java.outputs.gradle-command }} :modules:spring-webflux-aggregator:bootJar :modules:spring-telegram-webhook:bootJar --no-daemon --console=plain
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push spring-webflux-aggregator
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: tools/docker/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          build-args: |
+            JAR_STAGE=prebuilt
+            MODULE=spring-webflux-aggregator
+            PORT=8080
+          tags: ${{ env.IMAGE_PREFIX }}/spring-webflux-aggregator:${{ env.TAG }}
+          labels: |
+            org.opencontainers.image.source=${{ env.SOURCE_URL }}
+            org.opencontainers.image.version=${{ env.TAG }}
+      - name: Build and push spring-telegram-webhook
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: tools/docker/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          build-args: |
+            JAR_STAGE=prebuilt
+            MODULE=spring-telegram-webhook
+            PORT=5050
+          tags: ${{ env.IMAGE_PREFIX }}/spring-telegram-webhook:${{ env.TAG }}
+          labels: |
+            org.opencontainers.image.source=${{ env.SOURCE_URL }}
+            org.opencontainers.image.version=${{ env.TAG }}
+      - name: Build and push migrations
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: tools/docker/Dockerfile.migrations
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ env.IMAGE_PREFIX }}/migrations:${{ env.TAG }}
+          labels: |
+            org.opencontainers.image.source=${{ env.SOURCE_URL }}
+            org.opencontainers.image.version=${{ env.TAG }}
