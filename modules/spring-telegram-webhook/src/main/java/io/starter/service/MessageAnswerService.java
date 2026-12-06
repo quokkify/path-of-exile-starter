@@ -71,7 +71,8 @@ public class MessageAnswerService {
           .map(rate -> Constants.Start.SKILLS_WITH_DIVINE_RATE.formatted(Math.round(rate)))
           .orElse(Constants.Start.SKILLS);
     } catch (Exception e) {
-      log.warn("Failed to resolve skills button text for user {}, using default", message.getFrom().getId(), e);
+      Long userId = message.getFrom() == null ? null : message.getFrom().getId();
+      log.warn("Failed to resolve skills button text for user {}, using default", userId, e);
       return Constants.Start.SKILLS;
     }
   }
