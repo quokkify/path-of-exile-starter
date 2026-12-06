@@ -13,10 +13,6 @@ on:
 
 permissions: {}
 
-concurrency:
-  group: images-${{ github.event.workflow_run.head_sha || inputs.tag }}
-  cancel-in-progress: false
-
 env:
   CI: true
   GRADLE_OPTS: -Dorg.gradle.console=plain
@@ -33,6 +29,7 @@ jobs:
       contents: read
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
+      revision: ${{ steps.tag.outputs.revision }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -74,7 +71,20 @@ jobs:
               fi
             fi
           fi
+          revision=""
+          if [[ -n "$tag" ]]; then
+            if ! git cat-file -e "refs/tags/$tag:tools/docker/Dockerfile.migrations"; then
+              echo "Tag '$tag' predates image publishing (no tools/docker/Dockerfile.migrations); refusing to publish." >&2
+              exit 1
+            fi
+            revision="$(git rev-parse "refs/tags/$tag^{commit}")"
+            if [[ ! "$revision" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "Unexpected revision '$revision' for tag '$tag'" >&2
+              exit 1
+            fi
+          fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
 
   publish:
     name: Publish images
@@ -85,8 +95,12 @@ jobs:
     permissions:
       contents: read
       packages: write
+    concurrency:
+      group: images-${{ needs.resolve.outputs.tag }}
+      cancel-in-progress: false
     env:
       TAG: ${{ needs.resolve.outputs.tag }}
+      REVISION: ${{ needs.resolve.outputs.revision }}
     steps:
       - name: Check out release tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -113,6 +127,18 @@ jobs:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push migrations
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: tools/docker/Dockerfile.migrations
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ env.IMAGE_PREFIX }}/migrations:${{ env.TAG }}
+          labels: |
+            org.opencontainers.image.source=${{ env.SOURCE_URL }}
+            org.opencontainers.image.version=${{ env.TAG }}
+            org.opencontainers.image.revision=${{ env.REVISION }}
       - name: Build and push spring-webflux-aggregator
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -128,6 +154,7 @@ jobs:
           labels: |
             org.opencontainers.image.source=${{ env.SOURCE_URL }}
             org.opencontainers.image.version=${{ env.TAG }}
+            org.opencontainers.image.revision=${{ env.REVISION }}
       - name: Build and push spring-telegram-webhook
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -143,14 +170,4 @@ jobs:
           labels: |
             org.opencontainers.image.source=${{ env.SOURCE_URL }}
             org.opencontainers.image.version=${{ env.TAG }}
-      - name: Build and push migrations
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          file: tools/docker/Dockerfile.migrations
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ env.IMAGE_PREFIX }}/migrations:${{ env.TAG }}
-          labels: |
-            org.opencontainers.image.source=${{ env.SOURCE_URL }}
-            org.opencontainers.image.version=${{ env.TAG }}
+            org.opencontainers.image.revision=${{ env.REVISION }}
