@@ -15,6 +15,7 @@ import io.starter.generator.replykeyboard.buttons.InlineKeyboardButtonGenerator;
 import io.starter.generator.replykeyboard.rows.InlineKeyboardRowGenerator;
 
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.message.Message;
@@ -23,6 +24,7 @@ import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboardMar
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardRow;
 
+@Slf4j
 @Service
 @AllArgsConstructor
 public class MessageAnswerService {
@@ -68,7 +70,8 @@ public class MessageAnswerService {
       return dataAccessService.findDivineOrbChaosRate(league)
           .map(rate -> Constants.Start.SKILLS_WITH_DIVINE_RATE.formatted(Math.round(rate)))
           .orElse(Constants.Start.SKILLS);
-    } catch (Exception ignored) {
+    } catch (Exception e) {
+      log.warn("Failed to resolve skills button text for user {}, using default", message.getFrom().getId(), e);
       return Constants.Start.SKILLS;
     }
   }

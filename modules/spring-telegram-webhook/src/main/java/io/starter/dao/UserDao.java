@@ -9,6 +9,7 @@ import io.starter.entity.UserEntity;
 import io.starter.repo.LeagueRepository;
 import io.starter.repo.UserRepository;
 
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ import org.telegram.telegrambots.meta.api.objects.User;
 import org.telegram.telegrambots.meta.api.objects.message.MaybeInaccessibleMessage;
 import org.telegram.telegrambots.meta.api.objects.message.Message;
 
+@Slf4j
 @Service
 public class UserDao {
 
@@ -92,7 +94,9 @@ public class UserDao {
     }
     try {
       return CurrencyDisplay.valueOf(entity.getCurrencyDisplay());
-    } catch (IllegalArgumentException ignored) {
+    } catch (IllegalArgumentException e) {
+      log.warn("Unknown stored currency display '{}' for user {}, using CHAOS",
+          entity.getCurrencyDisplay(), user.getId(), e);
       return CurrencyDisplay.CHAOS;
     }
   }
