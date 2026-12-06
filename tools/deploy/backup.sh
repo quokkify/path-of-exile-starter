@@ -7,12 +7,13 @@
 # Reads .env next to this script; variables already set in the environment win over .env.
 # See docs/superpowers/specs/2026-12-06-production-readiness-design.md (PR 3, item 2).
 set -euo pipefail
+umask 077
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-log() { echo "backup: $*"; }
+log() { echo "$(date -u +%FT%TZ) backup: $*"; }
 die() {
-  echo "backup: ERROR: $*" >&2
+  echo "$(date -u +%FT%TZ) backup: ERROR: $*" >&2
   exit 1
 }
 
@@ -155,7 +156,8 @@ else
   date -u +%Y-%m-%dT%H:%M:%SZ >"$BACKUP_DIR/last-success"
   if [ -n "${BACKUP_HEARTBEAT_URL:-}" ]; then
     # Not fatal: the backup itself succeeded, and a missed ping makes the monitor alert anyway.
-    curl -fsS --max-time 30 -o /dev/null "$BACKUP_HEARTBEAT_URL" || log "WARNING: heartbeat ping failed"
+    # The URL goes through stdin (-K -), not argv, because it often embeds a secret ping key.
+    curl -fsS --max-time 30 -o /dev/null -K - <<<"url = \"$BACKUP_HEARTBEAT_URL\"" || log "WARNING: heartbeat ping failed"
   fi
 fi
 log "done"

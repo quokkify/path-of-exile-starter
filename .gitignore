@@ -27,3 +27,5 @@ modules/**/local_resources/
 
 # Documentation build output
 public
+tools/deploy/.deployed-version*
+tools/deploy/backup.log

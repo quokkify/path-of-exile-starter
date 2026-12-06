@@ -6,7 +6,7 @@
 #   rollback: ./deploy.sh "$(cat .deployed-version.previous)"
 #
 # Run from the directory that holds this script, compose.prod.yml and a filled .env.
-# Steps: local backup (skipped on the first deploy) -> pull -> up -d --wait -> record the tag.
+# Steps: local backup (skipped only on the first deploy, when .deployed-version is absent) -> pull -> up -d --wait -> record the tag.
 #
 # State files next to the script:
 #   .deployed-version           the tag that last came up healthy; written only after
@@ -46,10 +46,18 @@ fi
 
 running="$(compose ps --status running --services)" || die "cannot query the compose project"
 if grep -qx mariadb <<<"$running"; then
+  do_backup=1
+elif [ -z "$current" ]; then
+  do_backup=0
+  log "no .deployed-version and mariadb is not running (first deploy); skipping the backup"
+else
+  do_backup=1
+  log "mariadb is not running; starting it for the pre-deploy backup"
+  compose up -d --wait mariadb || die "cannot start mariadb for the backup; aborting the deploy, nothing was pulled and .deployed-version is unchanged"
+fi
+if [ "$do_backup" -eq 1 ]; then
   log "taking a local backup before the deploy"
   APP_VERSION="${current:-$tag}" ./backup.sh --local-only || die "backup failed; aborting the deploy, nothing was pulled or restarted"
-else
-  log "mariadb is not running (first deploy); skipping the backup"
 fi
 
 log "pulling images for $tag"
@@ -58,13 +66,19 @@ compose pull || die "pull failed for $tag; nothing was restarted and .deployed-v
 log "starting $tag"
 if ! compose up -d --wait; then
   compose ps || true
-  die "up failed for $tag; .deployed-version is unchanged (${current:-none}). Roll back with: ./deploy.sh \"${current:-<previous tag>}\""
+  die "up failed for $tag; .deployed-version is unchanged (${current:-none}). Roll back with: ./deploy.sh \"${current:-<previous tag>}\". If this release added a database migration, follow 'Roll back across a migration' in the runbook instead"
 fi
 
+# Atomic writes (tmp + mv), .previous first: a crash between the two leaves the old tag as current.
+record_failed="stack is up on $tag but recording the version failed"
 if [ -n "$current" ] && [ "$current" != "$tag" ]; then
-  printf '%s\n' "$current" >.deployed-version.previous
+  if ! { printf '%s\n' "$current" >.deployed-version.previous.tmp && mv -f .deployed-version.previous.tmp .deployed-version.previous; }; then
+    die "$record_failed"
+  fi
 fi
-printf '%s\n' "$tag" >.deployed-version
+if ! { printf '%s\n' "$tag" >.deployed-version.tmp && mv -f .deployed-version.tmp .deployed-version; }; then
+  die "$record_failed"
+fi
 
 log "deployed $tag"
 compose ps

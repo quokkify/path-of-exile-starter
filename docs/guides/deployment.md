@@ -204,7 +204,7 @@ cd /opt/poe
 ./deploy.sh <tag>
 ```
 
-On the first run `deploy.sh` prints `mariadb is not running (first deploy); skipping the backup`, pulls the images, starts the stack with `up -d --wait` and records the tag in `.deployed-version`. The webhook registers itself with Telegram on startup and exits if registration fails, so a successful deploy means the registration worked.
+On the first run, when `.deployed-version` does not exist yet, `deploy.sh` prints `no .deployed-version and mariadb is not running (first deploy); skipping the backup`, pulls the images, starts the stack with `up -d --wait` and records the tag in `.deployed-version`. The webhook registers itself with Telegram on startup and exits if registration fails, so a successful deploy means the registration worked.
 
 All `docker compose` commands in this runbook need `APP_VERSION` in the environment, because `compose.prod.yml` requires it for the whole file. Export it once per shell session:
 
@@ -225,7 +225,7 @@ Then send the bot a message in Telegram.
 
 ### If the first start fails
 
-MariaDB creates its users and passwords from `.env` only when the data volume is empty. If the first start failed, or you edited a password in `.env` after the first start, the database keeps the old credentials and the migrations or applications fail with `Access denied for user`:
+MariaDB creates its users and passwords from `.env` only when the data volume is empty. If the first start failed and the database keeps the old credentials, the migrations or applications fail with `Access denied for user`:
 
 ```bash
 cd /opt/poe
@@ -233,17 +233,17 @@ export APP_VERSION="$(cat .deployed-version 2>/dev/null || echo <tag>)"
 docker compose -f compose.prod.yml --env-file .env logs migrations
 ```
 
-Fix `.env`, then delete the database volume and deploy again:
+!!! danger
+    `down -v` deletes the database volume and everything in it. Use the steps below only before any real data exists. To change a password on a system that already holds data, use [Rotating secrets](#rotating-secrets) instead.
+
+Before any real data exists, fix `.env`, then delete the database volume and deploy again:
 
 ```bash
 docker compose -f compose.prod.yml --env-file .env down -v
 ./deploy.sh <tag>
 ```
 
-!!! danger
-    `down -v` deletes the database volume and everything in it. Use it only before real data exists, or after you have verified a dump you can restore (see [Restore](#restore)). To change a password on a running system with data, use [Rotating secrets](#rotating-secrets) instead.
-
-After `down -v`, `deploy.sh` sees no running database and treats the next run as a first deploy (it skips the pre-deploy backup).
+After `down -v`, the next `deploy.sh` still finds `.deployed-version`, so it starts MariaDB on the empty volume (the init scripts create the users from `.env`) and takes a backup of that empty database before deploying.
 
 ### Nightly backup and monitoring
 
@@ -260,8 +260,11 @@ A full run dumps the database, verifies the dump (`gzip -t`, checksum), uploads 
 Add the cron entry (`crontab -e` as the deploy user):
 
 ```cron
+PATH=/usr/local/bin:/usr/bin:/bin
 15 3 * * * /opt/poe/backup.sh >> /opt/poe/backup.log 2>&1
 ```
+
+Cron's default `PATH` is minimal; the `PATH` line keeps `docker`, `rclone` and `flock` findable. `backup.log` grows by a few lines per night: rotate it with a `logrotate` rule for `/opt/poe/backup.log` (weekly, `rotate 8`, `compress`, `missingok`, `copytruncate`).
 
 Monitoring has two parts. Set up both:
 
@@ -283,14 +286,22 @@ cd /opt/poe
 
 `deploy.sh` accepts only `vX.Y.Z` tags and then:
 
-1. Takes a local backup (`backup.sh --local-only`) when MariaDB is running. It skips this on the first deploy.
+1. Takes a local backup (`backup.sh --local-only`). If MariaDB is not running, it starts it first (`up -d --wait mariadb`). Only the first deploy, when `.deployed-version` does not exist, skips the backup.
 2. Pulls the images for the tag.
 3. Runs `up -d --wait` and waits for every service to be healthy.
 4. Only after success, records the tag in `.deployed-version` (and the old one in `.deployed-version.previous`).
 
-If the pre-deploy backup fails, the deploy aborts before anything is pulled or restarted. If it says `backup failed` because a cron backup holds the lock (`another backup is running`), wait a minute and retry. A failed pull leaves the running stack and `.deployed-version` untouched.
+If starting MariaDB or the pre-deploy backup fails, the deploy aborts before anything is pulled or restarted. If it says `backup failed` because a cron backup holds the lock (`another backup is running`), wait a minute and retry. A failed pull leaves the running stack and `.deployed-version` untouched.
 
 Re-deploying the same tag is allowed and keeps the rollback target.
+
+Every release leaves its images on the disk. Prune the ones no container uses from time to time (`docker image prune -a` removes every unused image, including the previous release, so run it only while the deployed release is healthy and a rollback is not pending):
+
+```bash
+docker image prune -a --filter "until=720h"
+```
+
+A full disk makes the pre-deploy backup refuse to run, which blocks every deploy.
 
 ### Roll back
 
@@ -304,16 +315,22 @@ This is the same command with the previous tag. Rollback does not undo database 
 
 Migrations are forward-only, so an older application version may not work against the newer schema. Restore the dump that `deploy.sh` took just before the migrating deploy, then deploy the old tag.
 
-`.deployed-version.previous` is the right target only if the bad release was the last deploy. Check it, and pick the dump:
+Pick the target tag. It depends on how the bad release ended:
+
+- `deploy.sh` reported `up failed for <tag>`: `.deployed-version` still holds the last good tag, so `TARGET="$(cat .deployed-version)"`.
+- The deploy succeeded and the release turned out bad: `TARGET="$(cat .deployed-version.previous)"`.
+
+Then pick the dump. It is the one named in the `backup: wrote ...` line of that deploy's output (the pre-deploy backup); `ls` shows the candidates:
 
 ```bash
 cd /opt/poe
 export APP_VERSION="$(cat .deployed-version)"
-cat .deployed-version.previous         # the tag you are going back to
+TARGET="$(cat .deployed-version.previous)"    # or "$(cat .deployed-version)", see above
+echo "$TARGET"
 ls -1t /var/backups/poe/mariadb-*.sql.gz | head -3
 ```
 
-The right dump is the newest one made before the bad deploy started (the pre-deploy backup; its UTC timestamp is just before the deploy). Everything written to the database after that dump is lost. Then run:
+Without the deploy output, it is the newest dump whose UTC timestamp is just before the bad deploy started. Everything written to the database after that dump is lost. Then run:
 
 ```bash
 DUMP=/var/backups/poe/mariadb-<timestamp>.sql.gz
@@ -323,10 +340,10 @@ gzip -t "$DUMP"
 docker compose -f compose.prod.yml --env-file .env stop spring-telegram-webhook spring-webflux-aggregator
 { echo 'DROP DATABASE IF EXISTS `mariadb`;'; gunzip -c "$DUMP"; } | MYSQL_PWD="$(grep '^MARIADB_ROOT_PASSWORD=' .env | cut -d= -f2-)" \
   docker compose -f compose.prod.yml --env-file .env exec -T -e MYSQL_PWD mariadb mariadb -uroot
-./deploy.sh "$(cat .deployed-version.previous)"
+./deploy.sh "$TARGET"
 ```
 
-The last command starts the previous release against the restored database. Do not redeploy the current tag here. `deploy.sh` first takes another local backup, of the restored state.
+The last command starts the target release against the restored database. Do not redeploy the current tag here. `deploy.sh` first takes another local backup, of the restored state.
 
 ## Restore
 
@@ -403,7 +420,12 @@ mkdir -m 700 /var/tmp/poe-drill
 # 2. Start a scratch MariaDB (a throwaway password, no published ports).
 docker run -d --name poe-drill -e MARIADB_ROOT_PASSWORD=drill-only "$MARIADB_IMAGE"
 # Wait over TCP: the temporary server of the image's init phase does not listen on TCP.
-until docker exec -e MYSQL_PWD=drill-only poe-drill mariadb -h 127.0.0.1 -uroot -e 'SELECT 1' >/dev/null 2>&1; do sleep 2; done
+ready=0
+for i in $(seq 60); do
+  docker exec -e MYSQL_PWD=drill-only poe-drill mariadb -h 127.0.0.1 -uroot -e 'SELECT 1' >/dev/null 2>&1 && { ready=1; break; }
+  sleep 2
+done
+[ "$ready" -eq 1 ] || { echo "scratch MariaDB did not become ready"; false; }
 
 # 3. Restore.
 gunzip -c "/var/tmp/poe-drill/mariadb-<latest timestamp>.sql.gz" | docker exec -i -e MYSQL_PWD=drill-only poe-drill mariadb -uroot
@@ -473,24 +495,33 @@ Revoke the token in @BotFather (`/revoke`), put the new token in `.env` as `TELE
 
 MariaDB reads the passwords in `.env` only on the first start, so on a running system the password is changed in the database and in `.env`, then the stack is redeployed. The old password stops working immediately: the applications cannot open new database connections until the redeploy has finished, so expect a short outage. The redeploy also recreates the MariaDB container, because its environment changed; the data volume is kept.
 
-Example for the application user (`DATABASE_USER`, `DATABASE_PASSWORD`). The generated password contains only letters and digits, which keeps the SQL and `sed` quoting below safe. The commands are chained with `&&`, so a failed step stops the rest. `sed -i` here is the GNU form used on the server.
+Three users have a password in `.env`. Set `USER_KEY` and `PASS_KEY` to the pair you are rotating, and run the block once per pair:
+
+| User | `USER_KEY` | `PASS_KEY` |
+| --- | --- | --- |
+| Runtime (applications) | `DATABASE_USER` | `DATABASE_PASSWORD` |
+| Migrations | `MARIADB_USER` | `MARIADB_PASSWORD` |
+| Backup | `BACKUP_DB_USER` | `BACKUP_DB_PASSWORD` |
+
+The generated password contains only letters and digits, which keeps the SQL and `sed` quoting below safe. The commands are chained with `&&`, so a failed step stops the rest. `sed -i` here is the GNU form used on the server.
 
 ```bash
 cd /opt/poe
 export APP_VERSION="$(cat .deployed-version)"
+USER_KEY=DATABASE_USER PASS_KEY=DATABASE_PASSWORD     # the pair from the table
 cp .env .env.bak
-DB_USER="$(grep '^DATABASE_USER=' .env | cut -d= -f2-)"
+DB_USER="$(grep "^$USER_KEY=" .env | cut -d= -f2-)"
 NEW="$(openssl rand -base64 32 | tr -d '/+=')"
 printf "ALTER USER '%s'@'%%' IDENTIFIED BY '%s';\n" "$DB_USER" "$NEW" |
   MYSQL_PWD="$(grep '^MARIADB_ROOT_PASSWORD=' .env | cut -d= -f2-)" \
   docker compose -f compose.prod.yml --env-file .env exec -T -e MYSQL_PWD mariadb mariadb -uroot &&
-  sed -i "s/^DATABASE_PASSWORD=.*/DATABASE_PASSWORD=$NEW/" .env &&
+  sed -i "s/^$PASS_KEY=.*/$PASS_KEY=$NEW/" .env &&
   ./deploy.sh "$(cat .deployed-version)"
 ```
 
-When the deploy has finished and the services are healthy, delete the old secrets: `rm .env.bak`. If the deploy fails, the old password is already invalid; fix the cause and run `./deploy.sh "$(cat .deployed-version)"` again.
+If `sed` fails after the `ALTER USER` succeeded, the database already has the new password: re-run the `sed` line with the same `$NEW` (or restore `.env` from `.env.bak` and re-run the whole block), then deploy.
 
-For the migrations user, use `MARIADB_USER` and `MARIADB_PASSWORD`; for the backup user, `BACKUP_DB_USER` and `BACKUP_DB_PASSWORD`, with the same steps. Rotating `MARIADB_ROOT_PASSWORD` is not covered here.
+When the deploy has finished and the services are healthy, delete the old secrets: `rm .env.bak`. If the deploy fails, the old password is already invalid; fix the cause and run `./deploy.sh "$(cat .deployed-version)"` again. Rotating `MARIADB_ROOT_PASSWORD` is not covered here.
 
 ## Memory
 

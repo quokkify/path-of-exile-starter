@@ -114,12 +114,13 @@ happyPath() {
 }
 
 remoteDown() {
-  local dir="$WORK/down" before after rc=0
+  local dir="$WORK/down" before after rc=0 first_dump
   mkdir -p "$dir"
   if ! run_backup "$dir" >"$WORK/down.out" 2>&1; then # one good dump first
     fail remoteDown "initial backup failed: $(cat "$WORK/down.out")"
     return
   fi
+  first_dump="$(find "$dir" -maxdepth 1 -name 'mariadb-*.sql.gz' | head -n 1)"
   sleep 1 # timestamps have one-second resolution
   before="$(count_dumps "$dir")"
   minio stop >/dev/null
@@ -131,8 +132,9 @@ remoteDown() {
     fail remoteDown "backup.sh succeeded with the remote down"
     return
   fi
-  if [ "$after" -lt "$before" ]; then
-    fail remoteDown "local dumps dropped from $before to $after"
+  # Retention 0 would prune the old dump if it ran before the failed upload; the new local dump stays.
+  if [ ! -e "$first_dump" ] || [ "$after" -ne $((before + 1)) ]; then
+    fail remoteDown "expected $first_dump to survive and one new local dump (had $before, now $after)"
     return
   fi
   pass remoteDown
