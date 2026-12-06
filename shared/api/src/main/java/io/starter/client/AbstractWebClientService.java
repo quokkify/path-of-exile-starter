@@ -118,7 +118,7 @@ public abstract class AbstractWebClientService {
   }
 
   private WebClient buildWebClient(boolean useProxy, String baseUrl, String realUrl) {
-    HttpClient httpClient = HttpClient.create();
+    HttpClient httpClient = HttpTimeouts.defaults();
     if (useProxy) {
       MockServerLogger mockServerLogger = new MockServerLogger(getClass());
       Configuration configuration = Configuration.configuration();

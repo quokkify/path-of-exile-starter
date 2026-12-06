@@ -1,8 +1,10 @@
 package io.starter.service;
 
+import io.starter.client.HttpTimeouts;
 import io.starter.config.BotConfig;
 import io.starter.config.third_party.TelegramConfig;
 
+import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -15,6 +17,7 @@ public class WebhookService {
 
   public WebhookService() {
     this.client = WebClient.builder()
+        .clientConnector(new ReactorClientHttpConnector(HttpTimeouts.defaults()))
         .baseUrl(TelegramConfig.BASE_URL)
         .build();
   }
