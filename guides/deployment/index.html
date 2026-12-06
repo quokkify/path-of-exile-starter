@@ -1,0 +1,1882 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for operating and developing the Path of Exile Telegram bot.">
+      
+      
+      
+      
+        <link rel="prev" href="../how_to_interact_with_skills/">
+      
+      
+        <link rel="next" href="../../FAQ/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.0.24">
+    
+    
+      
+        <title>Deploying To A VPS - Path of Exile Starter</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.28978c9b.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.dfe2e883.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/custom.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,a=__md_scope)=>JSON.parse(t.getItem(a.pathname+"."+e)),__md_set=(e,t,a=localStorage,_=__md_scope)=>{try{a.setItem(_.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#deploying-to-a-vps" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Path of Exile Starter" class="md-header__button md-logo" aria-label="Path of Exile Starter" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Path of Exile Starter
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Deploying To A VPS
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="none" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="cyan"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="none" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="amber"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m3.55 19.09 1.41 1.41 1.8-1.79-1.42-1.42M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6c0-3.32-2.69-6-6-6m8 7h3v-2h-3m-2.76 7.71 1.8 1.79 1.41-1.41-1.79-1.8M20.45 5l-1.41-1.4-1.8 1.79 1.42 1.42M13 1h-2v3h2M6.76 5.39 4.96 3.6 3.55 5l1.79 1.81zM1 13h3v-2H1m12 9h-2v3h2"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/ylazakovich/path-of-exile-starter" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path fill="currentColor" d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    path-of-exile-starter
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../quick-start/" class="md-tabs__link">
+          
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../FAQ/" class="md-tabs__link">
+        
+  
+  FAQ
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../ROADMAP/" class="md-tabs__link">
+        
+  
+  Roadmap
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Path of Exile Starter" class="md-nav__button md-logo" aria-label="Path of Exile Starter" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+
+    </a>
+    Path of Exile Starter
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/ylazakovich/path-of-exile-starter" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path fill="currentColor" d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    path-of-exile-starter
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how_to_interact_with_skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How To Work With The Bot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploying To A VPS
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploying To A VPS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prerequisites
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#directory-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Directory layout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#first-time-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        First-time setup
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="First-time setup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#firewall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Firewall
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docker
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-env-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The .env file
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rclone-remotes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rclone remotes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ghcr-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GHCR images
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#caddy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Caddy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#first-deploy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        First deploy
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="First deploy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#if-the-first-start-fails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If the first start fails
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nightly-backup-and-monitoring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nightly backup and monitoring
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deploy-and-rollback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deploy and rollback
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Deploy and rollback">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#deploy-a-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deploy a release
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#roll-back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Roll back
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#roll-back-across-a-migration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Roll back across a migration
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Restore">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#restore-from-a-local-dump" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore from a local dump
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#restore-from-off-site" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore from off-site
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#restore-drill" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore drill
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rotating-secrets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rotating secrets
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Rotating secrets">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#telegram-secret-token" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Telegram secret token
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bot-token" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bot token
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#database-passwords" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database passwords
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Memory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security notes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#known-gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Known gaps
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../FAQ/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ROADMAP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prerequisites
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#directory-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Directory layout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#first-time-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        First-time setup
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="First-time setup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#firewall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Firewall
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docker
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-env-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The .env file
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rclone-remotes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rclone remotes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ghcr-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GHCR images
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#caddy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Caddy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#first-deploy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        First deploy
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="First deploy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#if-the-first-start-fails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If the first start fails
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nightly-backup-and-monitoring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nightly backup and monitoring
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deploy-and-rollback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deploy and rollback
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Deploy and rollback">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#deploy-a-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deploy a release
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#roll-back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Roll back
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#roll-back-across-a-migration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Roll back across a migration
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Restore">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#restore-from-a-local-dump" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore from a local dump
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#restore-from-off-site" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore from off-site
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#restore-drill" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore drill
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rotating-secrets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rotating secrets
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Rotating secrets">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#telegram-secret-token" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Telegram secret token
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bot-token" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bot token
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#database-passwords" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database passwords
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Memory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security notes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#known-gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Known gaps
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+  
+  
+
+
+<h1 id="deploying-to-a-vps">Deploying To A VPS<a class="headerlink" href="#deploying-to-a-vps" title="Permanent link">&para;</a></h1>
+<p>This runbook takes the bot from zero to running on a single Linux VPS behind Caddy, with nightly encrypted off-site backups. It covers the first deploy, routine deploys and rollbacks, restores, the restore drill and secret rotation.</p>
+<p>Throughout, <code>/opt/poe</code> is the example install directory, <code>poe.quokkify.dev</code> is a placeholder for your domain (it appears only in the Caddy block, <code>TELEGRAM_BOT_WEBHOOK</code> and the monitoring checks), and <code>&lt;tag&gt;</code> is a release tag such as <code>v1.2.3</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">What was tested</p>
+<p>The deploy, rollback, restore, restore drill, off-site restore, first-start recovery and password rotation steps below were run as written on a local Docker host, against locally built images in a local registry and a local S3 stand-in. Only the server-specific steps marked <strong>Not exercised</strong> (firewall and interactive <code>rclone config</code>) were not run; double-check them the first time.</p>
+</div>
+<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Linux VPS with 4 GB RAM and root or sudo access.</li>
+<li>Docker Engine with the Compose v2 plugin. <code>up --wait</code> is used together with a one-shot migrations service, so use Compose v2.20 or newer. (That minimum is a recommendation; the local verification ran on Docker Engine 29.10.1 with Compose 5.8.1.)</li>
+<li>Caddy already installed and managed by systemd.</li>
+<li><code>flock</code> (util-linux), <code>curl</code>, <code>sha256sum</code> and <code>gzip</code> on the host. These are present on common distributions.</li>
+<li><code>rclone</code> on the host (see <a href="#rclone-remotes">rclone remotes</a>).</li>
+<li>A DNS <code>A</code>/<code>AAAA</code> record for your domain pointing at the VPS.</li>
+<li>A Telegram bot token from @BotFather.</li>
+<li>An S3-compatible bucket for off-site backups, and somewhere outside the VPS (password manager) to keep the rclone crypt passwords.</li>
+</ul>
+<p>The user that runs deploys and the backup cron job must be able to run <code>docker</code> (member of the <code>docker</code> group, or root) and must own the rclone configuration used by the backups.</p>
+<h2 id="directory-layout">Directory layout<a class="headerlink" href="#directory-layout" title="Permanent link">&para;</a></h2>
+<p>Copy <code>tools/deploy/</code> at the release tag to the server. Everything is run from that directory:</p>
+<div class="highlight"><pre><span></span><code>/opt/poe/
+├── compose.prod.yml
+├── deploy.sh
+├── backup.sh
+├── initdb/                      MariaDB init scripts (run only on an empty volume)
+├── .env                         your secrets, chmod 600 (created in first-time setup)
+├── .deployed-version            created by deploy.sh: the tag that is running
+├── .deployed-version.previous   created by deploy.sh: the rollback target
+└── backup.log                   created by cron
+</code></pre></div>
+<p>Do not delete <code>.deployed-version</code> or <code>.deployed-version.previous</code>: they are the rollback state.</p>
+<p>Backups are written to <code>BACKUP_DIR</code>, a separate host directory outside the database volume (this runbook uses <code>/var/backups/poe</code>).</p>
+<p>Create the directory, owned by the deploy user, then copy <code>tools/deploy/</code> from a checkout of the release tag on your workstation:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>install<span class="w"> </span>-d<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$USER</span><span class="s2">"</span><span class="w"> </span>-g<span class="w"> </span><span class="s2">"</span><span class="nv">$USER</span><span class="s2">"</span><span class="w"> </span>-m<span class="w"> </span><span class="m">750</span><span class="w"> </span>/opt/poe<span class="w">     </span><span class="c1"># on the server</span>
+git<span class="w"> </span>checkout<span class="w"> </span>&lt;tag&gt;<span class="w">                                        </span><span class="c1"># on your workstation</span>
+rsync<span class="w"> </span>-a<span class="w"> </span>--exclude<span class="w"> </span>test/<span class="w"> </span>--exclude<span class="w"> </span>.env<span class="w"> </span>tools/deploy/<span class="w"> </span>user@your-server:/opt/poe/
+</code></pre></div>
+<p>Repeat the same <code>rsync</code> to update the scripts for a later release. It never touches the server's <code>.env</code> or the <code>.deployed-version*</code> files.</p>
+<h2 id="first-time-setup">First-time setup<a class="headerlink" href="#first-time-setup" title="Permanent link">&para;</a></h2>
+<h3 id="firewall">Firewall<a class="headerlink" href="#firewall" title="Permanent link">&para;</a></h3>
+<p>Allow only SSH, HTTP and HTTPS. The webhook is published on <code>127.0.0.1:5050</code> only, and MariaDB and the aggregator publish no host ports.</p>
+<div class="admonition note">
+<p class="admonition-title">Not exercised</p>
+<p>With <code>ufw</code> (adapt to your firewall of choice):</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>ufw<span class="w"> </span>default<span class="w"> </span>deny<span class="w"> </span>incoming
+sudo<span class="w"> </span>ufw<span class="w"> </span>default<span class="w"> </span>allow<span class="w"> </span>outgoing
+sudo<span class="w"> </span>ufw<span class="w"> </span>allow<span class="w"> </span><span class="m">22</span>/tcp
+sudo<span class="w"> </span>ufw<span class="w"> </span>allow<span class="w"> </span><span class="m">80</span>/tcp
+sudo<span class="w"> </span>ufw<span class="w"> </span>allow<span class="w"> </span><span class="m">443</span>/tcp
+sudo<span class="w"> </span>ufw<span class="w"> </span><span class="nb">enable</span>
+</code></pre></div>
+<p>Docker publishes ports by editing iptables directly, bypassing <code>ufw</code> rules. That is why the compose file binds the webhook to loopback instead of relying on the firewall.</p>
+</div>
+<h3 id="docker">Docker<a class="headerlink" href="#docker" title="Permanent link">&para;</a></h3>
+<p>Install Docker Engine and the Compose plugin from Docker's official instructions for your distribution, then check:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>--version
+docker<span class="w"> </span>compose<span class="w"> </span>version
+</code></pre></div>
+<h3 id="the-env-file">The <code>.env</code> file<a class="headerlink" href="#the-env-file" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/opt/poe
+cp<span class="w"> </span>.env.example<span class="w"> </span>.env
+chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>.env
+</code></pre></div>
+<p>Generate every secret on the server and paste it into <code>.env</code>. Run the <code>openssl</code> command once per value, so that every password is different:</p>
+<div class="highlight"><pre><span></span><code>openssl<span class="w"> </span>rand<span class="w"> </span>-base64<span class="w"> </span><span class="m">32</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>-d<span class="w"> </span><span class="s1">'/+='</span><span class="w">   </span><span class="c1"># passwords: DATABASE_PASSWORD, MARIADB_ROOT_PASSWORD, MARIADB_PASSWORD, BACKUP_DB_PASSWORD</span>
+openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">32</span><span class="w">                    </span><span class="c1"># TELEGRAM_BOT_SECRET_TOKEN</span>
+</code></pre></div>
+<p>Fill in at least:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TELEGRAM_BOT_TOKEN</code></td>
+<td>Token from @BotFather.</td>
+</tr>
+<tr>
+<td><code>TELEGRAM_BOT_WEBHOOK</code></td>
+<td><code>https://poe.quokkify.dev/</code> (the webhook controller listens on <code>/</code>).</td>
+</tr>
+<tr>
+<td><code>TELEGRAM_BOT_SECRET_TOKEN</code></td>
+<td>A fresh <code>openssl rand -hex 32</code> value. Never reuse the development default <code>local-dev-secret</code>.</td>
+</tr>
+<tr>
+<td><code>DATABASE_PASSWORD</code>, <code>MARIADB_ROOT_PASSWORD</code>, <code>MARIADB_PASSWORD</code>, <code>BACKUP_DB_PASSWORD</code></td>
+<td>Four different generated passwords.</td>
+</tr>
+<tr>
+<td><code>BACKUP_DIR</code></td>
+<td><code>/var/backups/poe</code> (create it, see below).</td>
+</tr>
+<tr>
+<td><code>BACKUP_RCLONE_REMOTE</code>, <code>BACKUP_RCLONE_PATH</code></td>
+<td>The crypt remote name and a path on it (see <a href="#rclone-remotes">rclone remotes</a>).</td>
+</tr>
+<tr>
+<td><code>BACKUP_HEARTBEAT_URL</code></td>
+<td>Ping URL of a dead-man's-switch monitor, for example from healthchecks.io (optional but recommended).</td>
+</tr>
+</tbody>
+</table>
+<p>Rules for <code>.env</code> values, because <code>backup.sh</code> reads the file without a shell:</p>
+<ul>
+<li>One <code>KEY=VALUE</code> per line, plain values only. No inline <code># comments</code> after a value, no <code>$</code> interpolation or variable references, no quoting needed.</li>
+<li>Leave <code>APP_VERSION</code> empty. <code>deploy.sh</code> passes the tag to Docker Compose itself.</li>
+<li>Leave <code>DATABASE_HOST</code>, <code>DATABASE_PORT</code> and <code>MARIADB_DATABASE</code> at their defaults.</li>
+</ul>
+<p>Create the backup directory:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>install<span class="w"> </span>-d<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$USER</span><span class="s2">"</span><span class="w"> </span>-m<span class="w"> </span><span class="m">700</span><span class="w"> </span>/var/backups/poe
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>MariaDB creates its users from <code>.env</code> only when the data volume is empty (the first start). Changing a password in <code>.env</code> later does not change it in the database; see <a href="#rotating-secrets">Rotating secrets</a>.</p>
+</div>
+<h3 id="rclone-remotes">rclone remotes<a class="headerlink" href="#rclone-remotes" title="Permanent link">&para;</a></h3>
+<p>Backups are encrypted on the VPS before upload: an S3 remote holds the bucket, and a <code>crypt</code> remote wraps it. <code>BACKUP_RCLONE_REMOTE</code> is the name of the crypt remote.</p>
+<p>Install rclone from your distribution or rclone.org, create the bucket in your provider's console, then create the two remotes interactively as the user that runs the backups:</p>
+<div class="highlight"><pre><span></span><code>rclone<span class="w"> </span>config
+</code></pre></div>
+<ul>
+<li>Create a remote of type <code>s3</code> for your provider (for example named <code>poe-s3</code>) with the endpoint and keys of a bucket-scoped access key.</li>
+<li>Create a remote of type <code>crypt</code> (for example named <code>poe-crypt</code>) whose <code>remote</code> is <code>poe-s3:&lt;bucket&gt;</code>, with file name encryption on, and set both passwords (password and password2).</li>
+</ul>
+<p>Then set <code>BACKUP_RCLONE_REMOTE=poe-crypt</code> and <code>BACKUP_RCLONE_PATH=mariadb</code> in <code>.env</code>.</p>
+<p>Store both crypt passwords outside the VPS. If they are lost together with the server, every off-site copy is unreadable.</p>
+<div class="admonition note">
+<p class="admonition-title">Not exercised</p>
+<p>The interactive <code>rclone config</code> dialogue was not run; the verification used an equivalent <code>rclone.conf</code> with the same two remote types.</p>
+</div>
+<p>Check the remote before relying on it:</p>
+<div class="highlight"><pre><span></span><code>rclone<span class="w"> </span>mkdir<span class="w"> </span><span class="s2">"poe-crypt:mariadb"</span>
+rclone<span class="w"> </span>lsd<span class="w"> </span><span class="s2">"poe-crypt:"</span>
+</code></pre></div>
+<h3 id="ghcr-images">GHCR images<a class="headerlink" href="#ghcr-images" title="Permanent link">&para;</a></h3>
+<p>The three images are published by the <code>Images</code> workflow after a release tag (it can also be dispatched from the Actions tab with a tag):</p>
+<div class="highlight"><pre><span></span><code>ghcr.io/quokkify/path-of-exile-starter/spring-webflux-aggregator:&lt;tag&gt;
+ghcr.io/quokkify/path-of-exile-starter/spring-telegram-webhook:&lt;tag&gt;
+ghcr.io/quokkify/path-of-exile-starter/migrations:&lt;tag&gt;
+</code></pre></div>
+<p>First time only, make the three packages public in GitHub: open each package under the organization's Packages, then Package settings, Change visibility, Public. Alternatively keep them private and run <code>docker login ghcr.io</code> on the server with a personal access token that only has <code>read:packages</code>.</p>
+<p>Tags created before this packaging existed are refused by the workflow. If a publish run fails midway, re-run it or dispatch it again for the same tag: it republishes all three images.</p>
+<h3 id="caddy">Caddy<a class="headerlink" href="#caddy" title="Permanent link">&para;</a></h3>
+<p>Add this block to the Caddyfile (usually <code>/etc/caddy/Caddyfile</code>), replacing the placeholder domain with yours. It forwards only <code>POST /</code> (Telegram) and <code>GET /health/ping</code> to the webhook and answers <code>404</code> to everything else:</p>
+<div class="highlight"><pre><span></span><code>poe.quokkify.dev<span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@telegram</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span>method<span class="w"> </span>POST
+<span class="w">        </span>path<span class="w"> </span>/
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nd">@health</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span>method<span class="w"> </span>GET
+<span class="w">        </span>path<span class="w"> </span>/health/ping
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">handle</span><span class="w"> </span><span class="nd">@telegram</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">reverse_proxy</span><span class="w"> </span>127.0.0.1:5050
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">handle</span><span class="w"> </span><span class="nd">@health</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">reverse_proxy</span><span class="w"> </span>127.0.0.1:5050
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">handle</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">respond</span><span class="w"> </span><span class="m">404</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Validate and reload:</p>
+<div class="highlight"><pre><span></span><code>caddy<span class="w"> </span>validate<span class="w"> </span>--adapter<span class="w"> </span>caddyfile<span class="w"> </span>--config<span class="w"> </span>/etc/caddy/Caddyfile
+sudo<span class="w"> </span>systemctl<span class="w"> </span>reload<span class="w"> </span>caddy
+</code></pre></div>
+<p>Caddy obtains the TLS certificate automatically once DNS points at the VPS and ports 80 and 443 are open.</p>
+<h2 id="first-deploy">First deploy<a class="headerlink" href="#first-deploy" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/opt/poe
+./deploy.sh<span class="w"> </span>&lt;tag&gt;
+</code></pre></div>
+<p>On the first run, when <code>.deployed-version</code> does not exist yet, <code>deploy.sh</code> prints <code>no .deployed-version and mariadb is not running (first deploy); skipping the backup</code>, pulls the images, starts the stack with <code>up -d --wait</code> and records the tag in <code>.deployed-version</code>. The webhook registers itself with Telegram on startup and exits if registration fails, so a successful deploy means the registration worked.</p>
+<p>All <code>docker compose</code> commands in this runbook need <code>APP_VERSION</code> in the environment, because <code>compose.prod.yml</code> requires it for the whole file. Export it once per shell session:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/opt/poe
+<span class="nb">export</span><span class="w"> </span><span class="nv">APP_VERSION</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>cat<span class="w"> </span>.deployed-version<span class="k">)</span><span class="s2">"</span>
+</code></pre></div>
+<p>Check from the server and from outside:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>compose.prod.yml<span class="w"> </span>--env-file<span class="w"> </span>.env<span class="w"> </span>ps
+curl<span class="w"> </span>-fsS<span class="w"> </span>https://poe.quokkify.dev/health/ping<span class="w">                                  </span><span class="c1"># expect: ok</span>
+curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{http_code}\n'</span><span class="w"> </span>https://poe.quokkify.dev/anything<span class="w">     </span><span class="c1"># expect: 404</span>
+</code></pre></div>
+<p>Then send the bot a message in Telegram.</p>
+<h3 id="if-the-first-start-fails">If the first start fails<a class="headerlink" href="#if-the-first-start-fails" title="Permanent link">&para;</a></h3>
+<p>MariaDB creates its users and passwords from <code>.env</code> only when the data volume is empty. If the first start failed and the database keeps the old credentials, the migrations or applications fail with <code>Access denied for user</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/opt/poe
+<span class="nb">export</span><span class="w"> </span><span class="nv">APP_VERSION</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>cat<span class="w"> </span>.deployed-version<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span>&lt;tag&gt;<span class="k">)</span><span class="s2">"</span>
+docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>compose.prod.yml<span class="w"> </span>--env-file<span class="w"> </span>.env<span class="w"> </span>logs<span class="w"> </span>migrations
+</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Danger</p>
+<p><code>down -v</code> deletes the database volume and everything in it. Use the steps below only before any real data exists. To change a password on a system that already holds data, use <a href="#rotating-secrets">Rotating secrets</a> instead.</p>
+</div>
+<p>Before any real data exists, fix <code>.env</code>, then delete the database volume and deploy again:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>compose.prod.yml<span class="w"> </span>--env-file<span class="w"> </span>.env<span class="w"> </span>down<span class="w"> </span>-v
+./deploy.sh<span class="w"> </span>&lt;tag&gt;
+</code></pre></div>
+<p>After <code>down -v</code>, the next <code>deploy.sh</code> still finds <code>.deployed-version</code>, so it starts MariaDB on the empty volume (the init scripts create the users from <code>.env</code>) and takes a backup of that empty database before deploying.</p>
+<h3 id="nightly-backup-and-monitoring">Nightly backup and monitoring<a class="headerlink" href="#nightly-backup-and-monitoring" title="Permanent link">&para;</a></h3>
+<p>Run one backup by hand first and check the result:</p>
+<div class="highlight"><pre><span></span><code>./backup.sh
+ls<span class="w"> </span>-l<span class="w"> </span>/var/backups/poe
+cat<span class="w"> </span>/var/backups/poe/last-success
+</code></pre></div>
+<p>A full run dumps the database, verifies the dump (<code>gzip -t</code>, checksum), uploads it and its <code>.sha256</code> file through the crypt remote, runs <code>rclone cryptcheck</code>, prunes local dumps older than 14 days and remote dumps older than 30 days, writes <code>last-success</code> and pings <code>BACKUP_HEARTBEAT_URL</code>.</p>
+<p>Add the cron entry (<code>crontab -e</code> as the deploy user):</p>
+<div class="highlight"><pre><span></span><code>PATH=/usr/local/bin:/usr/bin:/bin
+15 3 * * * /opt/poe/backup.sh &gt;&gt; /opt/poe/backup.log 2&gt;&amp;1
+</code></pre></div>
+<p>Cron's default <code>PATH</code> is minimal; the <code>PATH</code> line keeps <code>docker</code>, <code>rclone</code> and <code>flock</code> findable. <code>backup.log</code> grows by a few lines per night: rotate it with a <code>logrotate</code> rule for <code>/opt/poe/backup.log</code> (weekly, <code>rotate 8</code>, <code>compress</code>, <code>missingok</code>, <code>copytruncate</code>).</p>
+<p>Monitoring has two parts. Set up both:</p>
+<ol>
+<li><strong>Dead-man's switch.</strong> Create a check at a service such as healthchecks.io with a 24 h period and a short grace time, and put its ping URL in <code>BACKUP_HEARTBEAT_URL</code>. A backup that fails, hangs or never starts does not ping, so the service alerts you.</li>
+<li><strong>Uptime check.</strong> Point an external monitor at <code>https://poe.quokkify.dev/health/ping</code>. It returns <code>ok</code> once startup loading is finished, <code>starting</code> before that, and a <code>503</code> when the database check fails.</li>
+</ol>
+<p>Concurrent runs are refused (<code>another backup is running</code>).</p>
+<h2 id="deploy-and-rollback">Deploy and rollback<a class="headerlink" href="#deploy-and-rollback" title="Permanent link">&para;</a></h2>
+<h3 id="deploy-a-release">Deploy a release<a class="headerlink" href="#deploy-a-release" title="Permanent link">&para;</a></h3>
+<p>Copy the new <code>tools/deploy/</code> files if the release changed them (see <a href="#directory-layout">Directory layout</a>), then:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/opt/poe
+./deploy.sh<span class="w"> </span>&lt;tag&gt;
+</code></pre></div>
+<p><code>deploy.sh</code> accepts only <code>vX.Y.Z</code> tags and then:</p>
+<ol>
+<li>Takes a local backup (<code>backup.sh --local-only</code>). If MariaDB is not running, it starts it first (<code>up -d --wait mariadb</code>). Only the first deploy, when <code>.deployed-version</code> does not exist, skips the backup.</li>
+<li>Pulls the images for the tag.</li>
+<li>Runs <code>up -d --wait</code> and waits for every service to be healthy.</li>
+<li>Only after success, records the tag in <code>.deployed-version</code> (and the old one in <code>.deployed-version.previous</code>).</li>
+</ol>
+<p>If starting MariaDB or the pre-deploy backup fails, the deploy aborts before anything is pulled or restarted. If it says <code>backup failed</code> because a cron backup holds the lock (<code>another backup is running</code>), wait a minute and retry. A failed pull leaves the running stack and <code>.deployed-version</code> untouched.</p>
+<p>Re-deploying the same tag is allowed and keeps the rollback target.</p>
+<p>Every release leaves its images on the disk. Prune the ones no container uses from time to time (<code>docker image prune -a</code> removes every unused image, including the previous release, so run it only while the deployed release is healthy and a rollback is not pending):</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>image<span class="w"> </span>prune<span class="w"> </span>-a<span class="w"> </span>--filter<span class="w"> </span><span class="s2">"until=720h"</span>
+</code></pre></div>
+<p>A full disk makes the pre-deploy backup refuse to run, which blocks every deploy.</p>
+<h3 id="roll-back">Roll back<a class="headerlink" href="#roll-back" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>./deploy.sh<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>cat<span class="w"> </span>.deployed-version.previous<span class="k">)</span><span class="s2">"</span>
+</code></pre></div>
+<p>This is the same command with the previous tag. Rollback does not undo database migrations. If the release you are leaving added a migration, use the next section instead.</p>
+<h3 id="roll-back-across-a-migration">Roll back across a migration<a class="headerlink" href="#roll-back-across-a-migration" title="Permanent link">&para;</a></h3>
+<p>Migrations are forward-only, so an older application version may not work against the newer schema. Restore the dump that <code>deploy.sh</code> took just before the migrating deploy, then deploy the old tag.</p>
+<p>Pick the target tag. It depends on how the bad release ended:</p>
+<ul>
+<li><code>deploy.sh</code> reported <code>up failed for &lt;tag&gt;</code>: <code>.deployed-version</code> still holds the last good tag, so <code>TARGET="$(cat .deployed-version)"</code>.</li>
+<li>The deploy succeeded and the release turned out bad: <code>TARGET="$(cat .deployed-version.previous)"</code>.</li>
+</ul>
+<p>Then pick the dump. It is the one named in the <code>backup: wrote ...</code> line of that deploy's output (the pre-deploy backup); <code>ls</code> shows the candidates:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/opt/poe
+<span class="nb">export</span><span class="w"> </span><span class="nv">APP_VERSION</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>cat<span class="w"> </span>.deployed-version<span class="k">)</span><span class="s2">"</span>
+<span class="nv">TARGET</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>cat<span class="w"> </span>.deployed-version.previous<span class="k">)</span><span class="s2">"</span><span class="w">    </span><span class="c1"># or "$(cat .deployed-version)", see above</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$TARGET</span><span class="s2">"</span>
+ls<span class="w"> </span>-1t<span class="w"> </span>/var/backups/poe/mariadb-*.sql.gz<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-3
+</code></pre></div>
+<p>Without the deploy output, it is the newest dump whose UTC timestamp is just before the bad deploy started. Everything written to the database after that dump is lost. Then run:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">DUMP</span><span class="o">=</span>/var/backups/poe/mariadb-&lt;timestamp&gt;.sql.gz
+
+<span class="o">(</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>dirname<span class="w"> </span><span class="s2">"</span><span class="nv">$DUMP</span><span class="s2">"</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sha256sum<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>basename<span class="w"> </span><span class="s2">"</span><span class="nv">$DUMP</span><span class="s2">"</span><span class="k">)</span><span class="s2">.sha256"</span><span class="w"> </span><span class="o">)</span>
+gzip<span class="w"> </span>-t<span class="w"> </span><span class="s2">"</span><span class="nv">$DUMP</span><span class="s2">"</span>
+docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>compose.prod.yml<span class="w"> </span>--env-file<span class="w"> </span>.env<span class="w"> </span>stop<span class="w"> </span>spring-telegram-webhook<span class="w"> </span>spring-webflux-aggregator
+<span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s1">'DROP DATABASE IF EXISTS `mariadb`;'</span><span class="p">;</span><span class="w"> </span>gunzip<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$DUMP</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="nv">MYSQL_PWD</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>grep<span class="w"> </span><span class="s1">'^MARIADB_ROOT_PASSWORD='</span><span class="w"> </span>.env<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="o">=</span><span class="w"> </span>-f2-<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>compose.prod.yml<span class="w"> </span>--env-file<span class="w"> </span>.env<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>-e<span class="w"> </span>MYSQL_PWD<span class="w"> </span>mariadb<span class="w"> </span>mariadb<span class="w"> </span>-uroot
+./deploy.sh<span class="w"> </span><span class="s2">"</span><span class="nv">$TARGET</span><span class="s2">"</span>
+</code></pre></div>
+<p>The last command starts the target release against the restored database. Do not redeploy the current tag here. <code>deploy.sh</code> first takes another local backup, of the restored state.</p>
+<h2 id="restore">Restore<a class="headerlink" href="#restore" title="Permanent link">&para;</a></h2>
+<p>The dump is a gzip-compressed <code>mariadb-dump --databases mariadb</code> file named <code>mariadb-&lt;UTC timestamp&gt;.sql.gz</code>, with a <code>.sha256</code> file next to it. It contains the schema, the data and the Flyway history, and not the database users: those live in MariaDB's system tables and stay as they are.</p>
+<p>The dump does not drop the database, so every restore first runs <code>DROP DATABASE IF EXISTS</code> in the same pipeline. Without it, tables added by a newer migration would survive the restore while <code>flyway_schema_history</code> goes back to the older state.</p>
+<p>Restores run as the MariaDB root user, which is reachable only from inside the container (<code>MARIADB_ROOT_HOST=localhost</code>). The password goes through the <code>MYSQL_PWD</code> environment variable, never through a command-line argument.</p>
+<h3 id="restore-from-a-local-dump">Restore from a local dump<a class="headerlink" href="#restore-from-a-local-dump" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/opt/poe
+<span class="nb">export</span><span class="w"> </span><span class="nv">APP_VERSION</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>cat<span class="w"> </span>.deployed-version<span class="k">)</span><span class="s2">"</span>
+<span class="nv">DUMP</span><span class="o">=</span>/var/backups/poe/mariadb-&lt;timestamp&gt;.sql.gz
+
+<span class="c1"># 1. Verify the dump.</span>
+<span class="o">(</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>dirname<span class="w"> </span><span class="s2">"</span><span class="nv">$DUMP</span><span class="s2">"</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sha256sum<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>basename<span class="w"> </span><span class="s2">"</span><span class="nv">$DUMP</span><span class="s2">"</span><span class="k">)</span><span class="s2">.sha256"</span><span class="w"> </span><span class="o">)</span>
+gzip<span class="w"> </span>-t<span class="w"> </span><span class="s2">"</span><span class="nv">$DUMP</span><span class="s2">"</span>
+
+<span class="c1"># 2. Stop the applications so nothing writes during the restore. MariaDB keeps running.</span>
+docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>compose.prod.yml<span class="w"> </span>--env-file<span class="w"> </span>.env<span class="w"> </span>stop<span class="w"> </span>spring-telegram-webhook<span class="w"> </span>spring-webflux-aggregator
+
+<span class="c1"># 3. Drop the database and load the dump as root, inside the container.</span>
+<span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s1">'DROP DATABASE IF EXISTS `mariadb`;'</span><span class="p">;</span><span class="w"> </span>gunzip<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$DUMP</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="nv">MYSQL_PWD</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>grep<span class="w"> </span><span class="s1">'^MARIADB_ROOT_PASSWORD='</span><span class="w"> </span>.env<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="o">=</span><span class="w"> </span>-f2-<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>compose.prod.yml<span class="w"> </span>--env-file<span class="w"> </span>.env<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>-e<span class="w"> </span>MYSQL_PWD<span class="w"> </span>mariadb<span class="w"> </span>mariadb<span class="w"> </span>-uroot
+
+<span class="c1"># 4. Start everything again on the current tag.</span>
+./deploy.sh<span class="w"> </span><span class="s2">"</span><span class="nv">$APP_VERSION</span><span class="s2">"</span>
+</code></pre></div>
+<p>The <code>sha256sum -c</code> line must print <code>OK</code>. If the checksum or <code>gzip -t</code> fails, the dump is corrupt: use the previous one or the off-site copy. To go back to an older release, use <a href="#roll-back-across-a-migration">Roll back across a migration</a> instead of step 4.</p>
+<h3 id="restore-from-off-site">Restore from off-site<a class="headerlink" href="#restore-from-off-site" title="Permanent link">&para;</a></h3>
+<p>Use this when the VPS or its disk is gone, or every local dump is bad. On a new server, set it up first (Docker, <code>.env</code>, rclone remotes with the same crypt passwords, a copy of <code>tools/deploy/</code>) and run the <a href="#first-deploy">first deploy</a>, so that MariaDB exists with its users. Then fetch and verify a dump into a private directory:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/opt/poe
+<span class="nb">export</span><span class="w"> </span><span class="nv">APP_VERSION</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>cat<span class="w"> </span>.deployed-version<span class="k">)</span><span class="s2">"</span>
+mkdir<span class="w"> </span>-m<span class="w"> </span><span class="m">700</span><span class="w"> </span>/var/tmp/poe-restore
+<span class="o">(</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>/var/tmp/poe-restore<span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>rclone<span class="w"> </span>ls<span class="w"> </span>poe-crypt:mariadb<span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>rclone<span class="w"> </span>copy<span class="w"> </span>poe-crypt:mariadb<span class="w"> </span>.<span class="w"> </span>--include<span class="w"> </span><span class="s2">"mariadb-&lt;timestamp&gt;.sql.gz*"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>sha256sum<span class="w"> </span>-c<span class="w"> </span><span class="s2">"mariadb-&lt;timestamp&gt;.sql.gz.sha256"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>gzip<span class="w"> </span>-t<span class="w"> </span><span class="s2">"mariadb-&lt;timestamp&gt;.sql.gz"</span><span class="w"> </span><span class="o">)</span>
+</code></pre></div>
+<p>(<code>poe-crypt:mariadb</code> is <code>BACKUP_RCLONE_REMOTE:BACKUP_RCLONE_PATH</code> from <code>.env</code>.) Then load it exactly as in steps 2 to 4 of <a href="#restore-from-a-local-dump">Restore from a local dump</a>: stop the applications, run the <code>DROP DATABASE</code> pipeline with <code>DUMP=/var/tmp/poe-restore/mariadb-&lt;timestamp&gt;.sql.gz</code>, and start the stack with <code>./deploy.sh "$APP_VERSION"</code>. Finally delete the plaintext dump:</p>
+<div class="highlight"><pre><span></span><code>rm<span class="w"> </span>-rf<span class="w"> </span>/var/tmp/poe-restore
+</code></pre></div>
+<h2 id="restore-drill">Restore drill<a class="headerlink" href="#restore-drill" title="Permanent link">&para;</a></h2>
+<p>Prove that a backup can be restored, into a scratch container, never into the production database. Do this once at go-live and repeat it whenever the backup setup changes. Closing issue <a href="https://github.com/quokkify/path-of-exile-starter/issues/144">#144</a> depends on a recorded go-live drill.</p>
+<p>Targets: <strong>RPO 24 h</strong> (a daily backup) and <strong>RTO 30 min</strong> (from a decision to restore to a working bot). Time the whole drill, from fetching the dump to the row counts.</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/opt/poe
+<span class="nb">export</span><span class="w"> </span><span class="nv">APP_VERSION</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>cat<span class="w"> </span>.deployed-version<span class="k">)</span><span class="s2">"</span>
+<span class="nv">MARIADB_IMAGE</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>awk<span class="w"> </span><span class="s1">'/image: mariadb/ { print $2 }'</span><span class="w"> </span>compose.prod.yml<span class="k">)</span><span class="s2">"</span><span class="w">    </span><span class="c1"># the production pin</span>
+mkdir<span class="w"> </span>-m<span class="w"> </span><span class="m">700</span><span class="w"> </span>/var/tmp/poe-drill
+
+<span class="c1"># 1. Fetch the latest off-site dump and verify it.</span>
+<span class="o">(</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>/var/tmp/poe-drill<span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>rclone<span class="w"> </span>ls<span class="w"> </span>poe-crypt:mariadb<span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>rclone<span class="w"> </span>copy<span class="w"> </span>poe-crypt:mariadb<span class="w"> </span>.<span class="w"> </span>--include<span class="w"> </span><span class="s2">"mariadb-&lt;latest timestamp&gt;.sql.gz*"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>sha256sum<span class="w"> </span>-c<span class="w"> </span><span class="s2">"mariadb-&lt;latest timestamp&gt;.sql.gz.sha256"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>gzip<span class="w"> </span>-t<span class="w"> </span><span class="s2">"mariadb-&lt;latest timestamp&gt;.sql.gz"</span><span class="w"> </span><span class="o">)</span>
+
+<span class="c1"># 2. Start a scratch MariaDB (a throwaway password, no published ports).</span>
+docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>poe-drill<span class="w"> </span>-e<span class="w"> </span><span class="nv">MARIADB_ROOT_PASSWORD</span><span class="o">=</span>drill-only<span class="w"> </span><span class="s2">"</span><span class="nv">$MARIADB_IMAGE</span><span class="s2">"</span>
+<span class="c1"># Wait over TCP: the temporary server of the image's init phase does not listen on TCP.</span>
+<span class="nv">ready</span><span class="o">=</span><span class="m">0</span>
+<span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>seq<span class="w"> </span><span class="m">60</span><span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-e<span class="w"> </span><span class="nv">MYSQL_PWD</span><span class="o">=</span>drill-only<span class="w"> </span>poe-drill<span class="w"> </span>mariadb<span class="w"> </span>-h<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>-uroot<span class="w"> </span>-e<span class="w"> </span><span class="s1">'SELECT 1'</span><span class="w"> </span>&gt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nv">ready</span><span class="o">=</span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="k">break</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<span class="w">  </span>sleep<span class="w"> </span><span class="m">2</span>
+<span class="k">done</span>
+<span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$ready</span><span class="s2">"</span><span class="w"> </span>-eq<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"scratch MariaDB did not become ready"</span><span class="p">;</span><span class="w"> </span>false<span class="p">;</span><span class="w"> </span><span class="o">}</span>
+
+<span class="c1"># 3. Restore.</span>
+gunzip<span class="w"> </span>-c<span class="w"> </span><span class="s2">"/var/tmp/poe-drill/mariadb-&lt;latest timestamp&gt;.sql.gz"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-i<span class="w"> </span>-e<span class="w"> </span><span class="nv">MYSQL_PWD</span><span class="o">=</span>drill-only<span class="w"> </span>poe-drill<span class="w"> </span>mariadb<span class="w"> </span>-uroot
+
+<span class="c1"># 4. Check the Flyway version and the row counts.</span>
+docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-e<span class="w"> </span><span class="nv">MYSQL_PWD</span><span class="o">=</span>drill-only<span class="w"> </span>poe-drill<span class="w"> </span>mariadb<span class="w"> </span>-uroot<span class="w"> </span>mariadb<span class="w"> </span>-e<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"SELECT version FROM flyway_schema_history WHERE success = 1 ORDER BY installed_rank DESC LIMIT 1; SELECT COUNT(*) AS users FROM users; SELECT COUNT(*) AS leagues FROM leagues;"</span>
+
+<span class="c1"># 5. The same checks against production, as root inside its container.</span>
+<span class="nv">MYSQL_PWD</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>grep<span class="w"> </span><span class="s1">'^MARIADB_ROOT_PASSWORD='</span><span class="w"> </span>.env<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="o">=</span><span class="w"> </span>-f2-<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>compose.prod.yml<span class="w"> </span>--env-file<span class="w"> </span>.env<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>-e<span class="w"> </span>MYSQL_PWD<span class="w"> </span>mariadb<span class="w"> </span>mariadb<span class="w"> </span>-uroot<span class="w"> </span>mariadb<span class="w"> </span>-e<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"SELECT version FROM flyway_schema_history WHERE success = 1 ORDER BY installed_rank DESC LIMIT 1; SELECT COUNT(*) AS users FROM users; SELECT COUNT(*) AS leagues FROM leagues;"</span>
+
+<span class="c1"># 6. Clean up, including the plaintext dump.</span>
+docker<span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </span>poe-drill
+rm<span class="w"> </span>-rf<span class="w"> </span>/var/tmp/poe-drill
+</code></pre></div>
+<p>The Flyway version must match production, and the row counts must match to within what changed since the dump was taken.</p>
+<p>Run the steps one at a time on the server and stop at the first error: a failed checksum or download means the later steps are meaningless.</p>
+<p>Failure cases to see at least once:</p>
+<ul>
+<li>
+<p><strong>Corrupt dump.</strong> Damage a copy of a dump (and its checksum file) in a private directory. Both checks must fail, and a dump that fails either one is never loaded:</p>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-m<span class="w"> </span><span class="m">700</span><span class="w"> </span>/var/tmp/poe-corrupt<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>/var/tmp/poe-corrupt
+cp<span class="w"> </span>/var/backups/poe/mariadb-&lt;timestamp&gt;.sql.gz*<span class="w"> </span>.
+<span class="nb">printf</span><span class="w"> </span><span class="s1">'x'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>dd<span class="w"> </span><span class="nv">of</span><span class="o">=</span>mariadb-&lt;timestamp&gt;.sql.gz<span class="w"> </span><span class="nv">bs</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">seek</span><span class="o">=</span><span class="m">60</span><span class="w"> </span><span class="nv">conv</span><span class="o">=</span>notrunc
+sha256sum<span class="w"> </span>-c<span class="w"> </span>mariadb-&lt;timestamp&gt;.sql.gz.sha256<span class="w">     </span><span class="c1"># FAILED</span>
+gzip<span class="w"> </span>-t<span class="w"> </span>mariadb-&lt;timestamp&gt;.sql.gz<span class="w">                 </span><span class="c1"># uncompress failed</span>
+<span class="nb">cd</span><span class="w"> </span>/opt/poe<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>rm<span class="w"> </span>-rf<span class="w"> </span>/var/tmp/poe-corrupt
+</code></pre></div>
+</li>
+<li>
+<p><strong>Unreachable remote.</strong> Set a wrong remote name for one run:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">BACKUP_RCLONE_REMOTE</span><span class="o">=</span>nope<span class="w"> </span>./backup.sh
+<span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
+</code></pre></div>
+<p>The script prints <code>rclone copy to nope:mariadb failed; local dumps are kept</code>, exits non-zero, does not update <code>last-success</code> and sends no heartbeat, so the monitor alerts after its grace time.</p>
+</li>
+</ul>
+<p>Record each drill here:</p>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Dump (timestamp)</th>
+<th>Dump size</th>
+<th>Measured time</th>
+<th>Flyway version</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>to be filled in by the owner at go-live</em></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="rotating-secrets">Rotating secrets<a class="headerlink" href="#rotating-secrets" title="Permanent link">&para;</a></h2>
+<h3 id="telegram-secret-token">Telegram secret token<a class="headerlink" href="#telegram-secret-token" title="Permanent link">&para;</a></h3>
+<p>Generate a new value, put it in <code>.env</code> as <code>TELEGRAM_BOT_SECRET_TOKEN</code>, and redeploy the same tag. Startup re-registers the webhook with the new secret.</p>
+<div class="highlight"><pre><span></span><code>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">32</span>
+./deploy.sh<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>cat<span class="w"> </span>.deployed-version<span class="k">)</span><span class="s2">"</span>
+</code></pre></div>
+<h3 id="bot-token">Bot token<a class="headerlink" href="#bot-token" title="Permanent link">&para;</a></h3>
+<p>Revoke the token in @BotFather (<code>/revoke</code>), put the new token in <code>.env</code> as <code>TELEGRAM_BOT_TOKEN</code>, then redeploy the same tag as above.</p>
+<h3 id="database-passwords">Database passwords<a class="headerlink" href="#database-passwords" title="Permanent link">&para;</a></h3>
+<p>MariaDB reads the passwords in <code>.env</code> only on the first start, so on a running system the password is changed in the database and in <code>.env</code>, then the stack is redeployed. The old password stops working immediately: the applications cannot open new database connections until the redeploy has finished, so expect a short outage. The redeploy also recreates the MariaDB container, because its environment changed; the data volume is kept.</p>
+<p>Three users have a password in <code>.env</code>. Set <code>USER_KEY</code> and <code>PASS_KEY</code> to the pair you are rotating, and run the block once per pair:</p>
+<table>
+<thead>
+<tr>
+<th>User</th>
+<th><code>USER_KEY</code></th>
+<th><code>PASS_KEY</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runtime (applications)</td>
+<td><code>DATABASE_USER</code></td>
+<td><code>DATABASE_PASSWORD</code></td>
+</tr>
+<tr>
+<td>Migrations</td>
+<td><code>MARIADB_USER</code></td>
+<td><code>MARIADB_PASSWORD</code></td>
+</tr>
+<tr>
+<td>Backup</td>
+<td><code>BACKUP_DB_USER</code></td>
+<td><code>BACKUP_DB_PASSWORD</code></td>
+</tr>
+</tbody>
+</table>
+<p>The generated password contains only letters and digits, which keeps the SQL and <code>sed</code> quoting below safe. The commands are chained with <code>&amp;&amp;</code>, so a failed step stops the rest. <code>sed -i</code> here is the GNU form used on the server.</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/opt/poe
+<span class="nb">export</span><span class="w"> </span><span class="nv">APP_VERSION</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>cat<span class="w"> </span>.deployed-version<span class="k">)</span><span class="s2">"</span>
+<span class="nv">USER_KEY</span><span class="o">=</span>DATABASE_USER<span class="w"> </span><span class="nv">PASS_KEY</span><span class="o">=</span>DATABASE_PASSWORD<span class="w">     </span><span class="c1"># the pair from the table</span>
+cp<span class="w"> </span>.env<span class="w"> </span>.env.bak
+<span class="nv">DB_USER</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>grep<span class="w"> </span><span class="s2">"^</span><span class="nv">$USER_KEY</span><span class="s2">="</span><span class="w"> </span>.env<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="o">=</span><span class="w"> </span>-f2-<span class="k">)</span><span class="s2">"</span>
+<span class="nv">NEW</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-base64<span class="w"> </span><span class="m">32</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>-d<span class="w"> </span><span class="s1">'/+='</span><span class="k">)</span><span class="s2">"</span>
+<span class="nb">printf</span><span class="w"> </span><span class="s2">"ALTER USER '%s'@'%%' IDENTIFIED BY '%s';\n"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$DB_USER</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$NEW</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span>
+<span class="w">  </span><span class="nv">MYSQL_PWD</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>grep<span class="w"> </span><span class="s1">'^MARIADB_ROOT_PASSWORD='</span><span class="w"> </span>.env<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="o">=</span><span class="w"> </span>-f2-<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>compose.prod.yml<span class="w"> </span>--env-file<span class="w"> </span>.env<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>-e<span class="w"> </span>MYSQL_PWD<span class="w"> </span>mariadb<span class="w"> </span>mariadb<span class="w"> </span>-uroot<span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>sed<span class="w"> </span>-i<span class="w"> </span><span class="s2">"s/^</span><span class="nv">$PASS_KEY</span><span class="s2">=.*/</span><span class="nv">$PASS_KEY</span><span class="s2">=</span><span class="nv">$NEW</span><span class="s2">/"</span><span class="w"> </span>.env<span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>./deploy.sh<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>cat<span class="w"> </span>.deployed-version<span class="k">)</span><span class="s2">"</span>
+</code></pre></div>
+<p>If <code>sed</code> fails after the <code>ALTER USER</code> succeeded, the database already has the new password: re-run the <code>sed</code> line with the same <code>$NEW</code> (or restore <code>.env</code> from <code>.env.bak</code> and re-run the whole block), then deploy.</p>
+<p>When the deploy has finished and the services are healthy, delete the old secrets: <code>rm .env.bak</code>. If the deploy fails, the old password is already invalid; fix the cause and run <code>./deploy.sh "$(cat .deployed-version)"</code> again. Rotating <code>MARIADB_ROOT_PASSWORD</code> is not covered here.</p>
+<h2 id="memory">Memory<a class="headerlink" href="#memory" title="Permanent link">&para;</a></h2>
+<p>Container limits, set in <code>.env</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Service</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>A8R_MEM_LIMIT</code></td>
+<td><code>1g</code></td>
+<td>aggregator</td>
+</tr>
+<tr>
+<td><code>WEBHOOK_MEM_LIMIT</code></td>
+<td><code>512m</code></td>
+<td>webhook</td>
+</tr>
+<tr>
+<td><code>MARIADB_MEM_LIMIT</code></td>
+<td><code>512m</code></td>
+<td>MariaDB</td>
+</tr>
+</tbody>
+</table>
+<p>Measured peaks on a local Docker host: webhook about 330 MiB, aggregator about 404 MiB. The aggregator figure was taken while poe.ninja's <code>currencyoverview</code> endpoint returned 404, so the startup load ran on empty data and the number is a lower bound. After go-live, measure again against the real upstream:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>stats<span class="w"> </span>--no-stream
+</code></pre></div>
+<p>If the aggregator's peak (watch it during startup loading, which is the heaviest phase) exceeds 90 % of its limit, set <code>A8R_MEM_LIMIT=1536m</code> in <code>.env</code> and redeploy the same tag.</p>
+<h2 id="security-notes">Security notes<a class="headerlink" href="#security-notes" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Only the webhook is published, on <code>127.0.0.1:5050</code>. Caddy forwards only <code>POST /</code> and <code>GET /health/ping</code>; the firewall allows 22, 80 and 443.</li>
+<li>The webhook rejects updates that do not carry the secret token, so <code>TELEGRAM_BOT_SECRET_TOKEN</code> must be generated and never shared or committed.</li>
+<li><code>.env</code> is <code>chmod 600</code>. Do not copy it anywhere that is not secret.</li>
+<li>Root in MariaDB is reachable only from inside the container.</li>
+</ul>
+<h2 id="known-gaps">Known gaps<a class="headerlink" href="#known-gaps" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://github.com/quokkify/path-of-exile-starter/issues/958">#958</a> (VPS hardening) stays open: retry with backoff and <code>Retry-After</code> handling, upstream errors masked as empty data, honest readiness, overlapping sync and graceful shutdown are not done.</li>
+<li><a href="https://github.com/quokkify/path-of-exile-starter/issues/1064">#1064</a> (webhook) stays open: <code>update_id</code> idempotency is not implemented.</li>
+<li>Rolling back across a migration needs a manual restore (above); there are no down migrations.</li>
+<li><code>deploy.sh</code> does not guard against two concurrent runs, and the <code>up --wait</code> failure path is covered by code review only.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../how_to_interact_with_skills/" class="md-footer__link md-footer__link--prev" aria-label="Previous: How To Work With The Bot">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                How To Work With The Bot
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../FAQ/" class="md-footer__link md-footer__link--next" aria-label="Next: FAQ">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                FAQ
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["search.suggest","search.highlight","navigation.footer","navigation.top","navigation.tabs","navigation.sections","navigation.instant","navigation.instant.progress","content.code.copy","content.code.annotate"],"search":"../../assets/javascripts/workers/search.e2d2d235.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.16f8adc2.min.js"></script>
+      
+    
+  </body>
+</html>
