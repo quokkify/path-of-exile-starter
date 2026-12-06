@@ -23,6 +23,6 @@ public interface NinjaConfiguration extends Config {
   Boolean useMockServerAsProxy();
 
   @Key("NINJA_USE_MOCK_SERVER_AS_FALLBACK")
-  @DefaultValue("true")
+  @DefaultValue("false")
   Boolean useMockServerAsFallback();
 }

@@ -8,5 +8,6 @@ dependencies {
     implementation("org.bouncycastle:bcprov-jdk18on:$bouncy_castle")
     implementation("org.bouncycastle:bcpkix-jdk18on:$bouncy_castle")
     runtimeOnly("io.netty:netty-all:$netty")
+    testImplementation("org.springframework:spring-test")
 }
 

@@ -1,3 +1,7 @@
+x-db-app-env: &db-app-env
+  DATABASE_USER: ${DATABASE_USER:-poe_app}
+  DATABASE_PASSWORD: ${DATABASE_PASSWORD:-dev-app-password}
+
 services:
   spring-webflux-aggregator:
     build:
@@ -11,6 +15,7 @@ services:
     environment:
       DATABASE_HOST: mariadb
       DATABASE_PORT: 3306
+      <<: *db-app-env
       JAVA_TOOL_OPTIONS: "${A8R_JAVA_TOOL_OPTIONS:--Xms256m -Xmx768m -XX:MaxMetaspaceSize=256m}"
       NINJA_USE_MOCK_SERVER_AS_PROXY: ${NINJA_USE_MOCK_SERVER_AS_PROXY:-false}
       NINJA_USE_MOCK_SERVER_AS_FALLBACK: ${NINJA_USE_MOCK_SERVER_AS_FALLBACK:-true}
@@ -31,17 +36,25 @@ services:
     environment:
       DATABASE_HOST: mariadb
       DATABASE_PORT: 3306
+      <<: *db-app-env
       A8R_BASE_URL: http://spring-webflux-aggregator:8080
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
       TELEGRAM_BOT_WEBHOOK: ${TELEGRAM_BOT_WEBHOOK}
+      TELEGRAM_BOT_SECRET_TOKEN: ${TELEGRAM_BOT_SECRET_TOKEN:-local-dev-secret}
 
   mariadb:
     ports: ["3306:3306"]
     volumes:
       - mariadb_data:/var/lib/mysql
+      - ../deploy/initdb:/docker-entrypoint-initdb.d:ro
     environment:
       MARIADB_DATABASE: mariadb
-      MARIADB_ROOT_PASSWORD: root
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-dev-root-password}
+      MARIADB_USER: ${MARIADB_USER:-poe_migrator}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:-dev-migrator-password}
+      <<: *db-app-env
+      BACKUP_DB_USER: ${BACKUP_DB_USER:-poe_backup}
+      BACKUP_DB_PASSWORD: ${BACKUP_DB_PASSWORD:-dev-backup-password}
 
   ngrok:
     environment:
@@ -54,12 +67,14 @@ services:
       FLYWAY_BASELINE_ON_MIGRATE: true
       FLYWAY_BASELINE_VERSION: 0
       FLYWAY_URL: jdbc:mariadb://mariadb:3306/mariadb
-      FLYWAY_USER: root
-      FLYWAY_PASSWORD: root
+      FLYWAY_USER: ${MARIADB_USER:-poe_migrator}
+      FLYWAY_PASSWORD: ${MARIADB_PASSWORD:-dev-migrator-password}
     volumes:
       - ../environment/migrations:/flyway/sql
 
   mock-server:
     volumes:
       - ../environment/mock/expectations:/config/expectations
+    environment:
+      MOCKSERVER_INITIALIZATION_JSON_PATH: /config/expectations/telegram/*.json
     ports: ["1080:1080"]

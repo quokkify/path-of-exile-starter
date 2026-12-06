@@ -23,6 +23,6 @@ public interface PathOfExileConfiguration extends Config {
   Boolean useMockServerAsProxy();
 
   @Key("PATH_OF_EXILE_USE_MOCK_SERVER_AS_FALLBACK")
-  @DefaultValue("true")
+  @DefaultValue("false")
   Boolean useMockServerAsFallback();
 }

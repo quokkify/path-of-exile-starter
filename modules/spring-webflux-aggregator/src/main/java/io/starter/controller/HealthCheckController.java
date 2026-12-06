@@ -1,5 +1,6 @@
 package io.starter.controller;
 
+import io.starter.component.DatabaseHealthProbe;
 import io.starter.component.StartupReadiness;
 
 import org.springframework.http.HttpStatus;
@@ -14,17 +15,21 @@ import reactor.core.publisher.Mono;
 public class HealthCheckController {
 
   private final StartupReadiness startupReadiness;
+  private final DatabaseHealthProbe databaseHealthProbe;
 
-  public HealthCheckController(StartupReadiness startupReadiness) {
+  public HealthCheckController(
+      StartupReadiness startupReadiness, DatabaseHealthProbe databaseHealthProbe) {
     this.startupReadiness = startupReadiness;
+    this.databaseHealthProbe = databaseHealthProbe;
   }
 
   @GetMapping("/ping")
   public Mono<ResponseEntity<String>> ping() {
-    // TODO: here need to write logic with checking that tables are not empty and step by step
     if (!startupReadiness.isReady()) {
       return Mono.just(ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("starting"));
     }
-    return Mono.just(ResponseEntity.ok("ok"));
+    return databaseHealthProbe.isAvailable().map(available -> available
+        ? ResponseEntity.ok("ok")
+        : ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("database unavailable"));
   }
 }

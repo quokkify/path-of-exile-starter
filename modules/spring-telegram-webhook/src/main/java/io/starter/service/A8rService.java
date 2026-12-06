@@ -2,6 +2,7 @@ package io.starter.service;
 
 import java.util.List;
 
+import io.starter.client.HttpTimeouts;
 import io.starter.config.third_party.A8rConfig;
 import io.starter.model.aggregator.League;
 import io.starter.model.aggregator.Skill;
@@ -9,6 +10,7 @@ import io.starter.model.aggregator.VendorRecipeDiagnostic;
 
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
@@ -24,6 +26,7 @@ public class A8rService {
 
   public A8rService() {
     this.client = WebClient.builder()
+        .clientConnector(new ReactorClientHttpConnector(HttpTimeouts.defaults()))
         .baseUrl(A8rConfig.BASE_URL)
         .build();
   }

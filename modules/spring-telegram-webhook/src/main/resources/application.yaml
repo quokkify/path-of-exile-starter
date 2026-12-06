@@ -2,6 +2,10 @@ server:
   port: 5050
 
 spring:
+  http:
+    codecs:
+      max-in-memory-size: 256KB
+
   main:
     web-application-type: reactive
 
@@ -10,8 +14,8 @@ spring:
 
   datasource:
     url: jdbc:mariadb://${DATABASE_HOST:localhost}:${DATABASE_PORT:3306}/mariadb
-    username: root
-    password: root
+    username: ${DATABASE_USER}
+    password: ${DATABASE_PASSWORD}
     hikari:
       maximum-pool-size: 10
       minimum-idle: 2

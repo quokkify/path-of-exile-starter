@@ -15,4 +15,7 @@ public interface BotConfiguration extends Config {
 
   @Key("TELEGRAM_BOT_TOKEN")
   String token();
+
+  @Key("TELEGRAM_BOT_SECRET_TOKEN")
+  String secretToken();
 }
