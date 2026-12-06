@@ -2,8 +2,9 @@ server:
   port: 5050
 
 spring:
-  codec:
-    max-in-memory-size: 256KB
+  http:
+    codecs:
+      max-in-memory-size: 256KB
 
   main:
     web-application-type: reactive

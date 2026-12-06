@@ -19,6 +19,7 @@ import org.springframework.web.reactive.function.client.ClientResponse;
 import org.springframework.web.reactive.function.client.ExchangeFunction;
 import org.springframework.web.reactive.function.client.ExchangeStrategies;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 import reactor.core.publisher.Mono;
 import tools.jackson.databind.JsonNode;
@@ -38,12 +39,21 @@ public class WebhookServiceTest {
 
   private final AtomicReference<ClientRequest> captured = new AtomicReference<>();
 
+  @BeforeMethod
+  void resetCaptured() {
+    captured.set(null);
+  }
+
   private WebhookService service(ExchangeFunction exchange, Duration timeout) {
+    return service(exchange, TOKEN, URL, timeout);
+  }
+
+  private WebhookService service(ExchangeFunction exchange, String token, String url, Duration timeout) {
     WebClient client = WebClient.builder()
         .baseUrl("https://api.telegram.test")
         .exchangeFunction(exchange)
         .build();
-    return new WebhookService(client, TOKEN, URL, WebhookSecret.of(SECRET), timeout);
+    return new WebhookService(client, token, url, WebhookSecret.of(SECRET), timeout);
   }
 
   private ExchangeFunction respond(HttpStatus status, String body) {
@@ -118,8 +128,50 @@ public class WebhookServiceTest {
 
     assertThatThrownBy(service::register)
         .isInstanceOf(WebhookRegistrationException.class)
-        .hasMessageStartingWith("Telegram setWebhook failed")
+        .hasMessage("Telegram setWebhook failed: TimeoutException")
         .satisfies(WebhookServiceTest::assertNoLeak);
+  }
+
+  @Test(description = "Blank webhook URL is refused before calling Telegram")
+  void blankWebhookUrlFails() {
+    WebhookService service = service(respond(HttpStatus.OK, "{\"ok\":true}"), TOKEN, " ", TIMEOUT);
+
+    assertThatThrownBy(service::register)
+        .isInstanceOf(WebhookRegistrationException.class)
+        .hasMessageContaining("TELEGRAM_BOT_WEBHOOK");
+    assertThat(captured.get()).isNull();
+  }
+
+  @Test(description = "Missing webhook URL is refused before calling Telegram")
+  void nullWebhookUrlFails() {
+    WebhookService service = service(respond(HttpStatus.OK, "{\"ok\":true}"), TOKEN, null, TIMEOUT);
+
+    assertThatThrownBy(service::register)
+        .isInstanceOf(WebhookRegistrationException.class)
+        .hasMessageContaining("TELEGRAM_BOT_WEBHOOK");
+    assertThat(captured.get()).isNull();
+  }
+
+  @Test(description = "Non-https webhook URL is refused and not echoed")
+  void nonHttpsWebhookUrlFails() {
+    WebhookService service =
+        service(respond(HttpStatus.OK, "{\"ok\":true}"), TOKEN, "http://plain.example.test/hook", TIMEOUT);
+
+    assertThatThrownBy(service::register)
+        .isInstanceOf(WebhookRegistrationException.class)
+        .hasMessageContaining("TELEGRAM_BOT_WEBHOOK")
+        .satisfies(t -> assertThat(t.getMessage()).doesNotContain("plain.example.test"));
+    assertThat(captured.get()).isNull();
+  }
+
+  @Test(description = "Blank bot token is refused before calling Telegram")
+  void blankTokenFails() {
+    WebhookService service = service(respond(HttpStatus.OK, "{\"ok\":true}"), "", URL, TIMEOUT);
+
+    assertThatThrownBy(service::register)
+        .isInstanceOf(WebhookRegistrationException.class)
+        .hasMessageContaining("TELEGRAM_BOT_TOKEN");
+    assertThat(captured.get()).isNull();
   }
 
   @Test(description = "Transport error does not leak the bot token")

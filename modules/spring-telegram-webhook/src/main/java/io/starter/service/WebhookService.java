@@ -21,6 +21,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Slf4j
 public class WebhookService {
 
+  private static final String HTTPS_PREFIX = "https://";
   private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
   private final WebClient client;
@@ -47,6 +48,7 @@ public class WebhookService {
   }
 
   public void register() {
+    requireConfigured();
     Optional<String> failure;
     try {
       failure = client.post()
@@ -56,7 +58,8 @@ public class WebhookService {
           .exchangeToMono(response -> response.bodyToMono(String.class).defaultIfEmpty("")
               .map(body -> failureReason(response.statusCode().is2xxSuccessful(),
                   response.statusCode().value(), body)))
-          .block(timeout);
+          .timeout(timeout)
+          .block();
     } catch (RuntimeException e) {
       Throwable root = e;
       while (root.getCause() != null) {
@@ -70,6 +73,17 @@ public class WebhookService {
           + (failure == null ? "no response" : failure.get()));
     }
     log.info("Telegram webhook registered");
+  }
+
+  private void requireConfigured() {
+    if (botToken == null || botToken.isBlank()) {
+      throw new WebhookRegistrationException("TELEGRAM_BOT_TOKEN is not set; "
+          + "the webhook cannot be registered without a bot token");
+    }
+    if (webhookUrl == null || webhookUrl.isBlank() || !webhookUrl.startsWith(HTTPS_PREFIX)) {
+      throw new WebhookRegistrationException("TELEGRAM_BOT_WEBHOOK must be set to a public https:// URL "
+          + "(for local development, the ngrok https URL)");
+    }
   }
 
   private static Optional<String> failureReason(boolean httpOk, int status, String body) {
