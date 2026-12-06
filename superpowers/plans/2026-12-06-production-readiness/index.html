@@ -1,0 +1,1179 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for operating and developing the Path of Exile Telegram bot.">
+      
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.0.24">
+    
+    
+      
+        <title>Production Readiness Implementation Plan - Path of Exile Starter</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../../assets/stylesheets/modern/main.28978c9b.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/modern/palette.dfe2e883.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/custom.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,a=__md_scope)=>JSON.parse(t.getItem(a.pathname+"."+e)),__md_set=(e,t,a=localStorage,_=__md_scope)=>{try{a.setItem(_.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#production-readiness-implementation-plan" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Path of Exile Starter" class="md-header__button md-logo" aria-label="Path of Exile Starter" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Path of Exile Starter
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Production Readiness Implementation Plan
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="none" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="cyan"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="none" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="amber"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m3.55 19.09 1.41 1.41 1.8-1.79-1.42-1.42M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6c0-3.32-2.69-6-6-6m8 7h3v-2h-3m-2.76 7.71 1.8 1.79 1.41-1.41-1.79-1.8M20.45 5l-1.41-1.4-1.8 1.79 1.42 1.42M13 1h-2v3h2M6.76 5.39 4.96 3.6 3.55 5l1.79 1.81zM1 13h3v-2H1m12 9h-2v3h2"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/ylazakovich/path-of-exile-starter" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path fill="currentColor" d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    path-of-exile-starter
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../quick-start/" class="md-tabs__link">
+          
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../FAQ/" class="md-tabs__link">
+        
+  
+  FAQ
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../ROADMAP/" class="md-tabs__link">
+        
+  
+  Roadmap
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Path of Exile Starter" class="md-nav__button md-logo" aria-label="Path of Exile Starter" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+
+    </a>
+    Path of Exile Starter
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/ylazakovich/path-of-exile-starter" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path fill="currentColor" d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    path-of-exile-starter
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/how_to_interact_with_skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How To Work With The Bot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../FAQ/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ROADMAP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#global-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Global Constraints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#review-focus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review Focus
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pr-1-application-hardening-featprod-hardening" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PR 1 — Application hardening (feat/prod-hardening)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="PR 1 — Application hardening (feat&#x2f;prod-hardening)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#task-1-webhook-secret-token-check-body-limit-no-full-update-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 1: Webhook secret token check, body limit, no full-update logging
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-2-fail-fast-webhook-registration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 2: Fail-fast webhook registration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-3-outbound-http-timeouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 3: Outbound HTTP timeouts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-4-mock-fallback-off-by-default-log-swallowed-exceptions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 4: Mock fallback off by default; log swallowed exceptions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-5-aggregator-health-checks-the-database" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 5: Aggregator health checks the database
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-6-database-users-credentials-from-env-dev-and-ci-wiring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 6: Database users, credentials from env, dev and CI wiring
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pr-2-packaging-and-images-featprod-packaging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PR 2 — Packaging and images (feat/prod-packaging)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="PR 2 — Packaging and images (feat&#x2f;prod-packaging)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#task-7-hardened-runtime-image-and-mariadb-lts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 7: Hardened runtime image and MariaDB LTS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-8-migrations-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 8: Migrations image
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-9-production-compose-and-env-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 9: Production compose and env template
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-10-image-publishing-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 10: Image publishing workflow
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pr-3-operations-featprod-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PR 3 — Operations (feat/prod-operations)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="PR 3 — Operations (feat&#x2f;prod-operations)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#task-11-backup-script" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 11: Backup script
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-12-deploy-script" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 12: Deploy script
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-13-runbook-and-caddy-snippet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 13: Runbook and Caddy snippet
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-14-issue-bookkeeping-needs-the-owners-go-ahead-for-every-github-write" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 14: Issue bookkeeping (needs the owner's go-ahead for every GitHub write)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#self-review-notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Self-review notes
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+  
+  
+
+
+<h1 id="production-readiness-implementation-plan">Production Readiness Implementation Plan<a class="headerlink" href="#production-readiness-implementation-plan" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>For agentic workers:</strong> REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (<code>- [ ]</code>) syntax for tracking.</p>
+</blockquote>
+<p><strong>Goal:</strong> Make path-of-exile-starter safe to run on the owner's VPS: hardened webhook and config (PR 1), versioned images and a production compose (PR 2), deploy/backup scripts and a runbook (PR 3).</p>
+<p><strong>Architecture:</strong> Two Spring Boot services (aggregator, Telegram webhook) and MariaDB in Docker Compose. Only the webhook is published, on <code>127.0.0.1:5050</code>, behind the host's Caddy. Images are built in CI on a release tag and pulled by <code>deploy.sh</code> on the server. Backups are dumped on the host and copied off-site through an encrypted rclone remote.</p>
+<p><strong>Tech Stack:</strong> Java 25, Spring Boot 4.1 (WebFlux + JPA), TestNG + Mockito + AssertJ + WebTestClient, <code>owner</code> config library, MariaDB 11.4, Flyway, Docker Compose, GitHub Actions, GHCR, bash, rclone.</p>
+<p><strong>Spec:</strong> <code>docs/superpowers/specs/2026-12-06-production-readiness-design.md</code></p>
+<h2 id="global-constraints">Global Constraints<a class="headerlink" href="#global-constraints" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Three PRs, in order, each targeting <code>main</code> after <code>feat/q4j-testing-ci</code> has merged: PR 1 = Tasks 1–6, PR 2 = Tasks 7–10, PR 3 = Tasks 11–14. Branches: <code>feat/prod-hardening</code>, <code>feat/prod-packaging</code>, <code>feat/prod-operations</code> (this design branch <code>feat/production-readiness</code> carries only the spec and plan and merges first or with PR 1).</li>
+<li>Conventional Commits; every commit ends with the <code>Co-Authored-By</code> line given by the session.</li>
+<li>Never commit secrets, server IPs or machine paths: the repository is public.</li>
+<li>Do not edit template-managed files (<code>release.yml</code>, <code>allure-report.yml</code>, <code>codeql.yml</code>, <code>gitleaks.yml</code>, <code>copier-update.yml</code>, <code>docs.yml</code>, <code>pr-contract.yml</code>, <code>validate.yml</code>). <code>test.yml</code> is project-owned and may be edited.</li>
+<li>Environment variable names are fixed:
+  <code>TELEGRAM_BOT_TOKEN</code>, <code>TELEGRAM_BOT_WEBHOOK</code>, <code>TELEGRAM_BOT_SECRET_TOKEN</code>, <code>TELEGRAM_BASE_URL</code>,
+  <code>DATABASE_HOST</code>, <code>DATABASE_PORT</code>, <code>DATABASE_USER</code>, <code>DATABASE_PASSWORD</code>,
+  <code>MARIADB_ROOT_PASSWORD</code>, <code>MARIADB_DATABASE</code> (=<code>mariadb</code>), <code>MARIADB_USER</code>, <code>MARIADB_PASSWORD</code>,
+  <code>BACKUP_DB_USER</code>, <code>BACKUP_DB_PASSWORD</code>, <code>HTTP_CONNECT_TIMEOUT_MS</code> (default 5000),
+  <code>HTTP_RESPONSE_TIMEOUT_MS</code> (default 30000), <code>APP_VERSION</code>, <code>A8R_MEM_LIMIT</code> (1g),
+  <code>WEBHOOK_MEM_LIMIT</code> (512m), <code>MARIADB_MEM_LIMIT</code> (512m), <code>BACKUP_DIR</code>, <code>BACKUP_RCLONE_REMOTE</code>,
+  <code>BACKUP_RCLONE_PATH</code>, <code>BACKUP_LOCAL_RETENTION_DAYS</code> (14), <code>BACKUP_REMOTE_RETENTION_DAYS</code> (30),
+  <code>BACKUP_HEARTBEAT_URL</code> (optional).</li>
+<li>Telegram secret token format: <code>^[A-Za-z0-9_-]{1,256}$</code> (Telegram Bot API rule).</li>
+<li>Webhook request body limit: 256 KB.</li>
+<li>Image names: <code>ghcr.io/quokkify/path-of-exile-starter/{spring-webflux-aggregator,spring-telegram-webhook,migrations}:&lt;tag&gt;</code>, tags <code>vX.Y.Z</code>, platforms <code>linux/amd64,linux/arm64</code>.</li>
+<li>No token, secret, password or full Telegram <code>Update</code> in logs or exception messages.</li>
+<li>Shell scripts: <code>bash</code> with <code>set -euo pipefail</code>, must pass <code>shellcheck</code>.</li>
+<li>Existing local dev databases must be recreated once (<code>docker compose down -v</code>); say so in PR 1 and PR 2 descriptions (<code>## Migration</code> section required by <code>pr-contract.yml</code>).</li>
+</ul>
+<h2 id="review-focus">Review Focus<a class="headerlink" href="#review-focus" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A secret header that differs only by case, has trailing whitespace, or is empty must be rejected with 401; an empty or malformed configured secret must stop startup (Task 1 tests).</li>
+<li>Registration errors and logs must not leak the bot token even though the token is part of the Telegram URL path (Task 2 test <code>registrationFailureDoesNotLeakToken</code>).</li>
+<li>The webhook URL in <code>setWebhook</code> must arrive exactly as configured, including <code>?</code>/<code>&amp;</code> characters, so send it in a JSON body rather than a hand-formatted query string (Task 2 test <code>sendsUrlAndSecretInJsonBody</code>).</li>
+<li>Init scripts run only on an empty volume: a developer with an old volume gets no runtime user and a Flyway checksum error. The PR descriptions and runbook must state <code>down -v</code> (Task 6 verification runs from an empty volume).</li>
+<li>An unreachable off-site remote must fail <code>backup.sh</code> without deleting any local dump, and retention must never remove the newest verified dump (Task 11 smoke checks).</li>
+</ul>
+<hr />
+<h2 id="pr-1-application-hardening-featprod-hardening">PR 1 — Application hardening (<code>feat/prod-hardening</code>)<a class="headerlink" href="#pr-1-application-hardening-featprod-hardening" title="Permanent link">&para;</a></h2>
+<h3 id="task-1-webhook-secret-token-check-body-limit-no-full-update-logging">Task 1: Webhook secret token check, body limit, no full-update logging<a class="headerlink" href="#task-1-webhook-secret-token-check-body-limit-no-full-update-logging" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Create: <code>modules/spring-telegram-webhook/src/main/java/io/starter/security/WebhookSecret.java</code>
+- Modify: <code>modules/spring-telegram-webhook/src/main/java/io/starter/controller/WebhookController.java</code>
+- Modify: <code>modules/spring-telegram-webhook/src/main/java/io/starter/config/BotConfiguration.java</code>, <code>BotConfig.java</code>, <code>AppSpringConfig.java</code>
+- Modify: <code>modules/spring-telegram-webhook/src/main/resources/application.yaml</code> (<code>spring.codec.max-in-memory-size: 256KB</code>)
+- Test: <code>modules/spring-telegram-webhook/src/test/java/io/starter/tests/units/security/WebhookSecretTest.java</code>, <code>.../tests/units/controller/WebhookControllerTest.java</code></p>
+<p><strong>Interfaces:</strong>
+- Produces: <code>public final class WebhookSecret { public static WebhookSecret of(String raw); public boolean matches(String header); public String value(); }</code>. <code>of</code> throws <code>IllegalStateException("TELEGRAM_BOT_SECRET_TOKEN is missing or malformed")</code> for null, blank, or anything not matching the format; <code>matches</code> uses <code>MessageDigest.isEqual</code> on UTF-8 bytes and returns false for null; <code>toString()</code> does not reveal the value.
+- Produces: <code>BotConfig.SECRET_TOKEN</code> (<code>String</code>, key <code>TELEGRAM_BOT_SECRET_TOKEN</code>); Spring bean <code>WebhookSecret webhookSecret()</code> in <code>AppSpringConfig</code>, built from <code>BotConfig.SECRET_TOKEN</code>.
+- Produces: <code>WebhookController(Telegram telegram, ObjectMapper telegramObjectMapper, WebhookSecret webhookSecret)</code>, handler <code>ResponseEntity&lt;BotApiMethod&lt;?&gt;&gt; onUpdateReceived(@RequestHeader(name = "X-Telegram-Bot-Api-Secret-Token", required = false) String secret, @RequestBody byte[] payload)</code>.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 1: Write failing tests</strong></li>
+</ul>
+<p><code>WebhookSecretTest</code>: <code>acceptsValidToken</code> (<code>of("abc_DEF-123").matches("abc_DEF-123")</code> is true); <code>rejectsWrongCaseAndWhitespace</code> (<code>matches("ABC_def-123")</code>, <code>matches("abc_DEF-123 ")</code> are false); <code>rejectsNullHeader</code>; <code>rejectsBlankOrMalformedConfig</code> (<code>of(null)</code>, <code>of("")</code>, <code>of("has space")</code>, <code>of("x".repeat(257))</code> throw <code>IllegalStateException</code>); <code>toStringHidesValue</code> (<code>toString()</code> does not contain the value).</p>
+<p><code>WebhookControllerTest</code> (WebTestClient <code>bindToController(controller)</code> with <code>.httpMessageCodecs(c -&gt; c.defaultCodecs().maxInMemorySize(256 * 1024))</code>; <code>Telegram</code> mocked with Mockito, <code>consumeUpdate</code> returns <code>null</code>):
+- <code>missingSecretIs401</code>: POST <code>/</code> with a valid update JSON and no header → 401; <code>verifyNoInteractions(telegram)</code>.
+- <code>wrongSecretIs401</code>: header <code>wrong</code> → 401, no interaction.
+- <code>validSecretPassesUpdateToBot</code>: correct header and a message update <code>{"update_id":1,"message":{"message_id":2,"date":0,"chat":{"id":3,"type":"private"}}}</code> → 200; <code>verify(telegram).consumeUpdate(argThat(u -&gt; u.getUpdateId() == 1))</code>.
+- <code>oversizedBodyIs413</code>: correct header, body of 256 × 1024 + 1 bytes → 413, no interaction.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 2: Run them and confirm they fail</strong></li>
+</ul>
+<p>Run: <code>./gradlew :modules:spring-telegram-webhook:test --tests '*WebhookSecretTest' --tests '*WebhookControllerTest'</code>
+Expected: compilation failure (<code>WebhookSecret</code> does not exist).</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 3: Implement</strong></li>
+</ul>
+<p>Add <code>WebhookSecret</code>, the config key and the bean. In the controller, check the secret first and return <code>ResponseEntity.status(401).build()</code> with a <code>warn</code> log that has no header value. Map <code>DataBufferLimitException</code> to 413 with an <code>@ExceptionHandler</code> in the controller if WebFlux does not already answer 413. Replace <code>log.warn("... {}", update)</code> with a log of <code>update.getUpdateId()</code> only. Malformed JSON keeps the current behavior (log without payload, empty 200).</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 4: Run tests, expect PASS</strong></li>
+</ul>
+<p>Run: the command from Step 2, then <code>./gradlew :modules:spring-telegram-webhook:check</code>.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 5: Commit</strong></li>
+</ul>
+<p><code>git commit -m "feat(telegram): verify webhook secret token and limit update size"</code></p>
+<h3 id="task-2-fail-fast-webhook-registration">Task 2: Fail-fast webhook registration<a class="headerlink" href="#task-2-fail-fast-webhook-registration" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Create: <code>modules/spring-telegram-webhook/src/main/java/io/starter/service/WebhookRegistrationException.java</code>, <code>modules/spring-telegram-webhook/src/main/java/io/starter/component/WebhookRegistrar.java</code>
+- Modify: <code>modules/spring-telegram-webhook/src/main/java/io/starter/service/WebhookService.java</code>, <code>.../config/AppSpringConfig.java</code>
+- Test: <code>modules/spring-telegram-webhook/src/test/java/io/starter/tests/units/service/WebhookServiceTest.java</code></p>
+<p><strong>Interfaces:</strong>
+- Consumes: <code>WebhookSecret</code> (Task 1); <code>HttpTimeouts</code> (Task 3) only for the Spring constructor's <code>WebClient</code>. If Task 3 is not merged yet, use <code>Duration.ofSeconds(30)</code> and switch when it lands.
+- Produces: <code>WebhookService(WebClient client, String botToken, String webhookUrl, WebhookSecret secret, Duration timeout)</code> (test constructor) plus a Spring constructor <code>WebhookService(WebhookSecret secret)</code> that builds from <code>TelegramConfig.BASE_URL</code>, <code>BotConfig.TOKEN</code>, <code>BotConfig.WEBHOOK</code>; <code>public void register()</code> throws <code>WebhookRegistrationException extends IllegalStateException</code>.
+- Produces: <code>WebhookRegistrar implements ApplicationRunner</code> that calls <code>register()</code>. A thrown exception aborts Spring Boot startup. <code>AppSpringConfig.springWebhookBot</code> passes <code>() -&gt; { }</code> as the <code>Runnable</code>, so registration happens exactly once, in <code>WebhookRegistrar</code>.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 1: Write failing tests</strong></li>
+</ul>
+<p>Build the <code>WebClient</code> with <code>WebClient.builder().exchangeFunction(request -&gt; …)</code> that records the request and returns a canned <code>ClientResponse</code> (no network, no new dependency). Token <code>123:SECRET-TOKEN</code>.
+- <code>sendsUrlAndSecretInJsonBody</code>: response 200 <code>{"ok":true,"result":true}</code>; assert method POST, path <code>/bot123:SECRET-TOKEN/setWebhook</code>, and a JSON body with <code>url</code> = <code>https://example.test/hook?a=1&amp;b=2</code> and <code>secret_token</code> = the secret.
+- <code>non2xxFails</code>: 401 <code>{"ok":false,"description":"Unauthorized"}</code> → <code>WebhookRegistrationException</code> whose message contains <code>Unauthorized</code>.
+- <code>okFalseFails</code>: 200 <code>{"ok":false,"description":"bad webhook"}</code> → exception.
+- <code>timeoutFails</code>: exchange returns <code>Mono.never()</code>, timeout <code>Duration.ofMillis(200)</code> → exception within 2 s.
+- <code>registrationFailureDoesNotLeakToken</code>: for each failing case, <code>exception.getMessage()</code> and the message of every chained cause do not contain <code>SECRET-TOKEN</code>.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 2: Run, expect FAIL</strong></li>
+</ul>
+<p>Run: <code>./gradlew :modules:spring-telegram-webhook:test --tests '*WebhookServiceTest'</code></p>
+<ul class="task-list">
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 3: Implement</strong> <code>register()</code> as <code>client.post().uri("/bot{token}/setWebhook", botToken).bodyValue(Map.of("url", webhookUrl, "secret_token", secret.value()))…block(timeout)</code>. Parse <code>ok</code> and <code>description</code>. Wrap failures with a message that contains no token; drop the original cause where it would carry the URL. Remove <code>assignToken()</code> and the <code>setWebhook()</code> helper that returned <code>null</code>.</p>
+</li>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 4: Run tests and <code>:modules:spring-telegram-webhook:check</code>, expect PASS</strong></p>
+</li>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 5: Commit</strong> <code>git commit -m "fix(telegram): fail startup when webhook registration fails"</code></p>
+</li>
+</ul>
+<h3 id="task-3-outbound-http-timeouts">Task 3: Outbound HTTP timeouts<a class="headerlink" href="#task-3-outbound-http-timeouts" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Create: <code>shared/api/src/main/java/io/starter/client/HttpTimeouts.java</code>, <code>shared/api/src/main/java/io/starter/config/HttpTimeoutConfiguration.java</code>
+- Modify: <code>shared/api/src/main/java/io/starter/client/AbstractWebClientService.java:121</code>, <code>modules/spring-telegram-webhook/src/main/java/io/starter/service/A8rService.java</code>, <code>WebhookService.java</code> (Spring constructor)
+- Test: <code>shared/api/src/test/java/io/starter/client/HttpTimeoutsTest.java</code> (add <code>testImplementation</code> for TestNG/AssertJ in <code>shared/api/build.gradle</code> if the subproject defaults do not cover it)</p>
+<p><strong>Interfaces:</strong>
+- Produces: <code>HttpTimeoutConfiguration extends Config</code> (<code>@Sources("system:env")</code>), keys <code>HTTP_CONNECT_TIMEOUT_MS</code> default <code>5000</code> and <code>HTTP_RESPONSE_TIMEOUT_MS</code> default <code>30000</code>.
+- Produces: <code>public final class HttpTimeouts { public static HttpClient apply(HttpClient client, Duration connect, Duration response); public static HttpClient defaults(); public static Duration responseTimeout(); }</code>. <code>defaults()</code> is <code>apply(HttpClient.create(), &lt;config values&gt;)</code>.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 1: Failing test</strong> <code>appliesConnectAndResponseTimeouts</code>: <code>apply(HttpClient.create(), ofSeconds(5), ofSeconds(30))</code>; assert <code>configuration().options().get(ChannelOption.CONNECT_TIMEOUT_MILLIS)</code> equals <code>5000</code> and <code>configuration().responseTimeout()</code> equals <code>ofSeconds(30)</code>. <code>defaultsMatchSpec</code>: <code>defaults()</code> gives the same values with no env set.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 2: Run</strong> <code>./gradlew :shared:api:test</code>, expect FAIL.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 3: Implement</strong>, then replace <code>HttpClient.create()</code> with <code>HttpTimeouts.defaults()</code> in <code>AbstractWebClientService</code>, and give <code>A8rService</code> and <code>WebhookService</code> a <code>ReactorClientHttpConnector(HttpTimeouts.defaults())</code>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 4: Run</strong> <code>./gradlew :shared:api:test :modules:spring-webflux-aggregator:check :modules:spring-telegram-webhook:check</code>, expect PASS.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 5: Commit</strong> <code>git commit -m "fix: add connect and response timeouts to outbound HTTP clients"</code></li>
+</ul>
+<h3 id="task-4-mock-fallback-off-by-default-log-swallowed-exceptions">Task 4: Mock fallback off by default; log swallowed exceptions<a class="headerlink" href="#task-4-mock-fallback-off-by-default-log-swallowed-exceptions" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Modify: <code>modules/spring-webflux-aggregator/src/main/java/io/starter/config/NinjaConfiguration.java</code>, <code>PathOfExileConfiguration.java</code> (<code>@DefaultValue("false")</code> on <code>*_USE_MOCK_SERVER_AS_FALLBACK</code>)
+- Modify: <code>tools/docker/docker-compose.override.yml</code> (fallback defaults <code>:-true</code> stay, so dev behavior is unchanged)
+- Modify: <code>modules/spring-telegram-webhook/src/main/java/io/starter/service/MessageAnswerService.java:71</code>, <code>.../dao/UserDao.java:95</code> (<code>log.warn</code> with context: user id, league or stored value; keep the return values)
+- Test: <code>modules/spring-webflux-aggregator/src/test/java/io/starter/units/config/MockFallbackDefaultsTest.java</code></p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 1: Failing test</strong> <code>fallbackIsOffByDefault</code>: <code>ConfigFactory.create(NinjaConfiguration.class).useMockServerAsFallback()</code> and the same for <code>PathOfExileConfiguration</code> are <code>false</code>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 2: Run</strong> <code>./gradlew :modules:spring-webflux-aggregator:test --tests '*MockFallbackDefaultsTest'</code>, expect FAIL.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 3: Implement</strong> the defaults and the two log lines.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 4: Run both modules' <code>check</code>, expect PASS.</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 5: Commit</strong> <code>git commit -m "fix: disable MockServer fallback by default and log swallowed errors"</code></li>
+</ul>
+<h3 id="task-5-aggregator-health-checks-the-database">Task 5: Aggregator health checks the database<a class="headerlink" href="#task-5-aggregator-health-checks-the-database" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Create: <code>modules/spring-webflux-aggregator/src/main/java/io/starter/component/DatabaseHealthProbe.java</code>
+- Modify: <code>modules/spring-webflux-aggregator/src/main/java/io/starter/controller/HealthCheckController.java</code> (drop the <code>TODO</code>)
+- Modify: <code>modules/spring-webflux-aggregator/build.gradle</code> (<code>testImplementation("org.springframework:spring-test")</code>, as in the webhook module)
+- Test: <code>modules/spring-webflux-aggregator/src/test/java/io/starter/units/controller/HealthCheckControllerTest.java</code></p>
+<p><strong>Interfaces:</strong>
+- Produces: <code>DatabaseHealthProbe(JdbcTemplate jdbcTemplate)</code>, <code>public Mono&lt;Boolean&gt; isAvailable()</code>. Runs <code>SELECT 1</code> on <code>Schedulers.boundedElastic()</code> with a 2 s timeout; any error gives <code>false</code>.
+- Produces: <code>HealthCheckController(StartupReadiness startupReadiness, DatabaseHealthProbe databaseHealthProbe)</code>.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 1: Failing tests</strong> (mocked readiness and probe, WebTestClient): <code>notReadyIs503Starting</code> (body <code>starting</code>); <code>databaseDownIs503</code> (ready, probe <code>false</code> → 503, body <code>database unavailable</code>); <code>readyAndDatabaseUpIs200Ok</code> (body <code>ok</code>).</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 2: Run</strong> <code>./gradlew :modules:spring-webflux-aggregator:test --tests '*HealthCheckControllerTest'</code>, expect FAIL.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 3: Implement.</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 4: Run module <code>check</code>, expect PASS.</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 5: Commit</strong> <code>git commit -m "feat(a8r): include database connectivity in health ping"</code></li>
+</ul>
+<h3 id="task-6-database-users-credentials-from-env-dev-and-ci-wiring">Task 6: Database users, credentials from env, dev and CI wiring<a class="headerlink" href="#task-6-database-users-credentials-from-env-dev-and-ci-wiring" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Modify: <code>tools/environment/migrations/V1_1__grant_access.sql</code> → <code>SELECT 1;</code> plus one comment line pointing to the design doc
+- Create: <code>tools/deploy/initdb/10-runtime-user.sh</code> (creates <code>DATABASE_USER</code> with <code>SELECT, INSERT, UPDATE, DELETE ON mariadb.*</code> and <code>BACKUP_DB_USER</code> with <code>SELECT, LOCK TABLES, SHOW VIEW, EVENT, TRIGGER ON mariadb.*</code>, using the <code>mariadb</code> client as root over the local socket; fails if any variable is empty)
+- Modify: <code>modules/*/src/main/resources/application.yaml</code> (<code>username: ${DATABASE_USER}</code>, <code>password: ${DATABASE_PASSWORD}</code>, no defaults)
+- Modify: <code>tools/docker/docker-compose.override.yml</code>:
+  - MariaDB: <code>MARIADB_ROOT_PASSWORD</code>, <code>MARIADB_USER</code>, <code>MARIADB_PASSWORD</code>, <code>DATABASE_USER</code>, <code>DATABASE_PASSWORD</code>, <code>BACKUP_DB_*</code> as <code>${VAR:-dev-value}</code>; mount <code>../deploy/initdb</code> to <code>/docker-entrypoint-initdb.d:ro</code>.
+  - Flyway: <code>FLYWAY_USER</code>/<code>FLYWAY_PASSWORD</code> take the <code>MARIADB_USER</code> values.
+  - Apps: <code>DATABASE_USER</code>/<code>DATABASE_PASSWORD</code>.
+  - Webhook: <code>TELEGRAM_BOT_SECRET_TOKEN: ${TELEGRAM_BOT_SECRET_TOKEN:-local-dev-secret}</code>.
+- Modify: <code>tools/docker/docker-compose.ci.yml</code>: webhook gets <code>TELEGRAM_BASE_URL: http://mock-server:1080</code> and <code>TELEGRAM_BOT_TOKEN: "0:ci"</code>.
+- Create: <code>tools/environment/mock/expectations/telegram/set_webhook.json</code> (POST, path regex <code>/bot.*/setWebhook</code> → 200 <code>{"ok":true,"result":true}</code>), in the same JSON format as <code>path_of_exile/get_leagues.json</code>.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 1: Confirm the CI failure the change prevents.</strong> Run Tasks 1–5 through the dev stack without this task: <code>cd tools/docker &amp;&amp; docker compose down -v &amp;&amp; docker compose --profile mock up -d --build --wait spring-telegram-webhook</code>. Expected: the webhook exits with <code>WebhookRegistrationException</code> (no real token).</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 2: Implement</strong> the files above.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 3: Verify a fresh local stack in CI mode.</strong> From <code>tools/docker</code>: <code>docker compose down -v</code>, then <code>docker compose -f docker-compose.yml -f docker-compose.override.yml -f docker-compose.ci.yml --profile mock up -d --build --wait mock-server spring-webflux-aggregator spring-telegram-webhook</code>. Expected: all services healthy; <code>curl -s localhost:8080/health/ping</code> gives <code>ok</code>, and <code>curl -s localhost:5050/health/ping</code> gives <code>ok</code>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 4: Verify the privileges.</strong> <code>docker compose exec mariadb mariadb -u"$DATABASE_USER" -p… mariadb -e "CREATE TABLE t(x int)"</code> fails with <code>CREATE command denied</code>; the same user can <code>SELECT</code> from <code>users</code>; <code>SELECT user,host FROM mysql.user</code> as root lists no <code>root@'%'</code> created by migrations.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 5: Run the integration tests</strong> <code>./gradlew :modules:springless-integration-testng:test</code>, expect PASS; then <code>docker compose down -v</code>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 6: Commit</strong> <code>git commit -m "fix!: run apps as a least-privilege database user"</code>. The PR description has a <code>## Migration</code> section: recreate local volumes with <code>docker compose down -v</code>; new required env vars listed.</li>
+</ul>
+<p><strong>PR 1 gate:</strong> push the branch, open the PR (body follows <code>pull-request-authoring</code>), CI <code>Tests</code> green.</p>
+<hr />
+<h2 id="pr-2-packaging-and-images-featprod-packaging">PR 2 — Packaging and images (<code>feat/prod-packaging</code>)<a class="headerlink" href="#pr-2-packaging-and-images-featprod-packaging" title="Permanent link">&para;</a></h2>
+<h3 id="task-7-hardened-runtime-image-and-mariadb-lts">Task 7: Hardened runtime image and MariaDB LTS<a class="headerlink" href="#task-7-hardened-runtime-image-and-mariadb-lts" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Modify: <code>tools/docker/Dockerfile</code>:
+  - Runtime stage: <code>RUN groupadd --system app &amp;&amp; useradd --system --gid app --uid 10001 app</code>, <code>USER 10001</code>.
+  - <code>ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"</code>.
+- Create: <code>.dockerignore</code> (<code>.git</code>, <code>**/local_resources/</code>, <code>**/*.env</code>, <code>.gradle</code>, <code>.omc</code>, <code>.superpowers</code>, <code>docs</code>). It must not exclude <code>modules/*/build/libs/app.jar</code>.
+- Modify: <code>tools/docker/docker-compose.yml</code>: MariaDB image becomes <code>mariadb:11.4.x</code> pinned by digest (latest 11.4 patch; resolve the digest with <code>docker buildx imagetools inspect</code>).</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 1: Build both images in CI mode.</strong> Run <code>./gradlew :modules:spring-webflux-aggregator:bootJar :modules:spring-telegram-webhook:bootJar</code>, then <code>docker compose -f … -f docker-compose.ci.yml build</code>. Expected: success.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 2: Verify non-root and options.</strong> <code>docker run --rm --entrypoint id &lt;aggregator-image&gt;</code> prints <code>uid=10001</code>; <code>docker run --rm --entrypoint sh &lt;image&gt; -c 'echo $JAVA_TOOL_OPTIONS'</code> shows both flags.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 3: Verify the build context excludes secrets.</strong> Create a throwaway <code>modules/spring-telegram-webhook/src/main/resources/local_resources/bot.properties</code> with <code>TELEGRAM_BOT_TOKEN=canary</code> and build with <code>JAR_STAGE=builder</code>. Then <code>unzip -p</code> the jar from the image (<code>docker cp</code>) and confirm no file contains <code>canary</code>. Delete the throwaway file.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 4: Bring the Task 6 stack up again from an empty volume on MariaDB 11.4, expect healthy.</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 5: Commit</strong> <code>git commit -m "build: run services as non-root on MariaDB 11.4 LTS"</code></li>
+</ul>
+<h3 id="task-8-migrations-image">Task 8: Migrations image<a class="headerlink" href="#task-8-migrations-image" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Create: <code>tools/docker/Dockerfile.migrations</code>: <code>FROM flyway/flyway:&lt;same pinned digest as compose&gt;</code>, <code>COPY tools/environment/migrations /flyway/sql</code>, <code>ENV FLYWAY_LOCATIONS=filesystem:/flyway/sql</code>, <code>CMD ["migrate"]</code>.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 1: Build</strong> <code>docker build -f tools/docker/Dockerfile.migrations -t poe-migrations:local .</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 2: Verify against a scratch MariaDB:</strong> run it with <code>FLYWAY_URL</code>, <code>FLYWAY_USER</code> and <code>FLYWAY_PASSWORD</code> set to the migration user. Expected: <code>Successfully applied 13 migrations</code> on the first run, <code>Schema is up to date</code> on the second.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 3: Commit</strong> <code>git commit -m "build: package Flyway migrations as an image"</code></li>
+</ul>
+<h3 id="task-9-production-compose-and-env-template">Task 9: Production compose and env template<a class="headerlink" href="#task-9-production-compose-and-env-template" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Create: <code>tools/deploy/compose.prod.yml</code>, <code>tools/deploy/.env.example</code></p>
+<p>Content follows spec PR 2 item 4:
+- Services: <code>mariadb</code> (named volume <code>mariadb_data</code>, <code>./initdb:/docker-entrypoint-initdb.d:ro</code>, <code>--innodb-buffer-pool-size=256M</code>), <code>migrations</code> (<code>service_completed_successfully</code> gate), <code>spring-webflux-aggregator</code>, <code>spring-telegram-webhook</code> (<code>127.0.0.1:5050:5050</code>).
+- <code>restart: unless-stopped</code> on the long-running services.
+- <code>mem_limit</code> from <code>${A8R_MEM_LIMIT:-1g}</code>, <code>${WEBHOOK_MEM_LIMIT:-512m}</code>, <code>${MARIADB_MEM_LIMIT:-512m}</code>.
+- <code>logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}</code> on every service.
+- Healthchecks copied from <code>tools/docker/docker-compose.yml</code>.
+- The image tag is <code>${APP_VERSION:?APP_VERSION is required}</code>, and every secret uses <code>${VAR:?…}</code> so a missing value aborts <code>docker compose</code>.
+- <code>.env.example</code> lists every variable from Global Constraints, each with a one-line comment and an empty or placeholder value, plus a generation hint (<code>openssl rand -base64 32 | tr -d '/+='</code>; for the secret token, <code>openssl rand -hex 32</code>).</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 1: Static check.</strong> <code>docker compose -f tools/deploy/compose.prod.yml --env-file tools/deploy/.env.example config</code> fails, naming <code>APP_VERSION</code>. With a filled local <code>.env</code> (not committed), <code>config</code> succeeds.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 2: Run against locally built images.</strong> Tag the Task 7 and Task 8 images as <code>ghcr.io/…:v0.0.0-local</code>, set <code>APP_VERSION=v0.0.0-local</code>, point <code>TELEGRAM_BASE_URL</code> at a throwaway mock-server container, and run <code>docker compose -f tools/deploy/compose.prod.yml up -d --wait</code>. Expected: healthy.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 3: Verify exposure.</strong> <code>docker compose ps --format '{{.Publishers}}'</code> shows only <code>127.0.0.1:5050</code>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 4: Measure memory.</strong> During the aggregator's full startup load against real upstreams (<code>START_UP_LOADER_ENABLED=true</code>, mock fallback off), record peak <code>docker stats</code> usage and check <code>docker inspect --format '{{.State.OOMKilled}}'</code>. If it was OOM-killed or the peak is above 90 % of 1 GB, set the default <code>A8R_MEM_LIMIT</code> to <code>1536m</code>. Record the measured numbers in the PR description.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 5: Commit</strong> <code>git commit -m "feat(deploy): add production compose and env template"</code></li>
+</ul>
+<h3 id="task-10-image-publishing-workflow">Task 10: Image publishing workflow<a class="headerlink" href="#task-10-image-publishing-workflow" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Create: <code>.github/workflows/images.yml</code></p>
+<p>Behavior (spec PR 2 item 6):
+- Triggers: <code>workflow_run: {workflows: ["Release Please"], types: [completed]}</code>, and <code>workflow_dispatch</code> with a required <code>tag</code> input.
+- Job <code>resolve</code>: on <code>workflow_run</code>, continue only when <code>conclusion == success</code> and <code>git tag --points-at &lt;head_sha&gt;</code> contains a tag matching <code>^v[0-9]+\.[0-9]+\.[0-9]+$</code>; on dispatch, verify the tag exists.
+- Job <code>publish</code> (<code>permissions: {contents: read, packages: write}</code>):
+  - Check out the tag; build the jars with the <code>setup-java-gradle</code> and <code>gradle-retry</code> actions pinned like in <code>test.yml</code>.
+  - Run <code>docker/setup-qemu-action</code> and <code>docker/setup-buildx-action</code>, then <code>docker/login-action</code> to GHCR with <code>GITHUB_TOKEN</code>.
+  - Run <code>docker/build-push-action</code> three times: two services with <code>JAR_STAGE=prebuilt</code> and the migrations image, all for <code>linux/amd64,linux/arm64</code>, tagged <code>&lt;tag&gt;</code>.
+  - Pin every third-party action by commit SHA, like the rest of the repo.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 1: Lint</strong> with <code>actionlint .github/workflows/images.yml</code> (or the repo's <code>validate.yml</code> locally if it runs actionlint). Expected: no findings.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 2: After the PR merges, dispatch it with <code>tag: v0.2.0</code>.</strong> Expected: three packages under the repo in GHCR, each with an <code>amd64</code> and an <code>arm64</code> manifest (<code>docker buildx imagetools inspect</code>). This is the post-merge verification; record it in the PR as a follow-up check.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 3: Commit</strong> <code>git commit -m "ci: publish service and migration images to GHCR on release"</code></li>
+</ul>
+<p><strong>PR 2 gate:</strong> CI green; <code>## Migration</code> section (MariaDB 11.4 needs <code>down -v</code> locally).</p>
+<hr />
+<h2 id="pr-3-operations-featprod-operations">PR 3 — Operations (<code>feat/prod-operations</code>)<a class="headerlink" href="#pr-3-operations-featprod-operations" title="Permanent link">&para;</a></h2>
+<h3 id="task-11-backup-script">Task 11: Backup script<a class="headerlink" href="#task-11-backup-script" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Create: <code>tools/deploy/backup.sh</code>, <code>tools/deploy/test/minio-compose.yml</code>, <code>tools/deploy/test/backup-smoke.sh</code></p>
+<p><strong>Interfaces:</strong>
+- Produces: <code>backup.sh [--local-only]</code>. Reads <code>tools/deploy/.env</code> next to the script, exits 0 on success and non-zero with a message on failure. Writes <code>${BACKUP_DIR}/mariadb-&lt;UTC yyyymmddTHHMMSSZ&gt;.sql.gz</code> with a <code>.sha256</code> file and <code>${BACKUP_DIR}/last-success</code>. <code>--local-only</code> skips upload and remote retention (used by <code>deploy.sh</code>).</p>
+<p>Behavior is the spec's PR 3 item 2, in this order:
+1. Disk check.
+2. Dump as <code>BACKUP_DB_USER</code> (password through <code>MYSQL_PWD</code> in <code>docker compose exec -e</code>, never argv) into <code>*.partial</code>.
+3. <code>gzip -t</code>, sha256, rename.
+4. Unless <code>--local-only</code>: <code>rclone copy</code> to <code>${BACKUP_RCLONE_REMOTE}:${BACKUP_RCLONE_PATH}</code>, then <code>rclone cryptcheck</code>.
+5. Prune local files older than the retention period, excluding the file just written; prune the remote with <code>rclone delete --min-age ${BACKUP_REMOTE_RETENTION_DAYS}d</code>.
+6. Write <code>last-success</code>; if <code>BACKUP_HEARTBEAT_URL</code> is set, <code>curl -fsS</code> it.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 1: Write <code>backup-smoke.sh</code></strong> against the PR 2 local prod stack and a MinIO from <code>minio-compose.yml</code>, with a throwaway rclone config defining an S3 remote and a <code>crypt</code> remote over it. It asserts:</li>
+<li><code>happyPath</code>: exit 0, one <code>.sql.gz</code> with a valid <code>.sha256</code>, the object exists in MinIO, and its content is not plaintext (no <code>CREATE TABLE</code> in the raw object).</li>
+<li><code>remoteDown</code>: with MinIO stopped, exit non-zero, and the count of local dumps is not lower than before.</li>
+<li><code>retentionKeepsNewest</code>: with <code>BACKUP_LOCAL_RETENTION_DAYS=0</code> and two old dumps (<code>touch -d</code>), after a successful run only the new dump remains, and it is still there.</li>
+<li><code>corruptDumpDetected</code>: truncate a dump; <code>gzip -t</code> on it fails (used by the restore drill).</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 2: Run</strong> <code>tools/deploy/test/backup-smoke.sh</code>, expect FAIL (no <code>backup.sh</code>).</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 3: Implement <code>backup.sh</code>.</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 4: Run</strong> the smoke script and <code>shellcheck tools/deploy/*.sh tools/deploy/test/*.sh tools/deploy/initdb/*.sh</code>, expect PASS.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 5: Commit</strong> <code>git commit -m "feat(deploy): add encrypted off-site MariaDB backups"</code></li>
+</ul>
+<h3 id="task-12-deploy-script">Task 12: Deploy script<a class="headerlink" href="#task-12-deploy-script" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Create: <code>tools/deploy/deploy.sh</code></p>
+<p><strong>Interfaces:</strong>
+- Consumes: <code>backup.sh --local-only</code> (Task 11), <code>compose.prod.yml</code> (Task 9).
+- Produces: <code>deploy.sh &lt;tag&gt;</code>. The tag must match <code>^v[0-9]+\.[0-9]+\.[0-9]+$</code>. The script runs a local backup (skipped with a notice when the <code>mariadb</code> service is not running yet, i.e. the first deploy), runs <code>APP_VERSION=&lt;tag&gt; docker compose -f compose.prod.yml pull</code>, then <code>up -d --wait</code>, writes the tag to <code>.deployed-version</code>, and prints <code>docker compose ps</code>. The previous tag is kept in <code>.deployed-version.previous</code> so rollback is <code>deploy.sh "$(cat .deployed-version.previous)"</code>.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 1: Verify locally</strong> with the PR 2 locally tagged images, tagging a second copy <code>v0.0.1-local</code>. Expected:</li>
+<li>The first deploy of <code>v0.0.0-local</code> comes up healthy.</li>
+<li>Deploying <code>v0.0.1-local</code> takes a local dump first.</li>
+<li>The rollback command returns to <code>v0.0.0-local</code>.</li>
+<li><code>deploy.sh 1.0</code> and <code>deploy.sh</code> exit non-zero with a usage message.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 2: Run</strong> <code>shellcheck</code>, expect PASS.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 3: Commit</strong> <code>git commit -m "feat(deploy): add tag-based deploy and rollback script"</code></li>
+</ul>
+<h3 id="task-13-runbook-and-caddy-snippet">Task 13: Runbook and Caddy snippet<a class="headerlink" href="#task-13-runbook-and-caddy-snippet" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Create: <code>docs/guides/deployment.md</code> (add it to the docs navigation in <code>zensical.toml</code> if the navigation is explicit there)</p>
+<p>Sections (spec PR 3 items 3, 4, 6):
+1. Prerequisites and directory layout: copy <code>tools/deploy/</code> at the release tag to the server.
+2. First-time setup:
+   - Firewall: allow 22, 80 and 443 only.
+   - Docker, then <code>.env</code> from <code>.env.example</code> with generated secrets, and <code>chmod 600</code>.
+   - rclone S3 and crypt remotes. Store the crypt passwords outside the VPS.
+   - Make the three GHCR packages public.
+   - Caddy block, then <code>systemctl reload caddy</code>.
+3. The Caddy block, verbatim:</p>
+<p><div class="highlight"><pre><span></span><code>poe.quokkify.dev {
+    @telegram {
+        method POST
+        path /
+    }
+    @health {
+        method GET
+        path /health/ping
+    }
+    handle @telegram {
+        reverse_proxy 127.0.0.1:5050
+    }
+    handle @health {
+        reverse_proxy 127.0.0.1:5050
+    }
+    handle {
+        respond 404
+    }
+}
+</code></pre></div>
+4. First deploy, cron entry (<code>15 3 * * * /opt/poe/backup.sh &gt;&gt; /opt/poe/backup.log 2&gt;&amp;1</code>, path given as an example), and the external uptime check on <code>/health/ping</code>.
+5. Deploy, rollback, and rollback across a migration (restore the pre-deploy dump).
+6. Restore, from local and from off-site.
+7. Restore drill, with a table to record the measured time and size; RPO 24 h and RTO 30 min targets.
+8. Rotating the bot token, the secret token (redeploy re-registers) and DB passwords (<code>ALTER USER</code>).
+9. Known gaps, linking #958 and #1064.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 1: Write the runbook</strong> using only commands that were actually run in Tasks 6–12.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 2: Validate the Caddy block</strong> with <code>caddy validate --adapter caddyfile --config &lt;file&gt;</code> (in the <code>caddy:2</code> container if Caddy is not installed locally). Expected: <code>Valid configuration</code>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 3: Build the docs</strong> with the project's docs build (<code>zensical build</code>, as <code>docs.yml</code> does), expect success.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 4: Commit</strong> <code>git commit -m "docs: add VPS deployment and restore runbook"</code></li>
+</ul>
+<h3 id="task-14-issue-bookkeeping-needs-the-owners-go-ahead-for-every-github-write">Task 14: Issue bookkeeping (needs the owner's go-ahead for every GitHub write)<a class="headerlink" href="#task-14-issue-bookkeeping-needs-the-owners-go-ahead-for-every-github-write" title="Permanent link">&para;</a></h3>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 1: Draft the comments.</strong> For #958, tick items 1–5 and the timeout part of item 6, and link the PRs. For #1064, tick items 1–2 and the body-size part of item 5. Show the drafts to the owner.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 2: Post them</strong> after approval.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 3: Close #144</strong> after the owner's go-live restore drill is recorded in the runbook; a follow-up PR updates <code>.github/project-status.yml</code>.</li>
+</ul>
+<hr />
+<h2 id="self-review-notes">Self-review notes<a class="headerlink" href="#self-review-notes" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Spec coverage: PR 1 items 1–10 map to Tasks 1–6, PR 2 items 1–6 to Tasks 7–10, PR 3 items 1–7 to Tasks 11–14. Goal 10 (split users) is Task 6; #144 is Tasks 11 and 13.</li>
+<li>Go-live on the VPS is owner work after PR 3 and is described in the runbook (Task 13); it is not a task here.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      
+      <script id="__config" type="application/json">{"annotate":null,"base":"../../..","features":["search.suggest","search.highlight","navigation.footer","navigation.top","navigation.tabs","navigation.sections","navigation.instant","navigation.instant.progress","content.code.copy","content.code.annotate"],"search":"../../../assets/javascripts/workers/search.e2d2d235.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.16f8adc2.min.js"></script>
+      
+    
+  </body>
+</html>

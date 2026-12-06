@@ -505,6 +505,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#upgrading-an-existing-local-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrading an existing local setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#next-step" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -685,6 +696,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#upgrading-an-existing-local-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrading an existing local setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#next-step" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -739,6 +761,16 @@
 <span class="w">  </span>-f<span class="w"> </span>tools/docker/docker-compose.override.yml<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>up<span class="w"> </span>-d<span class="w"> </span>--quiet-pull<span class="w"> </span>spring-webflux-aggregator<span class="w"> </span>spring-telegram-webhook
 </code></pre></div>
+<h2 id="upgrading-an-existing-local-setup">Upgrading an existing local setup<a class="headerlink" href="#upgrading-an-existing-local-setup" title="Permanent link">&para;</a></h2>
+<p>If you already ran the stack before the application hardening change:</p>
+<ul>
+<li>Recreate the volumes: <code>cd tools/docker &amp;&amp; docker compose down -v</code>. The database users are created only on the first start of an empty data directory, so run this also if the first database start failed.</li>
+<li>New required environment variables (the dev override supplies local defaults):</li>
+<li><code>TELEGRAM_BOT_SECRET_TOKEN</code> for the webhook (1-256 characters from <code>A-Za-z0-9_-</code>); the dev default is <code>local-dev-secret</code>.</li>
+<li><code>DATABASE_USER</code> and <code>DATABASE_PASSWORD</code> for apps started from an IDE; the dev defaults are <code>poe_app</code> / <code>dev-app-password</code>.</li>
+<li>Root on port 3306 now uses <code>dev-root-password</code> instead of <code>root</code>/<code>root</code>. Applications no longer use root.</li>
+<li>The webhook container exits at startup unless <code>TELEGRAM_BOT_TOKEN</code> is a valid bot token and <code>TELEGRAM_BOT_WEBHOOK</code> is an <code>https://</code> URL (for local development, the ngrok URL).</li>
+</ul>
 <h2 id="next-step">Next step<a class="headerlink" href="#next-step" title="Permanent link">&para;</a></h2>
 <p>After startup, open the Telegram bot and follow <a href="../guides/how_to_interact_with_skills/">How To Work With The Bot</a>.</p>
 
