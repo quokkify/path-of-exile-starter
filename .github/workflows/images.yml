@@ -4,10 +4,11 @@ on:
   workflow_run:
     workflows: ["Release Please"]
     types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to publish, e.g. v0.2.0"
+        description: "Release tag to publish, a vX.Y.Z tag published by the Images workflow"
         required: true
         type: string
 
@@ -105,7 +106,7 @@ jobs:
       - name: Check out release tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: refs/tags/${{ needs.resolve.outputs.tag }}
+          ref: ${{ needs.resolve.outputs.revision }}
           persist-credentials: false
       - name: Set up Java and Gradle
         id: java

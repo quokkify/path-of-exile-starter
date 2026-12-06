@@ -1,3 +1,5 @@
+name: path-of-exile-starter
+
 # Production stack. Standalone (not layered on tools/docker/*.yml).
 # Run: docker compose -f tools/deploy/compose.prod.yml --env-file <path to .env> up -d --wait
 # Only the webhook is published, on loopback; a host reverse proxy terminates TLS.

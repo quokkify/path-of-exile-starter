@@ -4,4 +4,6 @@ COPY tools/environment/migrations /flyway/sql
 
 ENV FLYWAY_LOCATIONS=filesystem:/flyway/sql
 
+USER 10001
+
 CMD ["migrate"]
