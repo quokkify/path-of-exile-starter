@@ -10,11 +10,13 @@ out
 .project
 .classpath
 .settings
+.factorypath
 classes
 
 # Ignore all binary files
 modules/*/bin
 shared/bin
+shared/*/bin
 
 # Lombok
 **/src/main/generated/
