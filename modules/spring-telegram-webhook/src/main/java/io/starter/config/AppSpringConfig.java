@@ -2,6 +2,7 @@ package io.starter.config;
 
 import io.starter.model.telegram.Telegram;
 import io.starter.model.telegram.TelegramFacade;
+import io.starter.security.WebhookSecret;
 import io.starter.service.WebhookService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +22,11 @@ public class AppSpringConfig {
   @Bean
   public Telegram springWebhookBot(TelegramFacade telegramFacade) {
     return new Telegram(BotConfig.TOKEN, telegramFacade::handleOnUpdate, setWebhook());
+  }
+
+  @Bean
+  public WebhookSecret webhookSecret() {
+    return WebhookSecret.of(BotConfig.SECRET_TOKEN);
   }
 
   private Runnable setWebhook() {

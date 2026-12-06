@@ -9,4 +9,5 @@ public class BotConfig {
 
   public static final String WEBHOOK = CONFIG.webHook();
   public static final String TOKEN = CONFIG.token();
+  public static final String SECRET_TOKEN = CONFIG.secretToken();
 }

@@ -3,11 +3,14 @@ package io.starter.controller;
 import java.util.Objects;
 
 import io.starter.model.telegram.Telegram;
+import io.starter.security.WebhookSecret;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 import org.telegram.telegrambots.meta.api.methods.botapimethods.BotApiMethod;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
@@ -20,31 +23,40 @@ public class WebhookController {
 
   private final Telegram telegram;
   private final ObjectMapper telegramObjectMapper;
+  private final WebhookSecret webhookSecret;
 
-  public WebhookController(Telegram telegram, ObjectMapper telegramObjectMapper) {
+  public WebhookController(
+      Telegram telegram, ObjectMapper telegramObjectMapper, WebhookSecret webhookSecret) {
     this.telegram = telegram;
     this.telegramObjectMapper = telegramObjectMapper;
+    this.webhookSecret = webhookSecret;
   }
 
   @PostMapping("/")
-  public BotApiMethod<?> onUpdateReceived(@RequestBody byte[] payload) {
+  public ResponseEntity<BotApiMethod<?>> onUpdateReceived(
+      @RequestHeader(name = "X-Telegram-Bot-Api-Secret-Token", required = false) String secret,
+      @RequestBody byte[] payload) {
+    if (!webhookSecret.matches(secret)) {
+      log.warn("Rejected webhook request with missing or invalid secret token");
+      return ResponseEntity.status(401).build();
+    }
     Update update;
     try {
       update = telegramObjectMapper.readValue(payload, Update.class);
     } catch (Exception exception) {
       log.error("Failed to deserialize telegram update payload", exception);
-      return null;
+      return ResponseEntity.ok().build();
     }
     if (update.hasCallbackQuery()) {
       CallbackQuery callbackQuery = update.getCallbackQuery();
       log.info("Telegram has catch callback with id ['{}']", callbackQuery.getId());
     } else if (Objects.isNull(update.getMessage())) {
-      log.warn("Telegram has catch update without message {}", update);
-      return null;
+      log.warn("Telegram has catch update without message, update id ['{}']", update.getUpdateId());
+      return ResponseEntity.ok().build();
     } else {
       Message message = update.getMessage();
       log.info("Telegram has catch message with id ['{}']", message.getMessageId());
     }
-    return telegram.consumeUpdate(update);
+    return ResponseEntity.ok(telegram.consumeUpdate(update));
   }
 }
