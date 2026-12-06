@@ -26,6 +26,7 @@ ext {
     jackson = '3.2.3'
     q4j = '0.17.0'
     tdlight = '3.5.9+td.1.8.68'
+    selenide = '7.19.3'
 }
 
 subprojects {

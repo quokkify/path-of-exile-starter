@@ -30,3 +30,4 @@ public
 
 # Telegram E2E user session (secret)
 modules/springless-integration-testng/.telegram-session/
+modules/springless-integration-testng/.telegram-web-profile/
