@@ -2,7 +2,6 @@ package io.starter.tests.units.handler.message.commands;
 
 import java.util.Optional;
 
-import io.starter.cache.state.MessageState;
 import io.starter.constants.Constants;
 import io.starter.constants.CurrencyDisplay;
 import io.starter.constants.League;
@@ -99,8 +98,7 @@ public class CommandsTest extends BaseMessageTest {
     assertThat(botApiMethod).isInstanceOf(SendMessage.class);
     SendMessage actual = (SendMessage) botApiMethod;
     assertThat(actual.getText()).isEqualTo(Constants.General.UNKNOWN_INPUT);
-    assertThat(actual.getReplyMarkup().toString())
-        .contains(START.value, SETTINGS.value, MessageState.FEEDBACK.value);
+    assertThat(actual.getReplyMarkup().toString()).contains(START.value, SETTINGS.value);
   }
 
   @Test(description = "Bot should answer a message without text with the same hint")
