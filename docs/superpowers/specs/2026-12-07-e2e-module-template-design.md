@@ -124,15 +124,20 @@ Answers:
 | `package_root` | `io`                            | together with `package_name` keeps the base package  |
 | `package_name` | `starter`                       | base package stays `io.starter`                      |
 
-The existing `build.gradle` is replaced by the generated one (the old content is ported, see
-below). The starter files (`StarterTest`, `StarterConfig*`, `starter.properties`) are deleted after
+Copier keeps files that already exist at the paths in the template's `_skip_if_exists` list
+(`build.gradle`, `.gitignore`, `settings.gradle`, `gradle/**`, `src/**`, `tools/**`). So the old
+`build.gradle` is moved aside before `copier copy`, the generated one is taken as the base, and the
+old tasks and dependencies are ported into the generated files (see below). The run uses
+`--overwrite` so the template's `README.md` replaces the current one. The starter files (`StarterTest`, `StarterConfig*`, `starter.properties`) are deleted after
 the first green build.
 
 ### Build
 
 - **Java 25** (author's call). The template defaults to 21; `gradle/compilation.gradle` is
   project-owned after generation, so it is set to 25 to match the rest of the repository and the
-  JDK that CI installs.
+  JDK that CI installs. Checked on a scratch generation of `v2.0.2` with the toolchain set to 25
+  and q4j 0.17.0: `./gradlew check` passes and ArchGate 0.4.0 reports
+  `Gate PASSED: 6 rules, no findings`.
 - **Version catalog.** `q4j = "0.17.0"` (the selenide module the UI checks use needs it; the
   template ships 0.16.0). Added entries: `q4j-rest-assured`, `q4j-selenide`, `selenide`,
   `tdlight-bom`, `tdlight-java`, `tdlight-natives`, `assertj`, `allure-selenide`, with the versions
@@ -141,7 +146,11 @@ the first green build.
 - **Dependencies.** q4j modules are `implementation` (template rule); the `compileOnly`
   `dev.quokkify:testng` workaround disappears because the template declares it `implementation`.
   The TDLight natives classifier is still chosen by OS and architecture in
-  `gradle/dependencies.gradle`.
+  `gradle/dependencies.gradle`. The `exclusiveContent` Maven repository for `it.tdlight` that the
+  root `gradle/dependencies.gradle` declares is ported to the module (TDLight is not on Maven
+  Central) and removed from the root if nothing else uses it.
+- **Test JVM.** `-ea` and `-Xmx512m` from the root `gradle/tests.gradle` are carried into the
+  module's `gradle/tests.gradle`.
 - **Allure.** `gradle/allure.gradle` stays byte-identical to the template (spec A2). The module's
   `allure.properties` and the explicit `AllureTestNg` listener from the root script are not carried
   over; `allure-testng` comes with `dev.quokkify:testng`.
@@ -189,8 +198,14 @@ Author's calls, recorded in a new `AGENTS.project.md`:
 ### Rules the code must newly meet
 
 - **No groups.** `groups = ...` is removed from every `@Test`, `@BeforeClass` and `@AfterClass`;
-  the split is by package as above. `@Sequential` stays on the UI tests (it is the q4j 0.17.0
-  name of the single-thread marker).
+  the split is by package as above. `@Sequential` stays on the UI tests: q4j 0.17.0 ships
+  `dev.quokkify.annotation.Sequential` and no `SingleThread`, so the template's wording is behind
+  the library (reported to the template repository).
+- **Steps bases.** `TelegramWebChatSteps` keeps extending q4j `PageSteps`; `HealthSteps` keeps its
+  `ApiSteps` base; `TelegramBotSteps` extends q4j `AbstractSteps`, because q4j has no TDLight
+  base.
+- **Rule 1 applies to every test class**, including `test.framework`: helpers and fixtures those
+  tests need move to `src/main` or to plain test methods.
 - **Config only through `ConfigRegistry`.** `System.getenv` / `System.getProperty` reads in
   framework code (`TelegramUiSettings.fromEnvironment` and similar) move into Owner interfaces.
   Tests that used `java.io.tmpdir` for scratch paths use TestNG/Java temp-file APIs instead.
@@ -198,20 +213,22 @@ Author's calls, recorded in a new `AGENTS.project.md`:
   become `protected final` fields. Constructing a steps object must stay free of side effects (no
   TDLight login, no browser start, no failure on a missing Telegram setting), because every test
   class, including `HealthCheckTest`, now creates all of them. Connections open in the existing
-  `@BeforeClass` paths.
+  `@BeforeClass` paths. For the same reason the Telegram `*Config` classes do not validate in
+  static initialisers: required-setting checks run when a Telegram set starts.
 - **Fail-fast messages stay.** A missing `E2E_TELEGRAM_*` setting or a missing session still fails
   the Telegram sets before a browser or client starts, with the same hint text.
 - **ArchGate rules** (`HashCodeEqualsTogether`, `LoggerFieldName`, `NoConsoleOutput`,
   `NoDeprecatedApiUsage`, `ServiceRegistration`, `TestClassNaming`): findings are fixed in code.
-  The interactive login classes print prompts to the console today; they switch to a logger or
-  `java.io.Console` so `NoConsoleOutputRule` holds.
+  The interactive login classes print prompts to the console today; they switch to a logger whose
+  output is visible in the `JavaExec` run (`System.console()` is null under Gradle, so
+  `java.io.Console` is not an option). The prompts being visible is part of verification.
 
 ### Documentation
 
 - `README.md` in the module becomes the template's README (template-managed). The current module
   README content (how to run the health check, the manual Telegram E2E and UI procedures, known
   limits) moves to `docs/telegram-checks.md` and `docs/running.md` in the module, linked from
-  `AGENTS.project.md` and from the repository's docs where the old README was linked.
+  `AGENTS.project.md`; every link to the old module README elsewhere in the repository is updated.
 - `.gitignore` of the module adds `.telegram-session/` and `.telegram-web-profile/`; the matching
   root `.gitignore` lines are removed.
 
@@ -235,8 +252,10 @@ Author's calls, recorded in a new `AGENTS.project.md`:
 ### Verification
 
 - Module: `./gradlew check` green; `./gradlew check --dry-run` lists `archgateCheck`.
-- Test-set equivalence: the list of tests each task runs before and after the migration is the
-  same (compared from Gradle test output), and the output shows the q4j suite blocks
+- Test-set equivalence: the tests each task actually runs today are recorded first from Gradle
+  test output (the baseline is measured, not assumed, because the template spec warns that
+  `SuiteListener` can drop group filters). After the migration `test` runs the health and
+  `test.framework` checks only, each Telegram task runs exactly its own package, and the output shows the q4j suite blocks
   (`Default suite > Concurrency >` / `Sequential >`).
 - Local stand: `test` (health) green against the running stack; `telegramUiTest` green on the
   Telegram test environment; `telegramE2eTest` needs the owner's `TG_API_ID` / `TG_API_HASH` and
