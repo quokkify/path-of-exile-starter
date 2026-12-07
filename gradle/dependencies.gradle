@@ -25,6 +25,10 @@ ext {
     jakarta_persistence_api= '3.2.0'
     jackson = '3.2.3'
     q4j = '0.17.0'
+    tdlight = '3.5.9+td.1.8.68'
+    selenide = '7.19.3'
+    // q4j 0.17.0 resolves Allure 3.1.1 at runtime; allure-selenide must match it, not $allure
+    allureSelenide = '3.1.1'
 }
 
 subprojects {
@@ -34,6 +38,17 @@ subprojects {
             url = 'https://oss.sonatype.org/content/repositories/snapshots/'
             mavenContent {
                 snapshotsOnly()
+            }
+        }
+        // TDLight (Telegram E2E tests) is not on Maven Central; it.tdlight is resolved only from here
+        exclusiveContent {
+            forRepository {
+                maven {
+                    url = 'https://mvn.mchv.eu/repository/mchv'
+                }
+            }
+            filter {
+                includeGroup 'it.tdlight'
             }
         }
     }

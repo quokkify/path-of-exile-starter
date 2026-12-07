@@ -1,5 +1,73 @@
+def os = System.getProperty('os.name').toLowerCase()
+def arch = System.getProperty('os.arch').toLowerCase()
+def tdlightNatives = os.contains('mac') ? 'macos_arm64'
+        : (arch.contains('aarch64') ? 'linux_arm64_gnu_ssl3' : 'linux_amd64_gnu_ssl3')
+
 dependencies {
     implementation("dev.quokkify:rest-assured:$q4j")
     implementation("dev.quokkify:config:$q4j")
+    implementation(platform("it.tdlight:tdlight-java-bom:$tdlight"))
+    implementation("it.tdlight:tdlight-java")
+    runtimeOnly("it.tdlight:tdlight-natives::$tdlightNatives")
+    implementation("dev.quokkify:selenide:$q4j")
+    implementation("com.codeborne:selenide:$selenide")
+    // PageSteps extends AbstractSteps from q4j testng; q4j selenide declares it compileOnly too
+    compileOnly("dev.quokkify:testng:$q4j")
     testImplementation("dev.quokkify:testng:$q4j")
+    testImplementation("org.assertj:assertj-core:$assertJ")
+    testImplementation("io.qameta.allure:allure-selenide:$allureSelenide")
+}
+
+def telegramE2eGroup = 'telegram-e2e'
+def telegramUiGroup = 'telegram-ui'
+
+tasks.named('test', Test) {
+    useTestNG {
+        excludeGroups telegramE2eGroup, telegramUiGroup
+    }
+}
+
+tasks.register('telegramE2eTest', Test) {
+    group = 'verification'
+    description = 'Telegram end-to-end tests against a running stack and the Telegram test environment.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useTestNG {
+        includeGroups telegramE2eGroup
+    }
+    jvmArgs '--enable-native-access=ALL-UNNAMED'
+    environment 'RETRY_COUNT', System.getenv('RETRY_COUNT') ?: '0'
+    outputs.upToDateWhen { false }
+}
+
+tasks.register('telegramLogin', JavaExec) {
+    group = 'verification'
+    description = 'One-time interactive login of the Telegram test-environment user; saves the session.'
+    mainClass = 'io.starter.telegram.TelegramLogin'
+    classpath = sourceSets.main.runtimeClasspath
+    standardInput = System.in
+    workingDir = projectDir
+    jvmArgs '--enable-native-access=ALL-UNNAMED'
+}
+
+tasks.register('telegramUiTest', Test) {
+    group = 'verification'
+    description = 'Telegram Web UI checks against a running stack, using the saved Telegram Web profile.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useTestNG {
+        includeGroups telegramUiGroup
+    }
+    workingDir = projectDir
+    environment 'RETRY_COUNT', System.getenv('RETRY_COUNT') ?: '0'
+    outputs.upToDateWhen { false }
+}
+
+tasks.register('telegramWebLogin', JavaExec) {
+    group = 'verification'
+    description = 'One-time interactive login to Telegram Web (test environment); saves the browser profile.'
+    mainClass = 'io.starter.telegram.web.TelegramWebLogin'
+    classpath = sourceSets.main.runtimeClasspath
+    standardInput = System.in
+    workingDir = projectDir
 }
