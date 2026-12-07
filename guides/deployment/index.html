@@ -1390,6 +1390,10 @@ openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> 
 <td><code>BACKUP_HEARTBEAT_URL</code></td>
 <td>Ping URL of a dead-man's-switch monitor, for example from healthchecks.io (optional but recommended).</td>
 </tr>
+<tr>
+<td><code>TELEGRAM_FEEDBACK_CHAT_ID</code></td>
+<td>Optional. Numeric id of the chat that receives user feedback; see <a href="../../quick-start/#feedback-optional">Feedback</a> for how to find it. Empty turns the <code>Feedback</code> button off.</td>
+</tr>
 </tbody>
 </table>
 <p>Rules for <code>.env</code> values, because <code>backup.sh</code> reads the file without a shell:</p>
