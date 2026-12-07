@@ -49,7 +49,6 @@ public class Constants {
 
   public static class Settings {
 
-    // TODO: Later need to make a feature for bot to show current user league dynamically
     public static final String ANSWER_FORMAT = """
         If you want change settings
         please select one of available options
@@ -58,9 +57,9 @@ public class Constants {
 
         League:
         ➡️ Standard %s
-        ➡️ League %s
+        ➡️ %s %s
         ➡️ Hardcore %s
-        ➡️ League Hardcore %s
+        ➡️ %s %s
 
         Currency:
         ➡️ Chaos Orbs %s

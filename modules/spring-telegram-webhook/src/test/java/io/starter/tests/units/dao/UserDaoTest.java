@@ -1,7 +1,9 @@
 package io.starter.tests.units.dao;
 
 import io.starter.constants.CurrencyDisplay;
+import io.starter.constants.League;
 import io.starter.dao.UserDao;
+import io.starter.entity.LeagueEntity;
 import io.starter.entity.UserEntity;
 import io.starter.repo.LeagueRepository;
 import io.starter.repo.UserRepository;
@@ -38,5 +40,17 @@ public class UserDaoTest {
   @Test(description = "A valid stored currency is returned")
   void validStoredCurrencyIsReturned() {
     assertThat(readCurrencyWithStoredValue("DIVINE")).isEqualTo(CurrencyDisplay.DIVINE);
+  }
+
+  @Test(description = "The name of a selectable league comes from the loaded league list")
+  void leagueNameIsReadFromLoadedLeagues() {
+    LeagueRepository leagueRepository = mock(LeagueRepository.class);
+    LeagueEntity covens = new LeagueEntity();
+    covens.setName("Covens");
+    when(leagueRepository.findById(League.LEAGUE.id)).thenReturn(covens);
+    UserDao dao = new UserDao(mock(UserRepository.class), leagueRepository);
+
+    assertThat(dao.readLeagueName(League.LEAGUE)).isEqualTo("Covens");
+    assertThat(dao.readLeagueName(League.LEAGUE_HARDCORE)).isNull();
   }
 }

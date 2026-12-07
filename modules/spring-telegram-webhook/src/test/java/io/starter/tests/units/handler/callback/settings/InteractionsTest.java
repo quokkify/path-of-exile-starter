@@ -41,39 +41,39 @@ public class InteractionsTest extends BaseCallbackTest {
         leagueEntity.setId(League.STANDARD.id);
         when(userDao.readCurrency(user)).thenReturn(CurrencyDisplay.CHAOS);
         when(settingsService.generateInlineMessage(user))
-            .thenReturn(msg.formatted("⭐", empty, empty, empty, "⭐", empty));
+            .thenReturn(msg.formatted("⭐", "League", empty, empty, "League Hardcore", empty, "⭐", empty));
         break;
       case SETTING_LEAGUE:
         leagueEntity.setId(League.LEAGUE.id);
         when(userDao.readCurrency(user)).thenReturn(CurrencyDisplay.CHAOS);
         when(settingsService.generateInlineMessage(user))
-            .thenReturn(msg.formatted(empty, "⭐", empty, empty, "⭐", empty));
+            .thenReturn(msg.formatted(empty, "League", "⭐", empty, "League Hardcore", empty, "⭐", empty));
         break;
       case SETTING_HARDCORE:
         leagueEntity.setId(League.HARDCORE.id);
         when(userDao.readCurrency(user)).thenReturn(CurrencyDisplay.CHAOS);
         when(settingsService.generateInlineMessage(user))
-            .thenReturn(msg.formatted(empty, empty, "⭐", empty, "⭐", empty));
+            .thenReturn(msg.formatted(empty, "League", empty, "⭐", "League Hardcore", empty, "⭐", empty));
         break;
       case SETTING_LEAGUE_HARDCORE:
         leagueEntity.setId(League.LEAGUE_HARDCORE.id);
         when(userDao.readCurrency(user)).thenReturn(CurrencyDisplay.CHAOS);
         when(settingsService.generateInlineMessage(user))
-            .thenReturn(msg.formatted(empty, empty, empty, "⭐", "⭐", empty));
+            .thenReturn(msg.formatted(empty, "League", empty, empty, "League Hardcore", "⭐", "⭐", empty));
         break;
       case SETTING_CURRENCY_CHAOS:
         leagueEntity.setId(League.STANDARD.id);
         doNothing().when(userDao).saveCurrency(user, CurrencyDisplay.CHAOS);
         when(userDao.readCurrency(user)).thenReturn(CurrencyDisplay.CHAOS);
         when(settingsService.generateInlineMessage(user))
-            .thenReturn(msg.formatted("⭐", empty, empty, empty, "⭐", empty));
+            .thenReturn(msg.formatted("⭐", "League", empty, empty, "League Hardcore", empty, "⭐", empty));
         break;
       case SETTING_CURRENCY_DIVINE:
         leagueEntity.setId(League.STANDARD.id);
         doNothing().when(userDao).saveCurrency(user, CurrencyDisplay.DIVINE);
         when(userDao.readCurrency(user)).thenReturn(CurrencyDisplay.DIVINE);
         when(settingsService.generateInlineMessage(user))
-            .thenReturn(msg.formatted("⭐", empty, empty, empty, empty, "⭐"));
+            .thenReturn(msg.formatted("⭐", "League", empty, empty, "League Hardcore", empty, empty, "⭐"));
         break;
       default:
         break;

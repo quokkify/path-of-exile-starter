@@ -60,6 +60,12 @@ public class UserDao {
     save(userEntity);
   }
 
+  /** Name of a selectable league from the loaded league list; null while it is not loaded. */
+  public String readLeagueName(League league) {
+    LeagueEntity leagueEntity = leagueRepository.findById(league.id);
+    return leagueEntity == null ? null : leagueEntity.getName();
+  }
+
   public LeagueEntity readLeague(User user) {
     UserEntity entity = userRepository.findByUserId(user.getId());
     return entity.getLeague();

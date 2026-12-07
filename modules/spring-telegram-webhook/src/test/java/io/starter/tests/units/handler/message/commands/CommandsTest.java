@@ -75,7 +75,7 @@ public class CommandsTest extends BaseMessageTest {
     String msg = Constants.Settings.ANSWER_FORMAT;
     String empty = StringUtils.EMPTY;
     when(settingsService.generateInlineMessage(user))
-        .thenReturn(msg.formatted("⭐", empty, empty, empty, "⭐", empty));
+        .thenReturn(msg.formatted("⭐", "League", empty, empty, "League Hardcore", empty, "⭐", empty));
     BotApiMethod<?> botApiMethod = bot.handleOnUpdate(update);
 
     SendMessage expected = messageAnswerService.onClickSettings(this.message);
