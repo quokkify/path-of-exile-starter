@@ -1,6 +1,6 @@
 # Bot feedback: design
 
-Status: draft, waiting for the owner's approval. Issues: #1163 (the button does nothing), #79 (the idea).
+Status: approved by the owner on 2026-12-07. Issues: #1163 (the button does nothing), #79 (the idea).
 
 ## Intent
 
