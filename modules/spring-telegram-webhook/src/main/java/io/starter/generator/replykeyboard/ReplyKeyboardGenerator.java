@@ -2,6 +2,7 @@ package io.starter.generator.replykeyboard;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import io.starter.generator.replykeyboard.buttons.KeyboardButtonGenerator;
 import io.starter.generator.replykeyboard.rows.KeyboardRowGenerator;
@@ -15,9 +16,11 @@ public class ReplyKeyboardGenerator {
 
   public static ReplyKeyboardMarkup replyMenu(List<String> line1,
                                               List<String> line2) {
-    KeyboardRow row1 = KeyboardRowGenerator.generate(line1.stream().map(KeyboardButtonGenerator::generate).toList());
-    KeyboardRow row2 = KeyboardRowGenerator.generate(line2.stream().map(KeyboardButtonGenerator::generate).toList());
-    List<KeyboardRow> keyboard = new ArrayList<>(List.of(row1, row2));
+    // an empty line gives no row: Telegram does not need a row without buttons
+    List<KeyboardRow> keyboard = new ArrayList<>(Stream.of(line1, line2)
+        .filter(line -> !line.isEmpty())
+        .map(line -> KeyboardRowGenerator.generate(line.stream().map(KeyboardButtonGenerator::generate).toList()))
+        .toList());
     ReplyKeyboardMarkup replyKeyboardMarkup = buildReplyKeyboard();
     replyKeyboardMarkup.setKeyboard(keyboard);
     replyKeyboardMarkup.setResizeKeyboard(true);

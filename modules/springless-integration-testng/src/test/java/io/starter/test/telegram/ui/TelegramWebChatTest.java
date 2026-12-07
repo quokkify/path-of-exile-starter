@@ -52,7 +52,7 @@ public class TelegramWebChatTest extends BaseTest {
     telegramWebChatSteps
         .send("/start")
         .verify()
-        .replyKeyboardContains("Start", "Settings", "Feedback")
+        .replyKeyboardContains("Start", "Settings")
         .backToSteps()
         .attachScreenshot("Reply keyboard");
   }

@@ -31,6 +31,6 @@ public class StartCommandTest extends BaseTest {
         .replyContains("Greetings, Exile")
         .replyContainsUserFirstName()
         .replyKeyboardIs(BotReply.Keyboard.REPLY)
-        .replyButtonsContain("Start", "Settings", "Feedback");
+        .replyButtonsContain("Start", "Settings");
   }
 }

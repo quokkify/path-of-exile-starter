@@ -4,9 +4,11 @@ import io.starter.cache.state.CallbackState;
 import io.starter.cache.state.MessageState;
 import io.starter.dao.UserDao;
 import io.starter.service.CallbackAnswerService;
+import io.starter.service.FeedbackService;
 import io.starter.service.MessageAnswerService;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.methods.botapimethods.BotApiMethod;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
@@ -21,27 +23,54 @@ public class UpdateHandler {
   private final MessageAnswerService messageAnswerService;
   private final CallbackAnswerService callbackAnswerService;
   private final UserDao userDao;
+  private final FeedbackService feedbackService;
 
+  /** Feedback off: for callers that do not configure a feedback chat. */
   public UpdateHandler(MessageAnswerService messageAnswerService,
                        CallbackAnswerService callbackAnswerService,
                        UserDao userDao) {
+    this(messageAnswerService, callbackAnswerService, userDao, FeedbackService.disabled());
+  }
+
+  @Autowired
+  public UpdateHandler(MessageAnswerService messageAnswerService,
+                       CallbackAnswerService callbackAnswerService,
+                       UserDao userDao,
+                       FeedbackService feedbackService) {
     this.userDao = userDao;
     this.messageAnswerService = messageAnswerService;
     this.callbackAnswerService = callbackAnswerService;
+    this.feedbackService = feedbackService;
   }
 
   public BotApiMethod<?> handleOnUpdate(Message message, MessageState state) {
     final User user = message.getFrom();
     userDao.saveWhenNotExist(user);
     userDao.saveLastMessageId(user, message);
+    if (feedbackService.enabled() && message.isUserMessage()) {
+      if (state == MessageState.FEEDBACK) {
+        return feedbackService.prompt(message);
+      }
+      if (feedbackService.isAwaiting(user.getId())) {
+        if (state == MessageState.NO_CMD && !isCommand(message.getText())) {
+          return feedbackService.accept(message);
+        }
+        // a menu button or a command ends the waiting and is handled as usual
+        feedbackService.cancel(user.getId());
+      }
+    }
     return switch (state) {
       case WELCOME -> messageAnswerService.onFirstStart(message);
       case START -> messageAnswerService.onClickStart(message);
       case SETTINGS -> messageAnswerService.onClickSettings(message);
       // only in a private chat: in a group this would answer every message, join and pin
-      case NO_CMD -> message.isUserMessage() ? messageAnswerService.onUnknownInput(message) : null;
-      default -> null;
+      // FEEDBACK reaches the switch only when the feedback is off or the chat is not private
+      case NO_CMD, FEEDBACK -> message.isUserMessage() ? messageAnswerService.onUnknownInput(message) : null;
     };
+  }
+
+  private static boolean isCommand(String text) {
+    return text != null && text.strip().startsWith("/");
   }
 
   public BotApiMethod<?> handleOnUpdate(CallbackQuery callback, CallbackState state) {

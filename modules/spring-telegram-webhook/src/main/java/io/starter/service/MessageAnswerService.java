@@ -14,8 +14,8 @@ import io.starter.generator.replykeyboard.ReplyKeyboardGenerator;
 import io.starter.generator.replykeyboard.buttons.InlineKeyboardButtonGenerator;
 import io.starter.generator.replykeyboard.rows.InlineKeyboardRowGenerator;
 
-import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.MessageEntity;
@@ -27,20 +27,37 @@ import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKe
 
 @Slf4j
 @Service
-@AllArgsConstructor
 public class MessageAnswerService {
 
   private final SettingsService settingsService;
   private final UserDao userDao;
   private final DataAccessService dataAccessService;
+  private final FeedbackService feedbackService;
+
+  /** Feedback off: for callers that do not configure a feedback chat. */
+  public MessageAnswerService(SettingsService settingsService, UserDao userDao, DataAccessService dataAccessService) {
+    this(settingsService, userDao, dataAccessService, FeedbackService.disabled());
+  }
+
+  @Autowired
+  public MessageAnswerService(SettingsService settingsService,
+                              UserDao userDao,
+                              DataAccessService dataAccessService,
+                              FeedbackService feedbackService) {
+    this.settingsService = settingsService;
+    this.userDao = userDao;
+    this.dataAccessService = dataAccessService;
+    this.feedbackService = feedbackService;
+  }
 
   public SendMessage onUnknownInput(Message message) {
     return SendMessageGenerator.generate(Constants.General.UNKNOWN_INPUT, message.getChatId(), menuKeyboard());
   }
 
-  private static ReplyKeyboardMarkup menuKeyboard() {
+  /** The Feedback button is shown only when a feedback chat is configured. */
+  private ReplyKeyboardMarkup menuKeyboard() {
     List<String> line1 = List.of(MessageState.START.value, MessageState.SETTINGS.value);
-    List<String> line2 = List.of(MessageState.FEEDBACK.value);
+    List<String> line2 = feedbackService.enabled() ? List.of(MessageState.FEEDBACK.value) : List.of();
     return ReplyKeyboardGenerator.replyMenu(line1, line2);
   }
 

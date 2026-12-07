@@ -14,7 +14,7 @@
 | Start -> Refresh Skills               | :white_check_mark: |                   |
 | Start -> Blessing Items               |                    |                   |
 | Settings flows                        |                    |                   |
-| Feedback flows                        |                    |                   |
+| Feedback flows                        | :white_check_mark: |                   |
 
 ## Aggregator Module
 

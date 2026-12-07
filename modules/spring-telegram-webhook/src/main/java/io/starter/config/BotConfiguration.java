@@ -18,4 +18,7 @@ public interface BotConfiguration extends Config {
 
   @Key("TELEGRAM_BOT_SECRET_TOKEN")
   String secretToken();
+
+  @Key(FeedbackSettings.CHAT_ID_KEY)
+  String feedbackChatId();
 }

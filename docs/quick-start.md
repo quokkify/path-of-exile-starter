@@ -17,6 +17,35 @@ TELEGRAM_BOT_WEBHOOK=<public_https_webhook_url>
 
 Configuration keys are read by `BotConfiguration` from environment variables.
 
+### Feedback (optional)
+
+The `Feedback` button of the bot's menu delivers one message from a user to a chat of yours. It is shown only
+when the chat is configured:
+
+```bash
+TELEGRAM_FEEDBACK_CHAT_ID=<chat_id>
+```
+
+1. Create a private Telegram group and add the bot to it. Do not share an invite link: everyone in the group
+   reads the feedback together with the sender's name, username and id.
+2. Find the group's id. The bot must be stopped for this, because a running bot holds the webhook and
+   `getUpdates` then answers `409 Conflict`. With `TELEGRAM_BOT_TOKEN` exported in the shell:
+
+   ```bash
+   curl -s "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/deleteWebhook"
+   # now send /start@<your_bot_username> in the group, then:
+   curl -s "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getUpdates"
+   ```
+
+   The id is `message.chat.id` of that update: a negative number. Use `curl` with the variable, not a browser,
+   so that the token does not stay in the browser history. Do not add third-party "chat id" bots to this group.
+3. Put the id into `.env` and start the bot; it registers its webhook again.
+
+A value that is not a number stops the bot at start-up with a message naming the variable. If Telegram later
+converts the group into a supergroup, its id changes (it starts with `-100`) and the variable must be updated:
+until then users get "could not be delivered". Inside that group the bot answers only its commands and menu
+buttons, never other messages.
+
 ## Run locally
 
 Start services and Spring apps with the helper script:
