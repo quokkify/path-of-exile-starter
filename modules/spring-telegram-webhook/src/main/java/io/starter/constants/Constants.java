@@ -16,6 +16,18 @@ public class Constants {
         """;
   }
 
+  public static class Feedback {
+    public static final int MAX_LENGTH = 3500;
+    public static final String PROMPT = "Write your feedback in one message. "
+        + "Your name and username will be shown to the bot owner. To skip, press any menu button.";
+    public static final String THANKS = "Thanks! Your feedback was sent.";
+    public static final String NOT_DELIVERED =
+        "Sorry, the feedback could not be delivered. Please try again later.";
+    public static final String TEXT_ONLY = "Please send your feedback as text.";
+    public static final String TOO_LONG = "That is too long: " + MAX_LENGTH + " characters at most.";
+    public static final String TOO_FREQUENT = "You have just sent feedback. Please try again in a minute.";
+  }
+
   public static class Start {
     public static final String SKILLS_GUIDE_LINK =
         "https://quokkify.github.io/path-of-exile-starter/guides/how_to_interact_with_skills/";
