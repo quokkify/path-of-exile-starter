@@ -6,9 +6,11 @@ public class Constants {
 
     public static final String SEPARATER = " : ";
     public static final String QUESTION = "What options do you want to choose ?";
-    public static final String WELCOME = """
+    public static final String WELCOME_BEFORE_NAME = """
         %s
-        Greetings, Exile *%s*!
+        Greetings, Exile\s""";
+    public static final String WELCOME_AFTER_NAME = """
+        !
         I will tell you the most profitable ways to earn your first Divine.
         """;
   }
