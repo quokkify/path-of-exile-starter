@@ -56,8 +56,18 @@ public class MessageList extends Component {
     return bubble.$$(INLINE_BUTTONS);
   }
 
+  /** The text of the page counter button ("2/5"), which is the only inline button of that shape. */
+  public SelenideElement pageCounter(SelenideElement bubble) {
+    return inlineButtons(bubble).findBy(Condition.matchText("^\\s*\\d+/\\d+\\s*$"));
+  }
+
   public void pressInlineButton(SelenideElement bubble, String label, Duration timeout) {
     inlineButtons(bubble).findBy(Condition.text(label)).shouldBe(Condition.visible, timeout).click();
+  }
+
+  /** For a label that is also the beginning of another button's label, such as "Hardcore". */
+  public void pressInlineButtonExactly(SelenideElement bubble, String label, Duration timeout) {
+    inlineButtons(bubble).findBy(Condition.exactText(label)).shouldBe(Condition.visible, timeout).click();
   }
 
   public static double mid(SelenideElement bubble) {

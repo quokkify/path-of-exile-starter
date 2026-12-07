@@ -66,15 +66,34 @@ E2E_TELEGRAM_BOT_USERNAME=<test bot username> ./gradlew telegramE2eTest
 
 ## Telegram UI checks (manual)
 
-`TelegramWebChatTest` (package `test.telegram.ui`, task `telegramUiTest`) drives [Telegram Web K](https://web.telegram.org/k/?test=1)
-in the test environment through Selenide (q4j `selenide` module) and checks what the user sees:
+The tests of package `test.telegram.ui` (task `telegramUiTest`) drive [Telegram Web K](https://web.telegram.org/k/?test=1)
+in the test environment through Selenide (q4j `selenide` module) and check what the user sees.
+
+`TelegramWebChatTest`:
 
 - `/start` shows `Greetings, Exile` with the user's first name in bold and no literal `*`;
 - `/start` shows the `Start` / `Settings` reply keyboard;
 - `Start` shows the `Skills`, `Vendor Recipes`, `Divination Recipes` inline buttons, and pressing
   `Vendor Recipes` updates that message.
 
-Each scenario attaches screenshots to Allure.
+`SettingsTest`:
+
+- choosing a league moves the star, and a new Settings message still shows the choice;
+- the same for the currency.
+
+`SectionsTest`:
+
+- unknown text is answered with a hint and the menu keyboard;
+- `/help` explains the bot;
+- `« Back` turns an opened section into the section choice again;
+- the Skills arrows move to the next page and back;
+- the link of `Link to guide` answers with HTTP 200 (requested from the machine that runs the tests).
+
+`SettingsTest` and `SectionsTest` change the settings of the test account: `SettingsTest` puts it back on
+Standard with Chaos Orbs when it ends, `SectionsTest` leaves it on Standard. Do not run them while something
+else uses the same account. The Skills checks need skill prices for Standard with more than one page.
+
+Most scenarios attach screenshots to Allure.
 
 ### Prerequisites
 
