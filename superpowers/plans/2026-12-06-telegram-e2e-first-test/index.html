@@ -1,0 +1,808 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for operating and developing the Path of Exile Telegram bot.">
+      
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.0.24">
+    
+    
+      
+        <title>First Telegram E2E Test Implementation Plan - Path of Exile Starter</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../../assets/stylesheets/modern/main.28978c9b.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/modern/palette.dfe2e883.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/custom.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,a=__md_scope)=>JSON.parse(t.getItem(a.pathname+"."+e)),__md_set=(e,t,a=localStorage,_=__md_scope)=>{try{a.setItem(_.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#first-telegram-e2e-test-implementation-plan" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Path of Exile Starter" class="md-header__button md-logo" aria-label="Path of Exile Starter" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Path of Exile Starter
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              First Telegram E2E Test Implementation Plan
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="none" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="cyan"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="none" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="amber"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m3.55 19.09 1.41 1.41 1.8-1.79-1.42-1.42M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6c0-3.32-2.69-6-6-6m8 7h3v-2h-3m-2.76 7.71 1.8 1.79 1.41-1.41-1.79-1.8M20.45 5l-1.41-1.4-1.8 1.79 1.42 1.42M13 1h-2v3h2M6.76 5.39 4.96 3.6 3.55 5l1.79 1.81zM1 13h3v-2H1m12 9h-2v3h2"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/ylazakovich/path-of-exile-starter" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path fill="currentColor" d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    path-of-exile-starter
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../quick-start/" class="md-tabs__link">
+          
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../FAQ/" class="md-tabs__link">
+        
+  
+  FAQ
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../ROADMAP/" class="md-tabs__link">
+        
+  
+  Roadmap
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Path of Exile Starter" class="md-nav__button md-logo" aria-label="Path of Exile Starter" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+
+    </a>
+    Path of Exile Starter
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/ylazakovich/path-of-exile-starter" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path fill="currentColor" d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    path-of-exile-starter
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/how_to_interact_with_skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How To Work With The Bot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploying To A VPS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../FAQ/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ROADMAP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#global-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Global Constraints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#review-focus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review Focus
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Review Focus">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#task-1-tdlight-dependency-configuration-and-one-time-login-gate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 1: TDLight dependency, configuration and one-time login (gate)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-2-bot-reply-model-and-matching-unit-tested" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 2: Bot reply model and matching (unit-tested)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-3-user-client-steps-and-start-e2e-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 3: User client, steps and /start E2E test
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+  
+  
+
+
+<h1 id="first-telegram-e2e-test-implementation-plan">First Telegram E2E Test Implementation Plan<a class="headerlink" href="#first-telegram-e2e-test-implementation-plan" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>For agentic workers:</strong> REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (<code>- [ ]</code>) syntax for tracking.</p>
+</blockquote>
+<p><strong>Goal:</strong> A TestNG test in <code>springless-integration-testng</code> that, as a Telegram test-environment user, sends <code>/start</code> to the test bot and checks the greeting and reply keyboard.</p>
+<p><strong>Architecture:</strong> TDLight Java (TDLib) user client on the test datacenter, opened only from a saved session that a one-time interactive Gradle task creates. A thin <code>TelegramUserClient</code> sends a text to a bot and waits for the bot's next message; pure helpers turn TDLib messages into a <code>BotReply</code>. The test lives in TestNG group <code>telegram-e2e</code>, excluded from the default <code>test</code> task and run by a separate <code>telegramE2eTest</code> task.</p>
+<p><strong>Tech Stack:</strong> Java 25, Gradle, TestNG 7.12 + q4j 0.17.0 listeners, Allure, TDLight Java <code>3.5.9+td.1.8.68</code> (BOM <code>it.tdlight:tdlight-java-bom</code>), AssertJ.</p>
+<p><strong>Spec:</strong> <code>docs/superpowers/specs/2026-12-06-telegram-e2e-first-test-design.md</code></p>
+<h2 id="global-constraints">Global Constraints<a class="headerlink" href="#global-constraints" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Public repository: no secret, phone number, session file, <code>api_id</code>/<code>api_hash</code> or machine path committed.</li>
+<li>The existing <code>integration / Test</code> CI job (<code>:modules:springless-integration-testng:test</code>) keeps its behavior and needs no new environment variables.</li>
+<li>Tests never log in interactively and never wait for a login code; missing or invalid session → fail fast.</li>
+<li>TDLight is not on Maven Central: repository <code>https://mvn.mchv.eu/repository/mchv</code>, restricted with <code>includeGroup 'it.tdlight'</code>.</li>
+<li>Natives: <code>tdlight-natives</code> classifiers <code>macos_arm64</code> and <code>linux_amd64_gnu_ssl3</code>, <code>runtimeOnly</code>.</li>
+<li>Configuration keys (env or system property): <code>TG_API_ID</code>, <code>TG_API_HASH</code>, <code>TG_SESSION_DIR</code> (default <code>.telegram-session</code>, relative to the module directory, git-ignored), <code>E2E_TELEGRAM_BOT_USERNAME</code>, <code>TG_REPLY_TIMEOUT_SECONDS</code> (default <code>30</code>).</li>
+<li>Expected bot copy (from <code>Constants.General.WELCOME</code> and <code>MessageState</code>): text contains <code>Greetings, Exile</code> and the user's first name; keyboard labels contain <code>Start</code>, <code>Settings</code>, <code>Feedback</code> (labels carry emoji prefixes; match by substring).</li>
+<li>Spike decision (planner's call): the throwaway spike from the spec is folded into Task 1 as a hard gate — its code would be identical to the login task. If the Task 1 gate fails, stop and report; do not continue to Task 2.</li>
+</ul>
+<h2 id="review-focus">Review Focus<a class="headerlink" href="#review-focus" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Stale messages: the chat already holds earlier bot replies; only a bot message sent after our <code>/start</code> counts (Task 2 test <code>ignoresMessagesOlderThanSent</code>).</li>
+<li>Our own outgoing message arrives as <code>UpdateNewMessage</code> too; it must not count as the reply (Task 2 test <code>ignoresOutgoingMessages</code>).</li>
+<li>Bot silent or webhook down: the wait ends at the timeout with an error naming the bot and the timeout, not a hang (Task 3, manual check with the stack stopped).</li>
+<li>Missing or expired session: <code>TelegramUserClient.open</code> fails within seconds with a message that names <code>telegramLogin</code> (Task 3, manual check with an empty <code>TG_SESSION_DIR</code>).</li>
+<li>Default <code>test</code> task without any <code>TG_*</code> variables still passes and does not touch TDLib (Task 3 step "default test unaffected").</li>
+</ol>
+<hr />
+<h3 id="task-1-tdlight-dependency-configuration-and-one-time-login-gate">Task 1: TDLight dependency, configuration and one-time login (gate)<a class="headerlink" href="#task-1-tdlight-dependency-configuration-and-one-time-login-gate" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Modify: <code>gradle/dependencies.gradle</code> (add <code>tdlight = '3.5.9+td.1.8.68'</code> to <code>ext</code>)
+- Modify: <code>modules/springless-integration-testng/build.gradle</code>
+- Create: <code>modules/springless-integration-testng/src/main/java/io/starter/config/TelegramE2EConfiguration.java</code>
+- Create: <code>modules/springless-integration-testng/src/main/java/io/starter/telegram/TelegramSettings.java</code>
+- Create: <code>modules/springless-integration-testng/src/main/java/io/starter/telegram/TelegramLogin.java</code>
+- Modify: <code>.gitignore</code> (add <code>modules/springless-integration-testng/.telegram-session/</code>)</p>
+<p><strong>Interfaces:</strong>
+- Produces: <code>TelegramE2EConfiguration</code> (owner <code>Config</code>, sources <code>system:env</code>, <code>system:properties</code>, <code>LoadType.MERGE</code>) with <code>int apiId()</code>, <code>String apiHash()</code>, <code>String sessionDir()</code>, <code>String botUsername()</code>, <code>int replyTimeoutSeconds()</code>.
+- Produces: <code>TelegramSettings.create(TelegramE2EConfiguration config) -&gt; it.tdlight.client.TDLibSettings</code> — <code>APIToken(apiId, apiHash)</code>, <code>setUseTestDatacenter(true)</code>, database dir <code>&lt;sessionDir&gt;/data</code>, downloads dir <code>&lt;sessionDir&gt;/downloads</code>.
+- Produces: Gradle task <code>telegramLogin</code> (<code>JavaExec</code>, main class <code>io.starter.telegram.TelegramLogin</code>, <code>standardInput = System.in</code>, <code>workingDir</code> = module dir, <code>jvmArgs '--enable-native-access=ALL-UNNAMED'</code>).</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 1: Add the repository and dependencies</strong> in the module <code>build.gradle</code>: <code>repositories { maven { url = 'https://mvn.mchv.eu/repository/mchv'; content { includeGroup 'it.tdlight' } } }</code>; <code>implementation platform("it.tdlight:tdlight-java-bom:$tdlight")</code>, <code>implementation 'it.tdlight:tdlight-java'</code>, <code>runtimeOnly</code> <code>it.tdlight:tdlight-natives</code> with classifiers <code>macos_arm64</code> and <code>linux_amd64_gnu_ssl3</code>; <code>testImplementation("org.assertj:assertj-core:$assertJ")</code>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 2: Resolve</strong> — Run: <code>./gradlew :modules:springless-integration-testng:dependencies --configuration runtimeClasspath | grep tdlight</code> — Expected: <code>tdlight-java</code> and both <code>tdlight-natives</code> resolved, no FAILED.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 3: Implement</strong> <code>TelegramE2EConfiguration</code>, <code>TelegramSettings.create(...)</code> and <code>TelegramLogin.main(String[] args)</code>. <code>TelegramLogin</code>: <code>Init.init()</code>, build a client from <code>SimpleTelegramClientFactory().builder(TelegramSettings.create(config))</code> with <code>AuthenticationSupplier.consoleLogin()</code>, wait for <code>getMeAsync()</code> (5 minutes), print only <code>Logged in as &lt;firstName&gt; (id &lt;id&gt;)</code>, close. Never print the phone number. <code>consoleLogin()</code> is taken from the TDLight README and not yet verified against <code>3.5.9</code>; if it is absent, use the console-interactive <code>AuthenticationSupplier</code> that the library provides in that version.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 4: Register <code>telegramLogin</code></strong> in the module <code>build.gradle</code> as in Interfaces.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 5: Static checks</strong> — Run: <code>./gradlew :modules:springless-integration-testng:check -x :modules:springless-integration-testng:test</code> — Expected: BUILD SUCCESSFUL (checkstyle, spotbugs clean).</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 6: GATE — owner logs in on Java 25 / macOS arm64.</strong> The owner runs, in their own terminal with <code>TG_API_ID</code>/<code>TG_API_HASH</code> exported: <code>./gradlew :modules:springless-integration-testng:telegramLogin --console=plain</code>, enters the phone of the test-environment account and the code from the "Telegram" service chat of the logged-in test client (no notification, no SMS). Expected: <code>Logged in as …</code>; <code>.telegram-session/data</code> exists. Then rerun the same command — Expected: <code>Logged in as …</code> without any prompt (session reused). If the native library fails to load or login fails: stop and report the exact error.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 7: Confirm the session is ignored</strong> — Run: <code>git status --short</code> — Expected: no <code>.telegram-session</code> entry.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 8: Commit</strong> — <code>git add gradle/dependencies.gradle modules/springless-integration-testng .gitignore &amp;&amp; git commit -m "test: add TDLight test-environment login for Telegram E2E"</code></li>
+</ul>
+<h3 id="task-2-bot-reply-model-and-matching-unit-tested">Task 2: Bot reply model and matching (unit-tested)<a class="headerlink" href="#task-2-bot-reply-model-and-matching-unit-tested" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Create: <code>modules/springless-integration-testng/src/main/java/io/starter/telegram/BotReply.java</code>
+- Create: <code>modules/springless-integration-testng/src/main/java/io/starter/telegram/BotReplies.java</code>
+- Test: <code>modules/springless-integration-testng/src/test/java/io/starter/tests/telegram/BotRepliesTest.java</code></p>
+<p><strong>Interfaces:</strong>
+- Produces: <code>record BotReply(String text, List&lt;String&gt; buttons)</code>.
+- Produces: <code>BotReplies.isReplyFrom(TdApi.Message message, long botChatId, long afterMessageId) -&gt; boolean</code> — true only when <code>message.chatId == botChatId</code>, <code>!message.isOutgoing</code>, <code>message.id &gt; afterMessageId</code>.
+- Produces: <code>BotReplies.toReply(TdApi.Message message) -&gt; BotReply</code> — text from <code>MessageText.text.text</code> (empty string for other content); buttons from <code>ReplyMarkupShowKeyboard.rows[][].text</code> and <code>ReplyMarkupInlineKeyboard.rows[][].text</code>, row-major; empty list when no markup.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 1: Write the failing tests</strong> (plain TestNG, no group, build <code>TdApi</code> objects in code):</li>
+<li><code>acceptsIncomingBotMessageAfterSent</code>: chat 42, incoming, id 11, after 10 → <code>true</code>.</li>
+<li><code>ignoresMessagesOlderThanSent</code>: id 9, after 10 → <code>false</code>.</li>
+<li><code>ignoresOutgoingMessages</code>: <code>isOutgoing = true</code>, id 11 → <code>false</code>.</li>
+<li><code>ignoresOtherChats</code>: chat 43 → <code>false</code>.</li>
+<li><code>extractsTextAndReplyKeyboard</code>: <code>MessageText("👋\nGreetings, Exile Yaraslau!")</code> + <code>ReplyMarkupShowKeyboard</code> rows <code>[["🎗 Start","⚙ Settings"],["Feedback"]]</code> → <code>new BotReply("👋\nGreetings, Exile Yaraslau!", List.of("🎗 Start","⚙ Settings","Feedback"))</code>.</li>
+<li><code>extractsInlineKeyboard</code>: <code>ReplyMarkupInlineKeyboard</code> with one row <code>["Skills","Vendor recipes"]</code> → buttons <code>["Skills","Vendor recipes"]</code>.</li>
+<li><code>nonTextMessageHasEmptyTextAndNoButtons</code>: <code>MessagePhoto</code> content, no markup → <code>new BotReply("", List.of())</code>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 2: Run to verify they fail</strong> — Run: <code>./gradlew :modules:springless-integration-testng:test --tests '*BotRepliesTest'</code> — Expected: compilation failure (<code>BotReplies</code> missing).</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 3: Implement</strong> <code>BotReply</code> and <code>BotReplies</code> per Interfaces.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 4: Run to verify they pass</strong> — same command — Expected: 7 passed. If constructing <code>TdApi</code> objects requires the native library, call <code>it.tdlight.Init.init()</code> in a <code>@BeforeClass</code> and note it.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 5: Commit</strong> — <code>git commit -m "test: map TDLib messages to bot replies"</code></li>
+</ul>
+<h3 id="task-3-user-client-steps-and-start-e2e-test">Task 3: User client, steps and <code>/start</code> E2E test<a class="headerlink" href="#task-3-user-client-steps-and-start-e2e-test" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Create: <code>modules/springless-integration-testng/src/main/java/io/starter/telegram/TelegramUserClient.java</code>
+- Create: <code>modules/springless-integration-testng/src/main/java/io/starter/steps/TelegramBotSteps.java</code>
+- Create: <code>modules/springless-integration-testng/src/test/java/io/starter/tests/telegram/StartCommandTest.java</code>
+- Modify: <code>modules/springless-integration-testng/build.gradle</code> (test task groups, <code>telegramE2eTest</code>)
+- Modify: <code>modules/springless-integration-testng/README.md</code></p>
+<p><strong>Interfaces:</strong>
+- Consumes: <code>TelegramE2EConfiguration</code>, <code>TelegramSettings.create</code>, <code>BotReply</code>, <code>BotReplies</code> (Tasks 1–2).
+- Produces: <code>TelegramUserClient implements AutoCloseable</code>:
+  - <code>static TelegramUserClient open(TelegramE2EConfiguration config)</code> — builds the client with an <code>AuthenticationSupplier</code> whose future fails with <code>IllegalStateException("No Telegram session in &lt;sessionDir&gt;; run ./gradlew :modules:springless-integration-testng:telegramLogin")</code>; also fails the same way if <code>UpdateAuthorizationState</code> reaches <code>AuthorizationStateWaitPhoneNumber</code>/<code>WaitCode</code>; waits for <code>AuthorizationStateReady</code> at most 30 s. Registers the <code>UpdateNewMessage</code> handler before <code>build(...)</code> and buffers messages in a <code>LinkedBlockingQueue</code>.
+  - <code>TdApi.User me()</code>.
+  - <code>BotReply sendAndAwaitReply(String botUsername, String text, Duration timeout)</code> — <code>SearchPublicChat(botUsername)</code>, <code>sendMessage(req, true)</code> (returns the final sent message id), then poll the queue until <code>BotReplies.isReplyFrom(...)</code>; on timeout throw <code>AssertionError("No reply from @&lt;bot&gt; within &lt;n&gt;s")</code>.
+- Produces: <code>TelegramBotSteps(TelegramUserClient client, String botUsername, Duration timeout)</code> with <code>@Step("Send \"{text}\" to the bot") BotReply send(String text)</code>.
+- Produces: Gradle: default <code>test</code> → <code>useTestNG { excludeGroups 'telegram-e2e' }</code>; <code>telegramE2eTest</code> (<code>Test</code>, test source set classes/classpath, <code>useTestNG { includeGroups 'telegram-e2e' }</code>, <code>jvmArgs '--enable-native-access=ALL-UNNAMED'</code>, <code>outputs.upToDateWhen { false }</code>, <code>environment 'RETRY_COUNT', System.getenv('RETRY_COUNT') ?: '0'</code>).</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 1: Write the E2E test</strong> <code>StartCommandTest</code> (<code>@Epic("Telegram")</code>, <code>@Feature("/start")</code>, <code>groups = "telegram-e2e"</code>), client opened in <code>@BeforeClass</code>, closed in <code>@AfterClass(alwaysRun = true)</code>:
+  <div class="highlight"><pre><span></span><code><span class="nd">@Test</span><span class="p">(</span><span class="n">groups</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"telegram-e2e"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"/start greets the user and shows the main menu"</span><span class="p">)</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">startGreetsUserWithMainMenu</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">BotReply</span><span class="w"> </span><span class="n">reply</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">steps</span><span class="p">.</span><span class="na">send</span><span class="p">(</span><span class="s">"/start"</span><span class="p">);</span>
+<span class="w">  </span><span class="n">assertThat</span><span class="p">(</span><span class="n">reply</span><span class="p">.</span><span class="na">text</span><span class="p">()).</span><span class="na">contains</span><span class="p">(</span><span class="s">"Greetings, Exile"</span><span class="p">).</span><span class="na">contains</span><span class="p">(</span><span class="n">client</span><span class="p">.</span><span class="na">me</span><span class="p">().</span><span class="na">firstName</span><span class="p">);</span>
+<span class="w">  </span><span class="n">assertThat</span><span class="p">(</span><span class="n">reply</span><span class="p">.</span><span class="na">buttons</span><span class="p">()).</span><span class="na">anySatisfy</span><span class="p">(</span><span class="n">b</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">assertThat</span><span class="p">(</span><span class="n">b</span><span class="p">).</span><span class="na">contains</span><span class="p">(</span><span class="s">"Start"</span><span class="p">))</span>
+<span class="w">      </span><span class="p">.</span><span class="na">anySatisfy</span><span class="p">(</span><span class="n">b</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">assertThat</span><span class="p">(</span><span class="n">b</span><span class="p">).</span><span class="na">contains</span><span class="p">(</span><span class="s">"Settings"</span><span class="p">))</span>
+<span class="w">      </span><span class="p">.</span><span class="na">anySatisfy</span><span class="p">(</span><span class="n">b</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">assertThat</span><span class="p">(</span><span class="n">b</span><span class="p">).</span><span class="na">contains</span><span class="p">(</span><span class="s">"Feedback"</span><span class="p">));</span>
+<span class="p">}</span>
+</code></pre></div></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 2: Implement</strong> <code>TelegramUserClient</code>, <code>TelegramBotSteps</code> and the Gradle task changes per Interfaces.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 3: Default test unaffected</strong> — Run, with no <code>TG_*</code> variables set: <code>./gradlew :modules:springless-integration-testng:test --tests '*BotRepliesTest'</code> — Expected: 7 passed, <code>StartCommandTest</code> not executed.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 4: Run E2E against the running stand</strong> (stack up with the test bot token <code>…/test</code> and ngrok, as in the README section of this task). Run: <code>TG_API_ID=… TG_API_HASH=… E2E_TELEGRAM_BOT_USERNAME=poe_testing_bot ./gradlew :modules:springless-integration-testng:telegramE2eTest</code> — Expected: <code>startGreetsUserWithMainMenu PASSED</code>; bot log shows <code>Telegram has catch message</code>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 5: Failure modes (Review Focus 3–4)</strong> — (a) <code>TG_SESSION_DIR=/nonexistent-empty-dir</code> → fails within ~30 s with the <code>telegramLogin</code> message; (b) stop <code>spring-telegram-webhook</code> → fails after 30 s with <code>No reply from @poe_testing_bot within 30s</code>. Restart the service afterwards.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 6: README</strong> — add a "Telegram E2E (manual)" section: what it checks; prerequisites (test-environment account, test bot, <code>api_id</code>/<code>api_hash</code> from my.telegram.org, never log out of the last test session in the app); stack start with <code>TELEGRAM_BOT_TOKEN=&lt;token&gt;/test</code> and the ngrok URL; one-time <code>telegramLogin</code>; run <code>telegramE2eTest</code>; configuration table with the five keys and defaults.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 7: Full module check</strong> — Run: <code>./gradlew :modules:springless-integration-testng:check -x :modules:springless-integration-testng:test</code> — Expected: BUILD SUCCESSFUL.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 8: Scan for leaks and placeholders</strong> — Run: <code>git diff origin/main --stat &amp;&amp; git diff origin/main | grep -nE '[0-9]{6,}:[A-Za-z0-9_-]{30,}|api_hash *=|\+[0-9]{10,}|/Users/|TODO|FIXME|\.only|@Ignore|enabled *= *false'</code> — Expected: no matches.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Step 9: Commit</strong> — <code>git commit -m "test: add Telegram /start end-to-end test on the test environment"</code></li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      
+      <script id="__config" type="application/json">{"annotate":null,"base":"../../..","features":["search.suggest","search.highlight","navigation.footer","navigation.top","navigation.tabs","navigation.sections","navigation.instant","navigation.instant.progress","content.code.copy","content.code.annotate"],"search":"../../../assets/javascripts/workers/search.e2d2d235.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.16f8adc2.min.js"></script>
+      
+    
+  </body>
+</html>
