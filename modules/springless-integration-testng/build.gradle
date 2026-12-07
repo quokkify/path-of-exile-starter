@@ -1,21 +1,22 @@
-def os = System.getProperty('os.name').toLowerCase()
-def arch = System.getProperty('os.arch').toLowerCase()
-def tdlightNatives = os.contains('mac') ? 'macos_arm64'
-        : (arch.contains('aarch64') ? 'linux_arm64_gnu_ssl3' : 'linux_amd64_gnu_ssl3')
+plugins {
+    id 'java'
+    id 'checkstyle'
+    alias(libs.plugins.spotbugs)
+    alias(libs.plugins.archgate)
+}
 
-dependencies {
-    implementation("dev.quokkify:rest-assured:$q4j")
-    implementation("dev.quokkify:config:$q4j")
-    implementation(platform("it.tdlight:tdlight-java-bom:$tdlight"))
-    implementation("it.tdlight:tdlight-java")
-    runtimeOnly("it.tdlight:tdlight-natives::$tdlightNatives")
-    implementation("dev.quokkify:selenide:$q4j")
-    implementation("com.codeborne:selenide:$selenide")
-    // PageSteps extends AbstractSteps from q4j testng; q4j selenide declares it compileOnly too
-    compileOnly("dev.quokkify:testng:$q4j")
-    testImplementation("dev.quokkify:testng:$q4j")
-    testImplementation("org.assertj:assertj-core:$assertJ")
-    testImplementation("io.qameta.allure:allure-selenide:$allureSelenide")
+apply from: 'gradle/compilation.gradle'
+apply from: 'gradle/code-analysis.gradle'
+apply from: 'gradle/dependencies.gradle'
+apply from: 'gradle/tests.gradle'
+apply from: 'gradle/allure.gradle'
+
+// ArchGate runs the rules listed in
+// src/test/resources/META-INF/services/dev.quokkify.archgate.api.ArchitectureRule as `archgateCheck`,
+// which `check` runs. See docs/agents/architecture-verification.md.
+archgate {
+    rootPackage = 'io.starter'
+    failOn = 'ERROR'
 }
 
 def telegramE2eGroup = 'telegram-e2e'

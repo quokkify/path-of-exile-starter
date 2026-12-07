@@ -1,0 +1,36 @@
+repositories {
+    mavenCentral()
+    // TDLight is not on Maven Central; it.tdlight is resolved only from here
+    exclusiveContent {
+        forRepository {
+            maven {
+                url = 'https://mvn.mchv.eu/repository/mchv'
+            }
+        }
+        filter {
+            includeGroup 'it.tdlight'
+        }
+    }
+}
+
+def os = System.getProperty('os.name').toLowerCase()
+def arch = System.getProperty('os.arch').toLowerCase()
+def tdlightNatives = os.contains('mac') ? 'macos_arm64'
+        : (arch.contains('aarch64') ? 'linux_arm64_gnu_ssl3' : 'linux_amd64_gnu_ssl3')
+
+dependencies {
+    implementation libs.q4j.config
+    implementation libs.q4j.testng
+    implementation libs.q4j.rest.assured
+    implementation libs.q4j.selenide
+    implementation libs.selenide
+    implementation platform(libs.tdlight.bom)
+    implementation libs.tdlight.java
+    runtimeOnly "it.tdlight:tdlight-natives::${tdlightNatives}"
+    testImplementation libs.testng
+    testImplementation libs.assertj
+    testImplementation libs.allure.selenide
+    testImplementation platform(libs.archgate.bom)
+    testImplementation 'dev.quokkify.archgate:archgate-rules-archunit'
+    checkstyle libs.checkstyle
+}

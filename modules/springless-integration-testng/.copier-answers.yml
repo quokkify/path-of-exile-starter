@@ -1,0 +1,5 @@
+_commit: v2.0.2
+_src_path: gh:quokkify/java-test-automation-template
+package_name: starter
+package_root: io
+project_name: springless-integration-testng
