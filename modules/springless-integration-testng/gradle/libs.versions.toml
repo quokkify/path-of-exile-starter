@@ -1,0 +1,30 @@
+[versions]
+q4j = "0.17.0"
+aspectj = "1.9.27"
+testng = "7.12.0"
+checkstyle = "14.4.0"
+spotbugs-plugin = "6.5.13"
+archgate = "0.4.0"
+tdlight = "3.5.9+td.1.8.68"
+assertj = "3.27.7"
+# q4j 0.17.0 resolves Allure 3.1.1 at runtime; allure-selenide must match it
+allure-selenide = "3.1.1"
+
+[libraries]
+q4j-config = { module = "dev.quokkify:config", version.ref = "q4j" }
+q4j-testng = { module = "dev.quokkify:testng", version.ref = "q4j" }
+q4j-rest-assured = { module = "dev.quokkify:rest-assured", version.ref = "q4j" }
+q4j-selenide = { module = "dev.quokkify:selenide", version.ref = "q4j" }
+selenide = { module = "com.codeborne:selenide" }
+tdlight-bom = { module = "it.tdlight:tdlight-java-bom", version.ref = "tdlight" }
+tdlight-java = { module = "it.tdlight:tdlight-java" }
+assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }
+allure-selenide = { module = "io.qameta.allure:allure-selenide", version.ref = "allure-selenide" }
+aspectj-weaver = { module = "org.aspectj:aspectjweaver", version.ref = "aspectj" }
+testng = { module = "org.testng:testng", version.ref = "testng" }
+checkstyle = { module = "com.puppycrawl.tools:checkstyle", version.ref = "checkstyle" }
+archgate-bom = { module = "dev.quokkify.archgate:archgate-bom", version.ref = "archgate" }
+
+[plugins]
+spotbugs = { id = "com.github.spotbugs", version.ref = "spotbugs-plugin" }
+archgate = { id = "dev.quokkify.archgate", version.ref = "archgate" }

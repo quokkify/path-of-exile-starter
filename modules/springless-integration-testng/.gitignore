@@ -1,0 +1,7 @@
+.gradle/
+build/
+allure-results/
+
+# Telegram sessions (secret): TDLight session and the Telegram Web browser profile
+.telegram-session/
+.telegram-web-profile/

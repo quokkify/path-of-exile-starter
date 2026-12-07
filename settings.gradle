@@ -1,6 +1,5 @@
 rootProject.name = 'path-of-exile-starter'
 include ':modules:spring-webflux-aggregator'
 include ':modules:spring-telegram-webhook'
-include ':modules:springless-integration-testng'
 include ':shared:database'
 include ':shared:api'

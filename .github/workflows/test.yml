@@ -38,6 +38,20 @@ jobs:
         uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
         with:
           command: ${{ steps.java.outputs.resolve-dependencies-command }}
+      # The end-to-end module is a separate Gradle build with its own wrapper. The first setup step owns
+      # the dependency cache; this one only resolves the commands for the nested build.
+      - name: Resolve Gradle commands for the end-to-end module
+        id: e2e
+        uses: quokkify/ci-kit/actions/setup-java-gradle@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        with:
+          java-version: "25"
+          working-directory: modules/springless-integration-testng
+          cache-dependencies: "false"
+          validate-wrappers: "false"
+      - name: Resolve end-to-end module dependencies
+        uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        with:
+          command: ${{ steps.e2e.outputs.resolve-dependencies-command }}
 
   build:
     name: "${{ matrix.name }} / Build"
@@ -52,7 +66,7 @@ jobs:
           - { name: webhook, module: ":modules:spring-telegram-webhook" }
           - {
               name: integration,
-              module: ":modules:springless-integration-testng",
+              directory: modules/springless-integration-testng,
             }
           - { name: shared-api, module: ":shared:api" }
           - { name: shared-database, module: ":shared:database" }
@@ -68,9 +82,16 @@ jobs:
           java-version: "25"
           dependency-cache-mode: restore
       - name: Build (check, no tests)
+        if: ${{ !matrix.directory }}
         uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
         with:
           command: ${{ steps.java.outputs.gradle-command }} ${{ matrix.module }}:check -x ${{ matrix.module }}:test --no-daemon --warning-mode all --console=plain
+      - name: Build standalone project (check, no tests)
+        if: ${{ matrix.directory }}
+        uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        with:
+          working-directory: ${{ matrix.directory }}
+          command: ./gradlew assemble check -x test --no-daemon --warning-mode all --console=plain
 
   unit-tests:
     name: "${{ matrix.name }} / Test"
@@ -190,7 +211,8 @@ jobs:
       - name: Run integration tests
         uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
         with:
-          command: ${{ steps.java.outputs.gradle-command }} :modules:springless-integration-testng:test --no-daemon --warning-mode all --console=plain
+          working-directory: ${{ env.RESULTS_PATH }}
+          command: ./gradlew test --no-daemon --warning-mode all --console=plain
       - name: Publish JUnit summary
         if: ${{ always() }}
         uses: quokkify/ci-kit/actions/junit-step-summary@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0

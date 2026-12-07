@@ -1,0 +1,9 @@
+tasks.withType(Test).configureEach {
+    useTestNG()
+    systemProperty 'file.encoding', 'UTF-8'
+    jvmArgs '-ea', '-Xmx512m'
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat = 'full'
+    }
+}

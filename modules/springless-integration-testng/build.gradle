@@ -1,30 +1,33 @@
-def os = System.getProperty('os.name').toLowerCase()
-def arch = System.getProperty('os.arch').toLowerCase()
-def tdlightNatives = os.contains('mac') ? 'macos_arm64'
-        : (arch.contains('aarch64') ? 'linux_arm64_gnu_ssl3' : 'linux_amd64_gnu_ssl3')
-
-dependencies {
-    implementation("dev.quokkify:rest-assured:$q4j")
-    implementation("dev.quokkify:config:$q4j")
-    implementation(platform("it.tdlight:tdlight-java-bom:$tdlight"))
-    implementation("it.tdlight:tdlight-java")
-    runtimeOnly("it.tdlight:tdlight-natives::$tdlightNatives")
-    implementation("dev.quokkify:selenide:$q4j")
-    implementation("com.codeborne:selenide:$selenide")
-    // PageSteps extends AbstractSteps from q4j testng; q4j selenide declares it compileOnly too
-    compileOnly("dev.quokkify:testng:$q4j")
-    testImplementation("dev.quokkify:testng:$q4j")
-    testImplementation("org.assertj:assertj-core:$assertJ")
-    testImplementation("io.qameta.allure:allure-selenide:$allureSelenide")
+plugins {
+    id 'java'
+    id 'checkstyle'
+    alias(libs.plugins.spotbugs)
+    alias(libs.plugins.archgate)
 }
 
-def telegramE2eGroup = 'telegram-e2e'
-def telegramUiGroup = 'telegram-ui'
+apply from: 'gradle/compilation.gradle'
+apply from: 'gradle/code-analysis.gradle'
+apply from: 'gradle/dependencies.gradle'
+apply from: 'gradle/tests.gradle'
+apply from: 'gradle/allure.gradle'
+
+// ArchGate runs the rules listed in
+// src/test/resources/META-INF/services/dev.quokkify.archgate.api.ArchitectureRule as `archgateCheck`,
+// which `check` runs. See docs/agents/architecture-verification.md.
+archgate {
+    rootPackage = 'io.starter'
+    failOn = 'ERROR'
+}
+
+// Test sets are split by package (see docs/agents/test-execution.md): the Telegram sets need a running stack,
+// the Telegram test environment and a saved session, so the default `test` leaves them out.
+def telegramE2eTests = '**/test/telegram/e2e/**'
+def telegramUiTests = '**/test/telegram/ui/**'
 
 tasks.named('test', Test) {
-    useTestNG {
-        excludeGroups telegramE2eGroup, telegramUiGroup
-    }
+    exclude telegramE2eTests, telegramUiTests
+    // Telegram settings exported for the Telegram sets must not change the outcome of the default set
+    environment.keySet().removeAll { it.startsWith('TG_') || it.startsWith('E2E_TELEGRAM_') }
 }
 
 tasks.register('telegramE2eTest', Test) {
@@ -32,9 +35,7 @@ tasks.register('telegramE2eTest', Test) {
     description = 'Telegram end-to-end tests against a running stack and the Telegram test environment.'
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
-    useTestNG {
-        includeGroups telegramE2eGroup
-    }
+    include telegramE2eTests
     jvmArgs '--enable-native-access=ALL-UNNAMED'
     environment 'RETRY_COUNT', System.getenv('RETRY_COUNT') ?: '0'
     outputs.upToDateWhen { false }
@@ -43,7 +44,7 @@ tasks.register('telegramE2eTest', Test) {
 tasks.register('telegramLogin', JavaExec) {
     group = 'verification'
     description = 'One-time interactive login of the Telegram test-environment user; saves the session.'
-    mainClass = 'io.starter.telegram.TelegramLogin'
+    mainClass = 'io.starter.service.telegram.TelegramLogin'
     classpath = sourceSets.main.runtimeClasspath
     standardInput = System.in
     workingDir = projectDir
@@ -55,9 +56,7 @@ tasks.register('telegramUiTest', Test) {
     description = 'Telegram Web UI checks against a running stack, using the saved Telegram Web profile.'
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
-    useTestNG {
-        includeGroups telegramUiGroup
-    }
+    include telegramUiTests
     workingDir = projectDir
     environment 'RETRY_COUNT', System.getenv('RETRY_COUNT') ?: '0'
     outputs.upToDateWhen { false }
@@ -66,7 +65,7 @@ tasks.register('telegramUiTest', Test) {
 tasks.register('telegramWebLogin', JavaExec) {
     group = 'verification'
     description = 'One-time interactive login to Telegram Web (test environment); saves the browser profile.'
-    mainClass = 'io.starter.telegram.web.TelegramWebLogin'
+    mainClass = 'io.starter.service.telegram.web.TelegramWebLogin'
     classpath = sourceSets.main.runtimeClasspath
     standardInput = System.in
     workingDir = projectDir
