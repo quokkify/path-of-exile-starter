@@ -75,8 +75,9 @@ public class FeedbackService {
   }
 
   /**
-   * Takes the message of a waiting user as feedback. Returns a reply when the message cannot be taken (waiting
-   * continues), or {@code null} when delivery has started: the user then gets a separate message with the outcome.
+   * Takes the message of a waiting user as feedback. Returns a reply when the message cannot be taken, or
+   * {@code null} when delivery has started (the user then gets a separate message with the outcome) or when the
+   * user is no longer waiting because another message was taken first.
    */
   public SendMessage accept(Message message) {
     long chatId = message.getChatId();
@@ -84,15 +85,21 @@ public class FeedbackService {
       return SendMessageGenerator.generate(Constants.Feedback.TEXT_ONLY, chatId);
     }
     String text = message.getText();
-    if (text.length() > Constants.Feedback.MAX_LENGTH) {
-      return SendMessageGenerator.generate(Constants.Feedback.TOO_LONG, chatId);
-    }
     User from = message.getFrom();
     long userId = from.getId();
+    if (text.length() > Constants.Feedback.MAX_LENGTH) {
+      // waiting ends: a client splits a long paste into several messages and the tail must not be taken
+      awaiting.remove(userId);
+      return SendMessageGenerator.generate(Constants.Feedback.TOO_LONG, chatId);
+    }
+    String forwarded = format(from, text);
+    // one message per invitation, also when two messages of the user are handled at the same time
+    if (!awaiting.remove(userId)) {
+      return null;
+    }
     Instant acceptedAt = clock.instant();
-    awaiting.remove(userId);
     lastAccepted.put(userId, acceptedAt);
-    sender.sendText(settings.chatId().getAsLong(), format(from, text))
+    sender.sendText(settings.chatId().getAsLong(), forwarded)
         .flatMap(delivered -> {
           if (delivered) {
             log.info("Feedback delivered to the owner's chat");
@@ -103,7 +110,7 @@ public class FeedbackService {
           log.warn("Feedback was not delivered to the owner's chat");
           return sender.sendText(chatId, Constants.Feedback.NOT_DELIVERED);
         })
-        .subscribe();
+        .subscribe(sent -> { }, error -> log.warn("Feedback delivery failed: {}", error.getClass().getSimpleName()));
     return null;
   }
 

@@ -17,8 +17,10 @@ whether it was delivered.
    - a menu button or `/start` cancels the waiting and works as usual;
    - any other text starting with `/` is not feedback: the usual unknown-input hint, waiting ends;
    - a message without text → `Please send your feedback as text.`, waiting continues;
-   - text longer than 3500 characters → `That is too long: 3500 characters at most.`, waiting continues;
-   - any other text is the feedback.
+   - text longer than 3500 characters →
+     `That is too long: 3500 characters at most. Nothing was sent. Press Feedback to try again.`, waiting ends
+     (a client splits a long paste into several messages; the tail must not be taken as the feedback);
+   - any other text is the feedback; only the first such message per invitation is taken.
 3. The feedback goes to the owner's chat as plain text, without a parse mode:
 
    ```

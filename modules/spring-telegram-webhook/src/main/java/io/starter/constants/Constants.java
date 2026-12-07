@@ -24,7 +24,8 @@ public class Constants {
     public static final String NOT_DELIVERED =
         "Sorry, the feedback could not be delivered. Please try again later.";
     public static final String TEXT_ONLY = "Please send your feedback as text.";
-    public static final String TOO_LONG = "That is too long: " + MAX_LENGTH + " characters at most.";
+    public static final String TOO_LONG = "That is too long: " + MAX_LENGTH + " characters at most. "
+        + "Nothing was sent. Press Feedback to try again.";
     public static final String TOO_FREQUENT = "You have just sent feedback. Please try again in a minute.";
   }
 

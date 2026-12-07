@@ -28,13 +28,23 @@ TELEGRAM_FEEDBACK_CHAT_ID=<chat_id>
 
 1. Create a private Telegram group and add the bot to it. Do not share an invite link: everyone in the group
    reads the feedback together with the sender's name, username and id.
-2. Find the group's id: send any message in the group, then open
-   `https://api.telegram.org/bot<your_bot_token>/getUpdates` while the webhook is not registered, or add a bot
-   that reports chat ids. A group id is a negative number.
-3. Put the id into `.env` and restart the bot.
+2. Find the group's id. The bot must be stopped for this, because a running bot holds the webhook and
+   `getUpdates` then answers `409 Conflict`. With `TELEGRAM_BOT_TOKEN` exported in the shell:
 
-A value that is not a number stops the bot at start-up with a message naming the variable. The bot does not
-answer messages inside that group.
+   ```bash
+   curl -s "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/deleteWebhook"
+   # now send /start@<your_bot_username> in the group, then:
+   curl -s "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getUpdates"
+   ```
+
+   The id is `message.chat.id` of that update: a negative number. Use `curl` with the variable, not a browser,
+   so that the token does not stay in the browser history. Do not add third-party "chat id" bots to this group.
+3. Put the id into `.env` and start the bot; it registers its webhook again.
+
+A value that is not a number stops the bot at start-up with a message naming the variable. If Telegram later
+converts the group into a supergroup, its id changes (it starts with `-100`) and the variable must be updated:
+until then users get "could not be delivered". Inside that group the bot answers only its commands and menu
+buttons, never other messages.
 
 ## Run locally
 

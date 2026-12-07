@@ -129,16 +129,36 @@ public class FeedbackServiceTest {
     verify(sender, never()).sendText(anyLong(), anyString());
   }
 
-  @Test(description = "Text over 3500 characters is refused, exactly 3500 is accepted")
-  void lengthLimit() {
+  @Test(description = "Text over 3500 characters is refused and ends waiting, so a split tail is not sent")
+  void tooLongTextEndsWaiting() {
     service.prompt(message(USER_ID, "🎭 Feedback"));
 
     SendMessage tooLong = service.accept(message(USER_ID, "x".repeat(3501)));
-    assertThat(tooLong.getText()).isEqualTo(Constants.Feedback.TOO_LONG);
-    assertThat(service.isAwaiting(USER_ID)).isTrue();
+
+    assertThat(tooLong.getText()).isEqualTo(Constants.Feedback.TOO_LONG).contains("Nothing was sent");
+    assertThat(service.isAwaiting(USER_ID)).isFalse();
     verify(sender, never()).sendText(anyLong(), anyString());
+  }
+
+  @Test(description = "Exactly 3500 characters are accepted")
+  void longestAllowedTextIsAccepted() {
+    service.prompt(message(USER_ID, "🎭 Feedback"));
 
     assertThat(service.accept(message(USER_ID, "x".repeat(3500)))).isNull();
+    verify(sender).sendText(OWNER_CHAT, FeedbackService.format(user(USER_ID), "x".repeat(3500)));
+  }
+
+  /** Review finding: two messages handled at once must not both be delivered. */
+  @Test(description = "Only the first of two texts sent in a row is delivered")
+  void secondTextInARowIsNotDelivered() {
+    service.prompt(message(USER_ID, "🎭 Feedback"));
+
+    service.accept(message(USER_ID, "first"));
+    SendMessage second = service.accept(message(USER_ID, "second"));
+
+    assertThat(second).isNull();
+    verify(sender).sendText(OWNER_CHAT, FeedbackService.format(user(USER_ID), "first"));
+    verify(sender, never()).sendText(OWNER_CHAT, FeedbackService.format(user(USER_ID), "second"));
   }
 
   @Test(description = "The template names the sender and keeps the text unchanged")
