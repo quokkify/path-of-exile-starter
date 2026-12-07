@@ -1,29 +1,17 @@
 # Roadmap
 
-## Telegram Module
+## Done
 
-| Feature                               |       Status       | Integration Tests |
-| ------------------------------------- | :----------------: | :---------------: |
-| Database + migration                  | :white_check_mark: |                   |
-| Subscribe webhook on startup          | :white_check_mark: |                   |
-| Save user info in DB                  | :white_check_mark: |                   |
-| Integration with Aggregator           | :white_check_mark: |                   |
-| Welcome message                       | :white_check_mark: |                   |
-| Main menu (Start, Settings, Feedback) | :white_check_mark: |                   |
-| Start -> Skills                       | :white_check_mark: |                   |
-| Start -> Refresh Skills               | :white_check_mark: |                   |
-| Start -> Blessing Items               |                    |                   |
-| Settings flows                        |                    |                   |
-| Feedback flows                        | :white_check_mark: |                   |
+- Greeting, the command menu (`/start`, `/settings`, `/help`) and the main keyboard
+- Skills: profit table with pages, refresh and `« Back`
+- Vendor Recipes and Divination Recipes
+- Settings: league and price currency
+- Feedback to the bot owner
+- Links that open a section at once (`?start=skills`)
+- Prices from poe.ninja: loaded at start-up and updated on a schedule
+- Deployment to a VPS with backup and restore
 
-## Aggregator Module
+## Planned
 
-| Feature                         |       Status       |     Unit Tests     |
-| ------------------------------- | :----------------: | :----------------: |
-| Database + migration            | :white_check_mark: |                    |
-| Initial data loading on startup | :white_check_mark: |                    |
-| Scheduled updates               | :white_check_mark: |                    |
-| Integration with poe.ninja      | :white_check_mark: | :white_check_mark: |
-| Analyzer for skills             | :white_check_mark: | :white_check_mark: |
-| Analyzer for blessing items     |                    |                    |
-| Swagger API                     |                    |                    |
+- Blessing items: analyzer and a bot section
+- Swagger API for the aggregator

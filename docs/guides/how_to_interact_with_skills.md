@@ -21,9 +21,9 @@ This guide describes both user flow in Telegram and developer flow for maintaini
 - Use `« Back` to return the same message to the choice of a section
 - When there are no prices for the league yet, the bot says so instead of showing a table
 
-### 3. Use **Vendor Recipes**
+### 3. Use **Vendor Recipes** and **Divination Recipes**
 
-- Tap `Vendor Recipes`
+- Tap `Vendor Recipes` or `Divination Recipes`
 - Navigate recipes page by page
 - Use `« Back` to return to the choice of a section
 - Review ingredients and price values for the selected league
@@ -32,9 +32,16 @@ This guide describes both user flow in Telegram and developer flow for maintaini
 
 - Open `Settings` (the menu button or `/settings`)
 - Choose one of available leagues; the current temporary league is shown under its real name
-- Bot stores selected league and uses it in next calculations
+- Choose the currency for prices: `Chaos Orbs` or `Divine Orbs`
+- Bot stores the selection, marks it with a star and uses it in next calculations
 
-### 5. Share a section
+### 5. Send **Feedback**
+
+- Tap `Feedback`; the button is shown only when the owner [configured a feedback chat](../quick-start.md#feedback-optional)
+- Write one text message; the owner sees it with your name and username
+- To skip, press any menu button
+
+### 6. Share a section
 
 A link with a `start` parameter opens a section at once:
 
