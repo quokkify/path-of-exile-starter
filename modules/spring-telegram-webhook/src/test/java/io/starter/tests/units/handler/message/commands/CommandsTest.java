@@ -93,6 +93,7 @@ public class CommandsTest extends BaseMessageTest {
     TelegramFacade bot = spy(new TelegramFacade(handler, callbackCache, messageCache));
 
     when(message.getText()).thenReturn("/help");
+    when(message.isUserMessage()).thenReturn(true);
     BotApiMethod<?> botApiMethod = bot.handleOnUpdate(update);
 
     assertThat(botApiMethod).isInstanceOf(SendMessage.class);
@@ -108,8 +109,21 @@ public class CommandsTest extends BaseMessageTest {
     TelegramFacade bot = spy(new TelegramFacade(handler, callbackCache, messageCache));
 
     when(message.getText()).thenReturn(null);
+    when(message.isUserMessage()).thenReturn(true);
     BotApiMethod<?> botApiMethod = bot.handleOnUpdate(update);
 
     assertThat(((SendMessage) botApiMethod).getText()).isEqualTo(Constants.General.UNKNOWN_INPUT);
+  }
+
+  @Test(description = "Bot should stay silent on unknown messages outside a private chat")
+  void testWhenBotGotUnknownMessageInGroup() {
+    UpdateHandler handler = spy(new UpdateHandler(messageAnswerService, callbackAnswerService, userDao));
+    TelegramFacade bot = spy(new TelegramFacade(handler, callbackCache, messageCache));
+
+    when(message.getText()).thenReturn("hello everyone");
+    when(message.isUserMessage()).thenReturn(false);
+    BotApiMethod<?> botApiMethod = bot.handleOnUpdate(update);
+
+    assertThat(botApiMethod).isNull();
   }
 }
