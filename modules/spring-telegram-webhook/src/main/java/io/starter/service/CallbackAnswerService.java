@@ -2,6 +2,7 @@ package io.starter.service;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -318,6 +319,13 @@ public class CallbackAnswerService {
     return builder.toString();
   }
 
+  /** Starts loading recipe details for the given leagues in the background. */
+  public void warmVendorDiagnostics(Collection<String> leagueNames) {
+    leagueNames.stream()
+        .filter(StringUtils::isNotBlank)
+        .forEach(leagueName -> refreshVendorRecipeDiagnosticsAsync(leagueName, "start-up warm-up"));
+  }
+
   private VendorRecipeDiagnostic findVendorRecipeDiagnostic(String leagueName, String recipeName) {
     refreshVendorRecipeDiagnosticsAsync(leagueName, recipeName);
     List<VendorRecipeDiagnostic> diagnostics = getCachedVendorRecipeDiagnostics(leagueName);
@@ -370,7 +378,8 @@ public class CallbackAnswerService {
               recipeName,
               exception
           );
-          return Mono.just(List.of());
+          // nothing is cached on failure: the previous details stay and the next opening retries
+          return Mono.empty();
         })
         .doFinally(signalType -> vendorDiagnosticsRefreshInFlight.remove(cacheKey))
         .subscribe(diagnostics -> {

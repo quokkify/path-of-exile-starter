@@ -6,6 +6,8 @@ import io.starter.entity.LeagueEntity;
 import io.starter.entity.UniqueJewelEntity;
 import io.starter.entity.VendorRecipeEntity;
 import io.starter.handler.UpdateHandler;
+import io.starter.model.aggregator.VendorRecipeDiagnostic;
+import io.starter.model.aggregator.VendorRecipeItemDiagnostic;
 import io.starter.model.telegram.TelegramFacade;
 import io.starter.service.DivinationRecipeService;
 import io.starter.tests.units.handler.callback.BaseCallbackTest;
@@ -88,6 +90,55 @@ public class InteractionsTest extends BaseCallbackTest {
     assertThat(actual.getText()).doesNotContain("Profit");
     assertThat(actual.getText()).doesNotContain("Result price");
     assertThat(actual).isEqualTo(expected);
+  }
+
+  /** Regression guard for #1166: after the start-up warm-up the first opening already shows ingredients. */
+  @Test(description = "Vendor Recipes shows ingredients on the first opening after the warm-up")
+  void testFirstOpeningOfVendorRecipesShowsIngredientsAfterWarmUp() {
+    LeagueEntity leagueEntity = mock(LeagueEntity.class);
+    VendorRecipeItemDiagnostic ingredient =
+        new VendorRecipeItemDiagnostic("Orb of Testing", 2, "currency", 1, 5.0, "ok");
+    VendorRecipeDiagnostic diagnostic = new VendorRecipeDiagnostic(
+        "warm-recipe", "Warm Recipe", null, java.util.List.of(ingredient), false, false);
+
+    when(leagueEntity.getName()).thenReturn("Warm League");
+    when(callbackQuery.getData()).thenReturn(CallbackState.VENDOR_RECIPES.value);
+    when(userDao.readLeague(user)).thenReturn(leagueEntity);
+    when(userDao.readRecipePage(user)).thenReturn(1);
+    when(dataAccessService.findAllVendorRecipes(leagueEntity))
+        .thenReturn(java.util.List.of(new VendorRecipeEntity("Warm Recipe", 10.0, 3.0)));
+    when(a8rService.getVendorRecipeDiagnostics("Warm League")).thenReturn(Mono.just(java.util.List.of(diagnostic)));
+
+    callbackAnswerService.warmVendorDiagnostics(java.util.List.of("Warm League"));
+    // a request made by the click itself would still be in flight when the message is built
+    when(a8rService.getVendorRecipeDiagnostics("Warm League")).thenReturn(Mono.never());
+    EditMessageText actual = callbackAnswerService.onClickVendorRecipes(callbackQuery);
+
+    assertThat(actual.getText()).contains("Orb of Testing x2").doesNotContain("n/a");
+  }
+
+  @Test(description = "A failed load of recipe details is retried on the next opening")
+  void testFailedLoadOfVendorRecipeDetailsIsRetried() {
+    LeagueEntity leagueEntity = mock(LeagueEntity.class);
+    VendorRecipeItemDiagnostic ingredient =
+        new VendorRecipeItemDiagnostic("Orb of Retry", 1, "currency", 1, 5.0, "ok");
+    VendorRecipeDiagnostic diagnostic = new VendorRecipeDiagnostic(
+        "retry-recipe", "Retry Recipe", null, java.util.List.of(ingredient), false, false);
+
+    when(leagueEntity.getName()).thenReturn("Retry League");
+    when(callbackQuery.getData()).thenReturn(CallbackState.VENDOR_RECIPES.value);
+    when(userDao.readLeague(user)).thenReturn(leagueEntity);
+    when(userDao.readRecipePage(user)).thenReturn(1);
+    when(dataAccessService.findAllVendorRecipes(leagueEntity))
+        .thenReturn(java.util.List.of(new VendorRecipeEntity("Retry Recipe", 10.0, 3.0)));
+    when(a8rService.getVendorRecipeDiagnostics("Retry League"))
+        .thenReturn(Mono.error(new IllegalStateException("aggregator is not reachable")));
+    callbackAnswerService.onClickVendorRecipes(callbackQuery);
+
+    when(a8rService.getVendorRecipeDiagnostics("Retry League")).thenReturn(Mono.just(java.util.List.of(diagnostic)));
+    EditMessageText actual = callbackAnswerService.onClickVendorRecipes(callbackQuery);
+
+    assertThat(actual.getText()).contains("Orb of Retry x1");
   }
 
   @Test(description = "Bot should react on clicking button 'Divination Recipes'")
