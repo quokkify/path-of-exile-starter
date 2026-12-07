@@ -53,7 +53,7 @@ public class BotRepliesTest {
   @Test
   void extractsInlineKeyboard() {
     TdApi.Message message = message(BOT_CHAT, 11, false);
-    message.content = text("What options do you want to choose ?");
+    message.content = text("What would you like to see?");
     TdApi.ReplyMarkupInlineKeyboard keyboard = new TdApi.ReplyMarkupInlineKeyboard();
     keyboard.rows = new TdApi.InlineKeyboardButton[][] {
         {inlineButton("Skills"), inlineButton("Vendor recipes")}

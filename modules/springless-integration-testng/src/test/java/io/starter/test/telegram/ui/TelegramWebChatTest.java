@@ -20,7 +20,7 @@ import org.testng.annotations.Test;
 public class TelegramWebChatTest extends BaseTest {
 
   private static final String LISTENER = "AllureSelenide";
-  private static final String QUESTION = "What options do you want to choose ?";
+  private static final String QUESTION = "What would you like to see?";
 
   @BeforeClass
   void openChat() {
