@@ -83,3 +83,52 @@ E2E_TELEGRAM_BOT_USERNAME=<test bot username> ./gradlew :modules:springless-inte
 | `TG_SESSION_DIR`            | `.telegram-session` | Saved TDLib session, relative to this module |
 | `E2E_TELEGRAM_BOT_USERNAME` | —                   | Test bot username                            |
 | `TG_REPLY_TIMEOUT_SECONDS`  | `30`                | How long to wait for the bot's reply         |
+
+## Telegram UI checks (manual)
+
+`TelegramWebChatTest` (TestNG group `telegram-ui`) drives [Telegram Web K](https://web.telegram.org/k/?test=1)
+in the test environment through Selenide (q4j `selenide` module) and checks what the user sees:
+
+- `/start` shows `Greetings, Exile` with the user's first name in bold and no literal `*`;
+- `/start` shows the `Start` / `Settings` / `Feedback` reply keyboard;
+- `Start` shows the `Skills`, `Vendor Recipes`, `Divination Recipes` inline buttons, and pressing
+  `Vendor Recipes` updates that message.
+
+Each scenario attaches screenshots to Allure. The default `test` task excludes this group; CI does not run it.
+
+### Prerequisites
+
+- The stand from [Telegram E2E (manual)](#telegram-e2e-manual) running against the test environment, and
+  the same test-environment account kept logged in to a Telegram app.
+- Chrome. Without a local Chrome, Selenium Manager downloads Chrome for Testing on the first run.
+
+### One-time login
+
+```bash
+./gradlew :modules:springless-integration-testng:telegramWebLogin --console=plain
+```
+
+A Chrome window opens Telegram Web. Log in by phone number; the code arrives in the "Telegram" service
+chat of the logged-in test app. The task waits up to 5 minutes for the chat list, then closes the browser.
+The session stays in the Chrome profile in `TG_WEB_PROFILE_DIR` (git-ignored). It grants full access to
+the account: keep it private. Only one Chrome can use the profile at a time.
+
+### Run
+
+```bash
+E2E_TELEGRAM_BOT_USERNAME=<test bot username> E2E_TELEGRAM_USER_FIRST_NAME=<test account first name> \
+  ./gradlew :modules:springless-integration-testng:telegramUiTest
+```
+
+Without a session the run fails within about 30 seconds and points to `telegramWebLogin`. Run against a
+settled bot: right after a bot restart Telegram may deliver earlier, unanswered messages, and a late
+reply to one of them can be taken for the reply to the current step.
+
+| Variable                       | Default                              | Purpose                                         |
+| ------------------------------ | ------------------------------------ | ----------------------------------------------- |
+| `E2E_TELEGRAM_BOT_USERNAME`    | —                                    | Test bot username                               |
+| `E2E_TELEGRAM_USER_FIRST_NAME` | —                                    | First name of the test account (bold check)     |
+| `TG_WEB_PROFILE_DIR`           | `.telegram-web-profile`              | Chrome profile with the session, module-relative |
+| `TG_WEB_URL`                   | `https://web.telegram.org/k/?test=1` | Telegram Web K in the test environment          |
+| `TG_WEB_HEADLESS`              | `false`                              | Headless Chrome                                 |
+| `TG_REPLY_TIMEOUT_SECONDS`     | `30`                                 | How long to wait for the bot's reply            |

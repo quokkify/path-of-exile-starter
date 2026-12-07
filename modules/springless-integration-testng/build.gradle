@@ -9,15 +9,21 @@ dependencies {
     implementation(platform("it.tdlight:tdlight-java-bom:$tdlight"))
     implementation("it.tdlight:tdlight-java")
     runtimeOnly("it.tdlight:tdlight-natives::$tdlightNatives")
+    implementation("dev.quokkify:selenide:$q4j")
+    implementation("com.codeborne:selenide:$selenide")
+    // PageSteps extends AbstractSteps from q4j testng; q4j selenide declares it compileOnly too
+    compileOnly("dev.quokkify:testng:$q4j")
     testImplementation("dev.quokkify:testng:$q4j")
     testImplementation("org.assertj:assertj-core:$assertJ")
+    testImplementation("io.qameta.allure:allure-selenide:$allureSelenide")
 }
 
 def telegramE2eGroup = 'telegram-e2e'
+def telegramUiGroup = 'telegram-ui'
 
 tasks.named('test', Test) {
     useTestNG {
-        excludeGroups telegramE2eGroup
+        excludeGroups telegramE2eGroup, telegramUiGroup
     }
 }
 
@@ -42,4 +48,26 @@ tasks.register('telegramLogin', JavaExec) {
     standardInput = System.in
     workingDir = projectDir
     jvmArgs '--enable-native-access=ALL-UNNAMED'
+}
+
+tasks.register('telegramUiTest', Test) {
+    group = 'verification'
+    description = 'Telegram Web UI checks against a running stack, using the saved Telegram Web profile.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useTestNG {
+        includeGroups telegramUiGroup
+    }
+    workingDir = projectDir
+    environment 'RETRY_COUNT', System.getenv('RETRY_COUNT') ?: '0'
+    outputs.upToDateWhen { false }
+}
+
+tasks.register('telegramWebLogin', JavaExec) {
+    group = 'verification'
+    description = 'One-time interactive login to Telegram Web (test environment); saves the browser profile.'
+    mainClass = 'io.starter.telegram.web.TelegramWebLogin'
+    classpath = sourceSets.main.runtimeClasspath
+    standardInput = System.in
+    workingDir = projectDir
 }
