@@ -4,6 +4,7 @@ import io.starter.config.TelegramJsonConfig;
 import io.starter.controller.WebhookController;
 import io.starter.model.telegram.Telegram;
 import io.starter.security.WebhookSecret;
+import io.starter.service.CallbackAcknowledger;
 
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
@@ -28,14 +29,21 @@ public class WebhookControllerTest {
       "{\"update_id\":1,\"message\":{\"message_id\":2,\"date\":1,"
           + "\"chat\":{\"id\":3,\"type\":\"private\"}}}";
 
+  private static final String CALLBACK_UPDATE =
+      "{\"update_id\":9,\"callback_query\":{\"id\":\"callback-42\",\"chat_instance\":\"1\","
+          + "\"data\":\"Pressing button with 'Skills'\","
+          + "\"from\":{\"id\":5,\"is_bot\":false,\"first_name\":\"Tester\"}}}";
+
   private Telegram telegram;
+  private CallbackAcknowledger acknowledger;
   private WebTestClient client;
 
   @BeforeMethod
   void setUp() {
     telegram = mock(Telegram.class);
+    acknowledger = mock(CallbackAcknowledger.class);
     WebhookController controller = new WebhookController(
-        telegram, new TelegramJsonConfig().telegramObjectMapper(), WebhookSecret.of(SECRET));
+        telegram, new TelegramJsonConfig().telegramObjectMapper(), WebhookSecret.of(SECRET), acknowledger);
     client =
         WebTestClient.bindToController(controller)
             .httpMessageCodecs(c -> c.defaultCodecs().maxInMemorySize(LIMIT))
@@ -61,6 +69,21 @@ public class WebhookControllerTest {
     client.post().uri("/").header(HEADER, SECRET).contentType(MediaType.APPLICATION_JSON)
         .bodyValue(UPDATE).exchange().expectStatus().isOk();
     verify(telegram).consumeUpdate(argThat(u -> u.getUpdateId() == 1));
+  }
+
+  @Test(description = "A button press is acknowledged and reaches the bot")
+  void callbackIsAcknowledged() {
+    client.post().uri("/").header(HEADER, SECRET).contentType(MediaType.APPLICATION_JSON)
+        .bodyValue(CALLBACK_UPDATE).exchange().expectStatus().isOk();
+    verify(acknowledger).acknowledge("callback-42");
+    verify(telegram).consumeUpdate(argThat(u -> u.getUpdateId() == 9));
+  }
+
+  @Test(description = "A plain message is not acknowledged as a button press")
+  void messageIsNotAcknowledged() {
+    client.post().uri("/").header(HEADER, SECRET).contentType(MediaType.APPLICATION_JSON)
+        .bodyValue(UPDATE).exchange().expectStatus().isOk();
+    verifyNoInteractions(acknowledger);
   }
 
   @Test(description = "Body over the limit is rejected with 413")

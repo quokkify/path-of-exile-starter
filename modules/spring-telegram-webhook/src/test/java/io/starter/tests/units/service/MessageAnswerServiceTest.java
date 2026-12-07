@@ -9,6 +9,7 @@ import io.starter.service.SettingsService;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
+import org.telegram.telegrambots.meta.api.objects.MessageEntity;
 import org.telegram.telegrambots.meta.api.objects.User;
 import org.telegram.telegrambots.meta.api.objects.message.Message;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
@@ -40,18 +41,40 @@ public class MessageAnswerServiceTest {
   }
 
   @Test
-  void greetingRendersNameInLegacyMarkdownBold() {
+  void greetingShowsNameInBold() {
+    SendMessage actual = greetingFor("Exile");
+
+    assertThat(actual.getText()).contains("Greetings, Exile Exile!").doesNotContain("*");
+    assertThat(boldPart(actual)).isEqualTo("Exile");
+  }
+
+  /** Regression guard for #1173: Markdown characters in a name must not be parsed as markup. */
+  @Test
+  void greetingKeepsMarkdownCharactersOfNameAsText() {
+    String name = "a_b*c`d[e";
+
+    SendMessage actual = greetingFor(name);
+
+    assertThat(actual.getParseMode()).isNull();
+    assertThat(actual.getText()).contains("Greetings, Exile " + name + "!");
+    assertThat(boldPart(actual)).isEqualTo(name);
+  }
+
+  private static SendMessage greetingFor(String firstName) {
     MessageAnswerService service = new MessageAnswerService(
         mock(SettingsService.class), mock(UserDao.class), mock(DataAccessService.class));
     Message message = mock(Message.class);
     User from = mock(User.class);
-    when(from.getFirstName()).thenReturn("Exile");
+    when(from.getFirstName()).thenReturn(firstName);
     when(message.getFrom()).thenReturn(from);
     when(message.getChatId()).thenReturn(1L);
+    return service.onFirstStart(message);
+  }
 
-    SendMessage actual = service.onFirstStart(message);
-
-    assertThat(actual.getParseMode()).isEqualTo("Markdown");
-    assertThat(actual.getText()).contains("Greetings, Exile *Exile*!").doesNotContain("**");
+  private static String boldPart(SendMessage message) {
+    assertThat(message.getEntities()).singleElement()
+        .satisfies(entity -> assertThat(entity.getType()).isEqualTo("bold"));
+    MessageEntity bold = message.getEntities().getFirst();
+    return message.getText().substring(bold.getOffset(), bold.getOffset() + bold.getLength());
   }
 }

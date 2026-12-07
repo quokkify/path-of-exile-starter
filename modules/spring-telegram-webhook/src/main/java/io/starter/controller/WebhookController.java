@@ -4,6 +4,7 @@ import java.util.Objects;
 
 import io.starter.model.telegram.Telegram;
 import io.starter.security.WebhookSecret;
+import io.starter.service.CallbackAcknowledger;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -25,12 +26,15 @@ public class WebhookController {
   private final Telegram telegram;
   private final ObjectMapper telegramObjectMapper;
   private final WebhookSecret webhookSecret;
+  private final CallbackAcknowledger callbackAcknowledger;
 
   public WebhookController(
-      Telegram telegram, ObjectMapper telegramObjectMapper, WebhookSecret webhookSecret) {
+      Telegram telegram, ObjectMapper telegramObjectMapper, WebhookSecret webhookSecret,
+      CallbackAcknowledger callbackAcknowledger) {
     this.telegram = telegram;
     this.telegramObjectMapper = telegramObjectMapper;
     this.webhookSecret = webhookSecret;
+    this.callbackAcknowledger = callbackAcknowledger;
   }
 
   @PostMapping("/")
@@ -51,6 +55,7 @@ public class WebhookController {
     if (update.hasCallbackQuery()) {
       CallbackQuery callbackQuery = update.getCallbackQuery();
       log.info("Telegram has catch callback with id ['{}']", callbackQuery.getId());
+      callbackAcknowledger.acknowledge(callbackQuery.getId());
     } else if (Objects.isNull(update.getMessage())) {
       log.warn("Telegram has catch update without message, update id ['{}'], type ['{}']",
           update.getUpdateId(), updateType(update));

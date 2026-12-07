@@ -18,6 +18,7 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
+import org.telegram.telegrambots.meta.api.objects.MessageEntity;
 import org.telegram.telegrambots.meta.api.objects.message.Message;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboardMarkup;
@@ -37,9 +38,16 @@ public class MessageAnswerService {
     List<String> line1 = List.of(MessageState.START.value, MessageState.SETTINGS.value);
     List<String> line2 = List.of(MessageState.FEEDBACK.value);
     String firstName = message.getFrom().getFirstName();
-    String inlineMessage = Constants.General.WELCOME.formatted(Emoji.WAVING_HAND, firstName);
+    String beforeName = Constants.General.WELCOME_BEFORE_NAME.formatted(Emoji.WAVING_HAND);
+    String text = beforeName + firstName + Constants.General.WELCOME_AFTER_NAME;
+    // The name goes in as a bold entity, not as Markdown: characters like _ * ` [ in it stay plain text
+    MessageEntity boldName = MessageEntity.builder()
+        .type("bold")
+        .offset(beforeName.length())
+        .length(firstName.length())
+        .build();
     ReplyKeyboardMarkup keyboard = ReplyKeyboardGenerator.replyMenu(line1, line2);
-    return SendMessageGenerator.generate(inlineMessage, message.getChatId(), keyboard);
+    return SendMessageGenerator.generateWithEntities(text, message.getChatId(), keyboard, List.of(boldName));
   }
 
   public SendMessage onClickStart(Message message) {
