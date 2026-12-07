@@ -52,7 +52,7 @@ public class UserDao {
   public void saveLeague(User user,
                          League setting) {
     UserEntity userEntity = userRepository.findByUserId(user.getId());
-    LeagueEntity leagueEntity = leagueRepository.findById(setting.id);
+    LeagueEntity leagueEntity = resolve(setting);
     if (Objects.isNull(leagueEntity)) {
       leagueEntity = resolveDefaultLeague();
     }
@@ -62,8 +62,34 @@ public class UserDao {
 
   /** Name of a selectable league from the loaded league list; null while it is not loaded. */
   public String readLeagueName(League league) {
-    LeagueEntity leagueEntity = leagueRepository.findById(league.id);
+    LeagueEntity leagueEntity = resolve(league);
     return leagueEntity == null ? null : leagueEntity.getName();
+  }
+
+  /** Which of the four choices the user's league is; null for any other league, such as an ended one. */
+  public League readSelectedLeague(User user) {
+    LeagueEntity selected = readLeague(user);
+    if (selected == null || selected.getId() == null) {
+      return null;
+    }
+    for (League league : League.values()) {
+      LeagueEntity candidate = resolve(league);
+      if (candidate != null && selected.getId().equals(candidate.getId())) {
+        return league;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * The league behind a choice: the one the aggregator marked. The fixed id is used only while
+   * no league is marked at all, which is a database the aggregator has not updated yet.
+   */
+  private LeagueEntity resolve(League league) {
+    if (leagueRepository.existsByKindIsNotNull()) {
+      return leagueRepository.findFirstByKindOrderByIdDesc(league.kind);
+    }
+    return leagueRepository.findById(league.id);
   }
 
   public LeagueEntity readLeague(User user) {

@@ -3,6 +3,7 @@ package io.starter.service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import io.starter.dto.AnalyzedSkillDto;
@@ -118,8 +119,20 @@ public class DataAccessService {
 
   @Transactional
   public void saveLeagues(List<League> data) {
+    if (data == null || data.isEmpty()) {
+      // the list could not be loaded: the leagues keep the kinds they have
+      return;
+    }
     LeagueEntityMapper mapper = new LeagueEntityMapper(this);
-    List<LeagueEntity> entityList = mapper.apply(data);
+    List<LeagueEntity> entityList = new ArrayList<>(mapper.apply(data));
+    // a league missing from the game's list has ended: a user can no longer choose it
+    Set<String> listed = entityList.stream().map(LeagueEntity::getName).collect(Collectors.toSet());
+    leaguesRepository.findAll().stream()
+        .filter(league -> league.getKind() != null && !listed.contains(league.getName()))
+        .forEach(league -> {
+          league.setKind(null);
+          entityList.add(league);
+        });
     leaguesRepository.saveAll(entityList);
   }
 

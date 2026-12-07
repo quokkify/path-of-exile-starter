@@ -6,7 +6,6 @@ import io.starter.cache.state.CallbackState;
 import io.starter.constants.CurrencyDisplay;
 import io.starter.constants.League;
 import io.starter.dao.UserDao;
-import io.starter.entity.LeagueEntity;
 import io.starter.service.SettingsService;
 
 import org.telegram.telegrambots.meta.api.objects.User;
@@ -29,9 +28,7 @@ public class SettingsServiceTest {
     userDao = mock(UserDao.class);
     user = mock(User.class);
     service = new SettingsService(userDao);
-    LeagueEntity selected = new LeagueEntity();
-    selected.setId(League.LEAGUE.id);
-    when(userDao.readLeague(user)).thenReturn(selected);
+    when(userDao.readSelectedLeague(user)).thenReturn(League.LEAGUE);
     when(userDao.readCurrency(user)).thenReturn(CurrencyDisplay.CHAOS);
   }
 
@@ -70,9 +67,7 @@ public class SettingsServiceTest {
 
   @Test(description = "A league outside the four choices is shown without a selected league")
   void unknownLeagueHasNoSelectedLeague() {
-    LeagueEntity other = new LeagueEntity();
-    other.setId(3L);
-    when(userDao.readLeague(user)).thenReturn(other);
+    when(userDao.readSelectedLeague(user)).thenReturn(null);
 
     assertThat(service.generateInlineMessage(user)).containsOnlyOnce("⭐\n").contains("Chaos Orbs ⭐");
   }

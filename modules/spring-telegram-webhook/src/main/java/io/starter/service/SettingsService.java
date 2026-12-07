@@ -7,7 +7,6 @@ import io.starter.constants.Constants;
 import io.starter.constants.CurrencyDisplay;
 import io.starter.constants.League;
 import io.starter.dao.UserDao;
-import io.starter.entity.LeagueEntity;
 import io.starter.generator.messages.Markdown;
 import io.starter.generator.replykeyboard.InlineKeyboardGenerator;
 import io.starter.generator.replykeyboard.buttons.InlineKeyboardButtonGenerator;
@@ -28,9 +27,8 @@ public class SettingsService {
   private final UserDao userDao;
 
   public String generateInlineMessage(User user) {
-    LeagueEntity leagueEntity = userDao.readLeague(user);
     CurrencyDisplay currencyDisplay = userDao.readCurrency(user);
-    League selected = League.byId(leagueEntity.getId());
+    League selected = userDao.readSelectedLeague(user);
     return Constants.Settings.ANSWER_FORMAT.formatted(
         mark(selected == League.STANDARD),
         Markdown.escape(leagueName(League.LEAGUE, Constants.Settings.LEAGUE)), mark(selected == League.LEAGUE),

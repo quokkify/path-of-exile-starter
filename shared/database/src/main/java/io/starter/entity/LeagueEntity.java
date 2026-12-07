@@ -2,6 +2,8 @@ package io.starter.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import jakarta.validation.constraints.NotNull;
@@ -25,4 +27,8 @@ public class LeagueEntity extends Identity {
   @Version
   @Column(nullable = false)
   private long version;
+  /** Null for leagues a user cannot choose, including a temporary league that has ended. */
+  @Enumerated(EnumType.STRING)
+  @Column(length = 32)
+  private LeagueKind kind;
 }
