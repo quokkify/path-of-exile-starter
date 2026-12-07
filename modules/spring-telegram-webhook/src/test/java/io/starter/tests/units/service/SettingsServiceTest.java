@@ -60,6 +60,23 @@ public class SettingsServiceTest {
     assertThat(buttons()).extracting(InlineKeyboardButton::getText).contains("League", "League Hardcore");
   }
 
+  @Test(description = "Markdown characters of a league name stay text and do not break the message")
+  void escapesMarkdownInLeagueName() {
+    when(userDao.readLeagueName(League.LEAGUE)).thenReturn("SSF_R*Covens");
+
+    assertThat(service.generateInlineMessage(user)).contains("➡️ SSF\\_R\\*Covens ⭐\n");
+    assertThat(buttons()).extracting(InlineKeyboardButton::getText).contains("SSF_R*Covens");
+  }
+
+  @Test(description = "A league outside the four choices is shown without a selected league")
+  void unknownLeagueHasNoSelectedLeague() {
+    LeagueEntity other = new LeagueEntity();
+    other.setId(3L);
+    when(userDao.readLeague(user)).thenReturn(other);
+
+    assertThat(service.generateInlineMessage(user)).containsOnlyOnce("⭐\n").contains("Chaos Orbs ⭐");
+  }
+
   private List<InlineKeyboardButton> buttons() {
     return service.generateKeyboard().getKeyboard().stream().flatMap(List::stream).toList();
   }

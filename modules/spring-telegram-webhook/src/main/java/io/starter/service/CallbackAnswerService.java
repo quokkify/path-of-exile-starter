@@ -18,6 +18,7 @@ import io.starter.entity.LeagueEntity;
 import io.starter.entity.UniqueJewelEntity;
 import io.starter.entity.VendorRecipeEntity;
 import io.starter.generator.messages.EditMessageGenerator;
+import io.starter.generator.messages.Markdown;
 import io.starter.generator.messages.SendMessageGenerator;
 import io.starter.generator.replykeyboard.InlineKeyboardGenerator;
 import io.starter.generator.replykeyboard.buttons.InlineKeyboardButtonGenerator;
@@ -126,7 +127,7 @@ public class CallbackAnswerService {
       page = checkAndSyncPage(--page, skills.size(), SKILLS_PER_PAGE);
     }
     String inlineMessage = skills.isEmpty()
-        ? Constants.Start.NO_SKILLS.formatted(leagueEntity.getName())
+        ? Constants.Start.NO_SKILLS.formatted(Markdown.escape(leagueEntity.getName()))
         : toPaginatedSkillMessage(page, skills, leagueEntity, currencyDisplay, divineRate);
     userDao.saveSkillPage(from, page);
     return new SectionView(inlineMessage, onClickSkills(page, totalPages));

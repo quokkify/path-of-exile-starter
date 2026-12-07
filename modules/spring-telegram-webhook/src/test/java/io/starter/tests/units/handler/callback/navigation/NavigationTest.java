@@ -82,6 +82,15 @@ public class NavigationTest {
         CallbackState.REFRESH_SKILLS.value, CallbackState.BACK_TO_SECTIONS.value);
   }
 
+  @Test(description = "Markdown characters of a league name do not break the empty Skills text")
+  void emptySkillsTextEscapesLeagueName() {
+    league.setName("SSF_Covens");
+    when(dataAccessService.findAllSkills(league)).thenReturn(List.of());
+
+    assertThat(click(CallbackState.SKILLS).getText())
+        .isEqualTo("No skill prices for league 'SSF\\_Covens' yet. Try again later.");
+  }
+
   @Test(description = "A single page of skills has no arrows and no page counter")
   void singleSkillsPageHasNoPagination() {
     when(dataAccessService.findAllSkills(league)).thenReturn(skills(3));

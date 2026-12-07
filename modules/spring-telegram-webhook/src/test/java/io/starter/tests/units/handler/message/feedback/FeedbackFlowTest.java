@@ -95,6 +95,17 @@ public class FeedbackFlowTest {
     assertThat(((SendMessage) reply).getText()).isEqualTo(Constants.General.UNKNOWN_INPUT);
   }
 
+  @Test(description = "/help of a waiting user is not feedback: it ends waiting and shows the help")
+  void helpCommandEndsWaiting() {
+    when(feedback.isAwaiting(USER_ID)).thenReturn(true);
+
+    BotApiMethod<?> reply = send("/help");
+
+    verify(feedback, never()).accept(any());
+    verify(feedback).cancel(USER_ID);
+    assertThat(((SendMessage) reply).getText()).startsWith(Constants.General.HELP);
+  }
+
   @Test(description = "A menu button of a waiting user ends waiting and works as usual")
   void menuButtonEndsWaiting() {
     when(feedback.isAwaiting(USER_ID)).thenReturn(true);

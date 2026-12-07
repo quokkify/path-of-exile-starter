@@ -8,6 +8,7 @@ import io.starter.constants.CurrencyDisplay;
 import io.starter.constants.League;
 import io.starter.dao.UserDao;
 import io.starter.entity.LeagueEntity;
+import io.starter.generator.messages.Markdown;
 import io.starter.generator.replykeyboard.InlineKeyboardGenerator;
 import io.starter.generator.replykeyboard.buttons.InlineKeyboardButtonGenerator;
 import io.starter.generator.replykeyboard.rows.InlineKeyboardRowGenerator;
@@ -32,9 +33,9 @@ public class SettingsService {
     League selected = League.byId(leagueEntity.getId());
     return Constants.Settings.ANSWER_FORMAT.formatted(
         mark(selected == League.STANDARD),
-        leagueName(League.LEAGUE, Constants.Settings.LEAGUE), mark(selected == League.LEAGUE),
+        Markdown.escape(leagueName(League.LEAGUE, Constants.Settings.LEAGUE)), mark(selected == League.LEAGUE),
         mark(selected == League.HARDCORE),
-        leagueName(League.LEAGUE_HARDCORE, Constants.Settings.LEAGUE_HARDCORE),
+        Markdown.escape(leagueName(League.LEAGUE_HARDCORE, Constants.Settings.LEAGUE_HARDCORE)),
         mark(selected == League.LEAGUE_HARDCORE),
         mark(currencyDisplay == CurrencyDisplay.CHAOS),
         mark(currencyDisplay == CurrencyDisplay.DIVINE));

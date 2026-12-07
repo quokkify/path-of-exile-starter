@@ -33,6 +33,8 @@ public class MessageStateTest {
         {"/Settings@some_bot", MessageState.SETTINGS},
         {"/help", MessageState.HELP},
         {"/help@some_bot", MessageState.HELP},
+        {"/settings extra", MessageState.SETTINGS},
+        {"/help\nme", MessageState.HELP},
         {" /HELP ", MessageState.HELP},
         {"Feedback", MessageState.FEEDBACK},
     };
