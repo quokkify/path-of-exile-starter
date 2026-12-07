@@ -40,30 +40,15 @@ public class TelegramFacade {
 
   public BotApiMethod<?> handleOnUpdate(Update update) {
     if (update.hasCallbackQuery()) {
-      CallbackQuery callback = update.getCallbackQuery();
-      User user = callback.getFrom();
-      log.info("Query received by user [id: {} - username: '{}' - 'name: {} {}'] user made ['{}']",
-          user.getId(),
-          user.getUserName(),
-          user.getFirstName(),
-          user.getLastName(),
-          callback.getData());
-      return handleOnCallback(callback);
-    } else {
-      Message message = update.getMessage();
-      User user = message.getFrom();
-      log.info("Message received by user [id: '{}' - username: '{}' - name: '{} {}'] - user send ['{}']",
-          user.getId(),
-          user.getUserName(),
-          user.getFirstName(),
-          user.getLastName(),
-          message.getText());
-      return handleOnMessage(message);
+      return handleOnCallback(update.getCallbackQuery());
     }
+    return handleOnMessage(update.getMessage());
   }
 
+  // INFO lines name only the recognised command or button: no user id, names or message text
   private BotApiMethod<?> handleOnMessage(Message message) {
     final MessageState state = Objects.requireNonNull(MessageState.byText(message.getText()));
+    log.info("Message received, command [{}]", state);
     final User user = message.getFrom();
     messageConsumer.accept(message, state);
     return updateHandler.handleOnUpdate(message, messageHandler.apply(user));
@@ -71,6 +56,7 @@ public class TelegramFacade {
 
   private BotApiMethod<?> handleOnCallback(CallbackQuery callback) {
     final CallbackState state = Objects.requireNonNull(CallbackState.byData(callback.getData()));
+    log.info("Callback received, action [{}]", state);
     final User user = callback.getFrom();
     callbackConsumer.accept(callback, state);
     return updateHandler.handleOnUpdate(callback, callbackHandler.apply(user));
