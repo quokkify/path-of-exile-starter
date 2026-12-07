@@ -19,19 +19,19 @@ Accept: application/json
 GET http://pathofexile.com/api/leagues
 Accept: application/json
 
-### Path of Exile - GET /api/data/currencyoverview
-GET https://poe.ninja/api/data/currencyoverview?league=Standard&type=Currency
+### Path of Exile - GET /poe1/api/economy/exchange/current/overview
+GET https://poe.ninja/poe1/api/economy/exchange/current/overview?league=Standard&type=Currency
 Accept: application/json
 
-### Mocked poe.ninja - GET /api/data/currencyoverview
-GET http://localhost:1080/api/data/currencyoverview?league=Standard&type=Currency
+### Mocked poe.ninja - GET /poe1/api/economy/exchange/current/overview
+GET http://localhost:1080/poe1/api/economy/exchange/current/overview?league=Standard&type=Currency
 Host: poe.ninja
 Accept: application/json
 
-### Path of Exile - GET /api/data/itemoverview
-GET https://poe.ninja/api/data/itemoverview?league=Standard&type=SkillGem
+### Path of Exile - GET /poe1/api/economy/stash/current/item/overview
+GET https://poe.ninja/poe1/api/economy/stash/current/item/overview?league=Standard&type=SkillGem
 Accept: application/json
 
-### Path of Exile - GET /api/data/itemoverview
-GET https://poe.ninja/api/data/itemoverview?league=Standard&type=UniqueJewel
+### Path of Exile - GET /poe1/api/economy/stash/current/item/overview
+GET https://poe.ninja/poe1/api/economy/stash/current/item/overview?league=Standard&type=UniqueJewel
 Accept: application/json
