@@ -38,6 +38,8 @@ public class UpdateHandler {
       case WELCOME -> messageAnswerService.onFirstStart(message);
       case START -> messageAnswerService.onClickStart(message);
       case SETTINGS -> messageAnswerService.onClickSettings(message);
+      // only in a private chat: in a group this would answer every message, join and pin
+      case NO_CMD -> message.isUserMessage() ? messageAnswerService.onUnknownInput(message) : null;
       default -> null;
     };
   }

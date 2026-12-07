@@ -34,9 +34,17 @@ public class MessageAnswerService {
   private final UserDao userDao;
   private final DataAccessService dataAccessService;
 
-  public SendMessage onFirstStart(Message message) {
+  public SendMessage onUnknownInput(Message message) {
+    return SendMessageGenerator.generate(Constants.General.UNKNOWN_INPUT, message.getChatId(), menuKeyboard());
+  }
+
+  private static ReplyKeyboardMarkup menuKeyboard() {
     List<String> line1 = List.of(MessageState.START.value, MessageState.SETTINGS.value);
     List<String> line2 = List.of(MessageState.FEEDBACK.value);
+    return ReplyKeyboardGenerator.replyMenu(line1, line2);
+  }
+
+  public SendMessage onFirstStart(Message message) {
     String firstName = message.getFrom().getFirstName();
     String beforeName = Constants.General.WELCOME_BEFORE_NAME.formatted(Emoji.WAVING_HAND);
     String text = beforeName + firstName + Constants.General.WELCOME_AFTER_NAME;
@@ -46,8 +54,7 @@ public class MessageAnswerService {
         .offset(beforeName.length())
         .length(firstName.length())
         .build();
-    ReplyKeyboardMarkup keyboard = ReplyKeyboardGenerator.replyMenu(line1, line2);
-    return SendMessageGenerator.generateWithEntities(text, message.getChatId(), keyboard, List.of(boldName));
+    return SendMessageGenerator.generateWithEntities(text, message.getChatId(), menuKeyboard(), List.of(boldName));
   }
 
   public SendMessage onClickStart(Message message) {
