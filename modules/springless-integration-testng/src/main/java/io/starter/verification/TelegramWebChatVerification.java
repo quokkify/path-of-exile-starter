@@ -1,5 +1,6 @@
 package io.starter.verification;
 
+import java.time.Duration;
 import java.util.Arrays;
 
 import io.starter.service.telegram.web.TelegramWebChatPage;
@@ -10,6 +11,8 @@ import com.codeborne.selenide.SelenideElement;
 import dev.quokkify.model.Verification;
 import io.qameta.allure.Step;
 import org.openqa.selenium.WebElement;
+
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class TelegramWebChatVerification
     extends Verification<TelegramWebChatSteps, TelegramWebChatVerification, TelegramWebChatPage> {
@@ -43,6 +46,15 @@ public class TelegramWebChatVerification
     reply().shouldBe(Condition.exist, getTimeout());
     Arrays.stream(labels).forEach(label ->
         page.replyKeyboard().freshButtons().findBy(Condition.text(label)).shouldBe(Condition.visible, getTimeout()));
+    return this;
+  }
+
+  @Step("No fresh reply keyboard button \"{label}\" appears within {within}")
+  public TelegramWebChatVerification noFreshReplyButtonAppears(String label, Duration within) {
+    assertThatThrownBy(() ->
+        page.replyKeyboard().freshButtons().findBy(Condition.text(label)).shouldBe(Condition.visible, within))
+        .as("a reply keyboard button \"%s\" rendered after the last action", label)
+        .isInstanceOf(AssertionError.class);
     return this;
   }
 

@@ -30,10 +30,14 @@ public class ReplyKeyboard extends Component {
     buttons.findBy(Condition.text(label)).shouldBe(Condition.visible, timeout).click();
   }
 
+  /** Does nothing when the chat shows no reply keyboard yet. */
   public void markStale() {
+    if (!getSelf().exists()) {
+      return;
+    }
     Selenide.executeJavaScript(
         "var stale = arguments[1];"
-            + " arguments[0].forEach(function (b) { b.setAttribute(stale, ''); });",
-        buttons.asFixedIterable().stream().map(button -> button.toWebElement()).toList(), STALE);
+            + " arguments[0].querySelectorAll('button').forEach(function (b) { b.setAttribute(stale, ''); });",
+        getSelf().toWebElement(), STALE);
   }
 }

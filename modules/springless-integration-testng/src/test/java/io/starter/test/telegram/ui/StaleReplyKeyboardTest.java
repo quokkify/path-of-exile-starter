@@ -11,8 +11,6 @@ import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 /**
  * Regression guard for the reply-keyboard check: a keyboard left on screen by an earlier reply must not satisfy it.
  */
@@ -40,11 +38,7 @@ public class StaleReplyKeyboardTest extends BaseTest {
         .backToSteps()
         .pressReplyButton("Start")
         .verify()
-        .replyContains("What options do you want to choose ?");
-
-    assertThatThrownBy(() -> telegramWebChatSteps.verify()
-        .withTimeout(Duration.ofSeconds(5))
-        .replyKeyboardContains("Start"))
-        .isInstanceOf(AssertionError.class);
+        .replyContains("What options do you want to choose ?")
+        .noFreshReplyButtonAppears("Start", Duration.ofSeconds(5));
   }
 }

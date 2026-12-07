@@ -26,6 +26,8 @@ def telegramUiTests = '**/test/telegram/ui/**'
 
 tasks.named('test', Test) {
     exclude telegramE2eTests, telegramUiTests
+    // Telegram settings exported for the Telegram sets must not change the outcome of the default set
+    environment.keySet().removeAll { it.startsWith('TG_') || it.startsWith('E2E_TELEGRAM_') }
 }
 
 tasks.register('telegramE2eTest', Test) {

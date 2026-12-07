@@ -38,7 +38,7 @@ public class BotRepliesTest {
   @Test
   void extractsTextAndReplyKeyboard() {
     TdApi.Message message = message(BOT_CHAT, 11, false);
-    message.content = text("👋\nGreetings, Exile Yaraslau!");
+    message.content = text("👋\nGreetings, Exile Tester!");
     TdApi.ReplyMarkupShowKeyboard keyboard = new TdApi.ReplyMarkupShowKeyboard();
     keyboard.rows = new TdApi.KeyboardButton[][] {
         {keyboardButton("🎗 Start"), keyboardButton("⚙ Settings")},
@@ -46,7 +46,7 @@ public class BotRepliesTest {
     };
     message.replyMarkup = keyboard;
 
-    assertThat(BotReplies.toReply(message)).isEqualTo(new BotReply("👋\nGreetings, Exile Yaraslau!",
+    assertThat(BotReplies.toReply(message)).isEqualTo(new BotReply("👋\nGreetings, Exile Tester!",
         BotReply.Keyboard.REPLY, List.of("🎗 Start", "⚙ Settings", "Feedback")));
   }
 
