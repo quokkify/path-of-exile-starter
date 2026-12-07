@@ -1,0 +1,1197 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for operating and developing the Path of Exile Telegram bot.">
+      
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.0.24">
+    
+    
+      
+        <title>End-to-end test module on java-test-automation-template — design - Path of Exile Starter</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../../assets/stylesheets/modern/main.28978c9b.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/modern/palette.dfe2e883.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/custom.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,a=__md_scope)=>JSON.parse(t.getItem(a.pathname+"."+e)),__md_set=(e,t,a=localStorage,_=__md_scope)=>{try{a.setItem(_.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#end-to-end-test-module-on-java-test-automation-template-design" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Path of Exile Starter" class="md-header__button md-logo" aria-label="Path of Exile Starter" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Path of Exile Starter
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              End-to-end test module on java-test-automation-template — design
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="none" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="cyan"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="none" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="amber"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m3.55 19.09 1.41 1.41 1.8-1.79-1.42-1.42M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6c0-3.32-2.69-6-6-6m8 7h3v-2h-3m-2.76 7.71 1.8 1.79 1.41-1.41-1.79-1.8M20.45 5l-1.41-1.4-1.8 1.79 1.42 1.42M13 1h-2v3h2M6.76 5.39 4.96 3.6 3.55 5l1.79 1.81zM1 13h3v-2H1m12 9h-2v3h2"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/ylazakovich/path-of-exile-starter" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path fill="currentColor" d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    path-of-exile-starter
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../quick-start/" class="md-tabs__link">
+          
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../FAQ/" class="md-tabs__link">
+        
+  
+  FAQ
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../ROADMAP/" class="md-tabs__link">
+        
+  
+  Roadmap
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Path of Exile Starter" class="md-nav__button md-logo" aria-label="Path of Exile Starter" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+
+    </a>
+    Path of Exile Starter
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/ylazakovich/path-of-exile-starter" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path fill="currentColor" d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    path-of-exile-starter
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/how_to_interact_with_skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How To Work With The Bot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploying To A VPS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../FAQ/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ROADMAP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#intent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Intent
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#current-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Current state
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-template-brings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the template brings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Goals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#non-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Non-goals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#anti-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Anti-goals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Constraints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#approaches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Approaches
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Design
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Design">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#generation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Generation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#code-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code layout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rules-the-code-must-newly-meet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rules the code must newly meet
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verification
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#added-by-the-owner-during-execution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added by the owner during execution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#left-to-the-implementer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Left to the implementer
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+  
+  
+
+
+<h1 id="end-to-end-test-module-on-java-test-automation-template-design">End-to-end test module on java-test-automation-template — design<a class="headerlink" href="#end-to-end-test-module-on-java-test-automation-template-design" title="Permanent link">&para;</a></h1>
+<p>Date: 2026-12-07
+Status: awaiting owner approval</p>
+<h2 id="intent">Intent<a class="headerlink" href="#intent" title="Permanent link">&para;</a></h2>
+<p><code>modules/springless-integration-testng</code> holds the end-to-end checks of the stack: the aggregator
+health check and, after PRs #1158 and #1160, the Telegram checks through TDLight and Telegram Web.
+It is a subproject of the repository's Gradle build with its own layout and conventions.</p>
+<p>The owner wants this module to be a project generated from
+<a href="https://github.com/quokkify/java-test-automation-template">quokkify/java-test-automation-template</a>,
+so it follows the same layout, agent rules, architecture gate and update path (<code>copier update</code>) as
+the other quokkify test projects.</p>
+<h2 id="current-state">Current state<a class="headerlink" href="#current-state" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The module is included in the root <code>settings.gradle</code> and configured by the root <code>gradle/*.gradle</code>
+  scripts (Java 25, Checkstyle, SpotBugs, TestNG with the Allure listener and the AspectJ agent).
+  The root <code>build.gradle</code> special-cases it (no Spring plugins). Versions (<code>q4j = 0.17.0</code>, <code>tdlight</code>,
+  <code>selenide</code>, <code>allureSelenide</code>, <code>assertJ</code>) live in the root <code>gradle/dependencies.gradle</code>.</li>
+<li>After #1160 the module has, under <code>io.starter</code>:</li>
+<li><code>config</code>: <code>AppConfiguration</code>, <code>TelegramE2EConfiguration</code>, <code>TelegramUiConfiguration</code> (Owner);</li>
+<li><code>services</code>: <code>HealthService</code>;</li>
+<li><code>steps</code>: <code>HealthSteps</code>, <code>TelegramBotSteps</code>, <code>TelegramWebChatSteps</code>,
+    <code>TelegramWebChatVerification</code>;</li>
+<li><code>telegram</code>: TDLight client, login, reply parsing, settings;</li>
+<li><code>telegram.web</code>: browser setup, Web K page object, session state, login, settings;</li>
+<li>tests in <code>io.starter.tests.{health,telegram,telegram.web}</code>, <code>BaseTest</code> in <code>io.starter</code>.</li>
+<li>Test sets are split with TestNG groups: the default <code>test</code> task excludes <code>telegram-e2e</code> and
+  <code>telegram-ui</code>; <code>telegramE2eTest</code> and <code>telegramUiTest</code> include them. <code>telegramLogin</code> and
+  <code>telegramWebLogin</code> are <code>JavaExec</code> tasks for the one-time manual logins.</li>
+<li>CI (<code>.github/workflows/test.yml</code>, project-owned): the <code>build</code> matrix has an <code>integration</code> entry
+  that runs the module's <code>check</code> without tests through the root wrapper; the <code>integration / Test</code>
+  job starts the stack with Compose and runs <code>:modules:springless-integration-testng:test</code>, then
+  stages <code>modules/springless-integration-testng/build/allure-results</code> for the Allure report.</li>
+</ul>
+<h2 id="what-the-template-brings">What the template brings<a class="headerlink" href="#what-the-template-brings" title="Permanent link">&para;</a></h2>
+<p>Template release <code>v2.0.2</code> generates a standalone Gradle project:</p>
+<ul>
+<li>its own <code>settings.gradle</code>, wrapper (Gradle 9.9.3), version catalog <code>gradle/libs.versions.toml</code>,
+  <code>gradle/{compilation,code-analysis,dependencies,tests,allure}.gradle</code>, and tool configs under
+  <code>tools/</code>;</li>
+<li>packages <code>config</code>, <code>model</code>, <code>service</code>, <code>helper</code>, <code>verification</code>, <code>step</code> (with <code>BaseSteps</code>) under
+  <code>src/main/java/&lt;base&gt;</code>, and <code>test</code> (with <code>BaseTest</code>) under <code>src/test/java/&lt;base&gt;</code>;</li>
+<li><code>AGENTS.md</code> and specs under <code>docs/agents/</code> (template-managed, refreshed by <code>copier update</code>);</li>
+<li>the ArchGate plugin: <code>archgateCheck</code> is part of <code>check</code>;</li>
+<li>rules that the current module breaks: no TestNG groups (test sets are split by package), settings
+  only through Owner configs read with <code>ConfigRegistry</code> (no <code>System.getenv</code> in Java code), one
+  public <code>*Config</code> entry class per package-private <code>*Configuration</code>, steps aggregated in
+  <code>BaseSteps</code>.</li>
+</ul>
+<p>After the first generation Copier never overwrites the build, Gradle scripts, catalog, wrapper,
+tool configs, sources or <code>settings.gradle</code>; an update refreshes only <code>README.md</code>, <code>AGENTS.md</code>,
+<code>docs/agents/*</code> and <code>.copier-answers.yml</code>.</p>
+<h2 id="goals">Goals<a class="headerlink" href="#goals" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The module directory is a standalone Gradle project generated by Copier from the template at
+  <code>v2.0.2</code>, with a committed <code>.copier-answers.yml</code>, so <code>copier update</code> works from that directory.</li>
+<li>All framework code and tests of the module (as on <code>main</code> after #1158 and #1160) are moved into
+  the template layout and follow <code>AGENTS.md</code>.</li>
+<li><code>./gradlew check</code> in the module passes, including <code>archgateCheck</code> with the template's six rules.</li>
+<li>The three test sets keep running separately: default <code>test</code> (health and offline checks),
+  <code>telegramE2eTest</code>, <code>telegramUiTest</code>; <code>telegramLogin</code> and <code>telegramWebLogin</code> keep working.</li>
+<li>CI keeps the <code>integration / Build</code> and <code>integration / Test</code> jobs and their names; the Allure
+  report still shows the integration tests with their steps.</li>
+<li>The root build no longer knows the module.</li>
+</ul>
+<h2 id="non-goals">Non-goals<a class="headerlink" href="#non-goals" title="Permanent link">&para;</a></h2>
+<ul>
+<li>New tests or changed scenarios. Behaviour of every existing test stays the same.</li>
+<li>Changes to the template itself. Gaps found on the way are reported as issues in the template
+  repository, not fixed here.</li>
+<li>Renaming the module directory.</li>
+<li>Running Telegram checks in CI (they stay manual, as today).</li>
+</ul>
+<h2 id="anti-goals">Anti-goals<a class="headerlink" href="#anti-goals" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A migrated module that silently runs fewer tests: every test that a task runs today is run by
+  the same-named task afterwards, and the Telegram sets do not leak into the default <code>test</code>.</li>
+<li>Lowering the gate to pass: no removed ArchGate rule, no <code>failOn</code> below <code>ERROR</code>, no skipped
+  Checkstyle or SpotBugs task.</li>
+<li>A hybrid where the module is generated from the template but still configured by the root build.</li>
+</ul>
+<h2 id="constraints">Constraints<a class="headerlink" href="#constraints" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The work starts from <code>main</code> after the owner merges #1158 and #1160.</li>
+<li>Public repository: no secrets, machine paths or employer information. The Telegram session
+  directories stay git-ignored.</li>
+<li><code>test.yml</code> is project-owned, so it may be edited; template-managed workflows are not touched.</li>
+<li>The stack images in CI are built from the PR's code, as today.</li>
+</ul>
+<h2 id="approaches">Approaches<a class="headerlink" href="#approaches" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Standalone project generated by Copier (chosen by the owner).</strong> <code>copier copy</code> into the module
+   directory; the module leaves the root <code>settings.gradle</code>; CI runs the module's own wrapper.
+   <code>copier update</code> works. Cost: a second wrapper and version catalog in the repository, and CI and
+   Renovate must learn about a second Gradle build.</li>
+<li><strong>Stay a subproject, adopt the template's rules by hand.</strong> Almost no CI change, one wrapper.
+   Rejected: no <code>copier update</code>, the template's build scripts and catalog do not fit a subproject,
+   and drift from the template would have to be tracked manually.</li>
+<li><strong>Move the module to its own repository generated from the template.</strong> Cleanest template fit.
+   Rejected: the tests need the PR's stack (Compose, images built from the PR), so they must stay
+   in this repository's pipeline.</li>
+</ol>
+<h2 id="design">Design<a class="headerlink" href="#design" title="Permanent link">&para;</a></h2>
+<h3 id="generation">Generation<a class="headerlink" href="#generation" title="Permanent link">&para;</a></h3>
+<p>Run in the module directory, on a branch from <code>main</code>:</p>
+<div class="highlight"><pre><span></span><code>copier<span class="w"> </span>copy<span class="w"> </span>--vcs-ref<span class="w"> </span>v2.0.2<span class="w"> </span>gh:quokkify/java-test-automation-template<span class="w"> </span>.
+</code></pre></div>
+<p>Answers:</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>project_name</code></td>
+<td><code>springless-integration-testng</code></td>
+<td>matches the directory</td>
+</tr>
+<tr>
+<td><code>package_root</code></td>
+<td><code>io</code></td>
+<td>together with <code>package_name</code> keeps the base package</td>
+</tr>
+<tr>
+<td><code>package_name</code></td>
+<td><code>starter</code></td>
+<td>base package stays <code>io.starter</code></td>
+</tr>
+</tbody>
+</table>
+<p>Copier keeps files that already exist at the paths in the template's <code>_skip_if_exists</code> list
+(<code>build.gradle</code>, <code>.gitignore</code>, <code>settings.gradle</code>, <code>gradle/**</code>, <code>src/**</code>, <code>tools/**</code>). So the old
+<code>build.gradle</code> is moved aside before <code>copier copy</code>, the generated one is taken as the base, and the
+old tasks and dependencies are ported into the generated files (see below). The run uses
+<code>--overwrite</code> so the template's <code>README.md</code> replaces the current one. The starter files (<code>StarterTest</code>, <code>StarterConfig*</code>, <code>starter.properties</code>) are deleted after
+the first green build.</p>
+<h3 id="build">Build<a class="headerlink" href="#build" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Java 25</strong> (author's call). The template defaults to 21; <code>gradle/compilation.gradle</code> is
+  project-owned after generation, so it is set to 25 to match the rest of the repository and the
+  JDK that CI installs. Checked on a scratch generation of <code>v2.0.2</code> with the toolchain set to 25
+  and q4j 0.17.0: <code>./gradlew check</code> passes and ArchGate 0.4.0 reports
+  <code>Gate PASSED: 6 rules, no findings</code>.</li>
+<li><strong>Version catalog.</strong> <code>q4j = "0.17.0"</code> (the selenide module the UI checks use needs it; the
+  template ships 0.16.0). Added entries: <code>q4j-rest-assured</code>, <code>q4j-selenide</code>, <code>selenide</code>,
+  <code>tdlight-bom</code>, <code>tdlight-java</code>, <code>tdlight-natives</code>, <code>assertj</code>, <code>allure-selenide</code>, with the versions
+  the root build uses today. The root <code>gradle/dependencies.gradle</code> loses the versions that only
+  this module used.</li>
+<li><strong>Dependencies.</strong> q4j modules are <code>implementation</code> (template rule); the <code>compileOnly</code>
+  <code>dev.quokkify:testng</code> workaround disappears because the template declares it <code>implementation</code>.
+  The TDLight natives classifier is still chosen by OS and architecture in
+  <code>gradle/dependencies.gradle</code>. The <code>exclusiveContent</code> Maven repository for <code>it.tdlight</code> that the
+  root <code>gradle/dependencies.gradle</code> declares is ported to the module (TDLight is not on Maven
+  Central) and removed from the root if nothing else uses it.</li>
+<li><strong>Test JVM.</strong> <code>-ea</code> and <code>-Xmx512m</code> from the root <code>gradle/tests.gradle</code> are carried into the
+  module's <code>gradle/tests.gradle</code>.</li>
+<li><strong>Allure.</strong> <code>gradle/allure.gradle</code> stays byte-identical to the template (spec A2). The module's
+  <code>allure.properties</code> and the explicit <code>AllureTestNg</code> listener from the root script are not carried
+  over; <code>allure-testng</code> comes with <code>dev.quokkify:testng</code>.</li>
+<li><strong>Tasks</strong> live in the module's <code>build.gradle</code>:</li>
+<li><code>test</code>: excludes <code>**/test/telegram/e2e/**</code> and <code>**/test/telegram/ui/**</code>;</li>
+<li><code>telegramE2eTest</code>: includes <code>**/test/telegram/e2e/**</code>, keeps <code>--enable-native-access</code>,
+    <code>RETRY_COUNT</code> default <code>0</code>, never up to date;</li>
+<li><code>telegramUiTest</code>: includes <code>**/test/telegram/ui/**</code>, same <code>RETRY_COUNT</code> and up-to-date rules;</li>
+<li><code>telegramLogin</code>, <code>telegramWebLogin</code>: <code>JavaExec</code> as today, with the new main class names.</li>
+<li><strong>Root build.</strong> Remove the module from <code>settings.gradle</code> and the special case from the root
+  <code>build.gradle</code>. <code>./gradlew check</code> at the root keeps passing for the remaining modules.</li>
+</ul>
+<h3 id="code-layout">Code layout<a class="headerlink" href="#code-layout" title="Permanent link">&para;</a></h3>
+<p>Base package <code>io.starter</code>. Mapping (class names keep their meaning; renames follow <code>AGENTS.md</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Today</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>config.AppConfiguration</code></td>
+<td><code>config.AppConfiguration</code> (package-private) + <code>config.AppConfig</code></td>
+</tr>
+<tr>
+<td><code>config.TelegramE2EConfiguration</code></td>
+<td><code>config.TelegramE2eConfiguration</code> + <code>config.TelegramE2eConfig</code></td>
+</tr>
+<tr>
+<td><code>config.TelegramUiConfiguration</code></td>
+<td><code>config.TelegramUiConfiguration</code> + <code>config.TelegramUiConfig</code></td>
+</tr>
+<tr>
+<td><code>services.HealthService</code></td>
+<td><code>service.HealthService</code></td>
+</tr>
+<tr>
+<td><code>steps.HealthSteps</code></td>
+<td><code>step.HealthSteps</code></td>
+</tr>
+<tr>
+<td><code>steps.TelegramBotSteps</code></td>
+<td><code>step.TelegramBotSteps</code></td>
+</tr>
+<tr>
+<td><code>steps.TelegramWebChatSteps</code></td>
+<td><code>step.TelegramWebChatSteps</code></td>
+</tr>
+<tr>
+<td><code>steps.TelegramWebChatVerification</code></td>
+<td><code>verification.TelegramWebChatVerification</code></td>
+</tr>
+<tr>
+<td><code>telegram.{BotReply, BotReplies}</code></td>
+<td><code>model.telegram.*</code></td>
+</tr>
+<tr>
+<td><code>telegram.{TelegramUserClient, SessionAuthorization, TelegramLogin}</code></td>
+<td><code>service.telegram.*</code></td>
+</tr>
+<tr>
+<td><code>telegram.web.{TelegramBrowser, TelegramWebChatPage, WebSessionState, TelegramWebLogin}</code></td>
+<td><code>service.telegram.web.*</code></td>
+</tr>
+<tr>
+<td><code>telegram.TelegramSettings</code>, <code>telegram.web.TelegramUiSettings</code></td>
+<td>folded into the <code>*Config</code> classes; a settings record stays in <code>model.telegram</code> only where tests need to build one by hand</td>
+</tr>
+<tr>
+<td><code>io.starter.BaseTest</code></td>
+<td><code>test.BaseTest extends step.BaseSteps</code></td>
+</tr>
+<tr>
+<td><code>tests.health.HealthCheckTest</code></td>
+<td><code>test.health.HealthCheckTest</code></td>
+</tr>
+<tr>
+<td><code>tests.telegram.StartCommandTest</code></td>
+<td><code>test.telegram.e2e.StartCommandTest</code></td>
+</tr>
+<tr>
+<td><code>tests.telegram.web.{TelegramWebChatTest, StaleReplyKeyboardTest}</code></td>
+<td><code>test.telegram.ui.*</code></td>
+</tr>
+<tr>
+<td><code>tests.telegram.{BotRepliesTest, SessionAuthorizationTest}</code>, <code>tests.telegram.web.{WebSessionStateTest, TelegramBrowserTest, TelegramUiSettingsTest}</code></td>
+<td><code>test.framework.*</code> (offline checks of the framework code, part of the default <code>test</code>)</td>
+</tr>
+<tr>
+<td><code>tests.telegram.web.ChatScreenshots</code></td>
+<td><code>helper.ChatScreenshots</code> in <code>src/main</code> (test classes hold only tests)</td>
+</tr>
+</tbody>
+</table>
+<p>Author's calls, recorded in a new <code>AGENTS.project.md</code>:</p>
+<ul>
+<li>The template names only six top-level packages and says where API classes go. Clients of
+  non-HTTP systems (the TDLight client, the browser session, the Web K page object) go to
+  <code>service.telegram[.web]</code>: like an <code>ApiService</code>, they only talk to the outside and assert nothing.</li>
+<li>Offline checks of framework code live in <code>test.framework</code>.</li>
+</ul>
+<h3 id="rules-the-code-must-newly-meet">Rules the code must newly meet<a class="headerlink" href="#rules-the-code-must-newly-meet" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>No groups.</strong> <code>groups = ...</code> is removed from every <code>@Test</code>, <code>@BeforeClass</code> and <code>@AfterClass</code>;
+  the split is by package as above. <code>@Sequential</code> stays on the UI tests: q4j 0.17.0 ships
+  <code>dev.quokkify.annotation.Sequential</code> and no <code>SingleThread</code>, so the template's wording is behind
+  the library (reported to the template repository).</li>
+<li><strong>Steps bases.</strong> <code>TelegramWebChatSteps</code> keeps extending q4j <code>PageSteps</code>; <code>HealthSteps</code> keeps its
+  <code>ApiSteps</code> base; <code>TelegramBotSteps</code> extends q4j <code>AbstractSteps</code>, because q4j has no TDLight
+  base.</li>
+<li><strong>Rule 1 applies to every test class</strong>, including <code>test.framework</code>: helpers and fixtures those
+  tests need move to <code>src/main</code> or to plain test methods.</li>
+<li><strong>Config only through <code>ConfigRegistry</code>.</strong> <code>System.getenv</code> / <code>System.getProperty</code> reads in
+  framework code (<code>TelegramUiSettings.fromEnvironment</code> and similar) move into Owner interfaces.
+  Tests that used <code>java.io.tmpdir</code> for scratch paths use TestNG/Java temp-file APIs instead.</li>
+<li><strong><code>BaseSteps</code> owns the steps fields.</strong> <code>healthSteps</code>, <code>telegramBotSteps</code>, <code>telegramWebChatSteps</code>
+  become <code>protected final</code> fields. Constructing a steps object must stay free of side effects (no
+  TDLight login, no browser start, no failure on a missing Telegram setting), because every test
+  class, including <code>HealthCheckTest</code>, now creates all of them. Connections open in the existing
+  <code>@BeforeClass</code> paths. For the same reason the Telegram <code>*Config</code> classes do not validate in
+  static initialisers: required-setting checks run when a Telegram set starts.</li>
+<li><strong>Fail-fast messages stay.</strong> A missing <code>E2E_TELEGRAM_*</code> setting or a missing session still fails
+  the Telegram sets before a browser or client starts, with the same hint text.</li>
+<li><strong>ArchGate rules</strong> (<code>HashCodeEqualsTogether</code>, <code>LoggerFieldName</code>, <code>NoConsoleOutput</code>,
+  <code>NoDeprecatedApiUsage</code>, <code>ServiceRegistration</code>, <code>TestClassNaming</code>): findings are fixed in code.
+  The interactive login classes print prompts to the console today; they switch to a logger whose
+  output is visible in the <code>JavaExec</code> run (<code>System.console()</code> is null under Gradle, so
+  <code>java.io.Console</code> is not an option). The prompts being visible is part of verification.</li>
+</ul>
+<h3 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>README.md</code> in the module becomes the template's README (template-managed). The current module
+  README content (how to run the health check, the manual Telegram E2E and UI procedures, known
+  limits) moves to <code>docs/telegram-checks.md</code> and <code>docs/running.md</code> in the module, linked from
+  <code>AGENTS.project.md</code>; every link to the old module README elsewhere in the repository is updated.</li>
+<li><code>.gitignore</code> of the module adds <code>.telegram-session/</code> and <code>.telegram-web-profile/</code>; the matching
+  root <code>.gitignore</code> lines are removed.</li>
+</ul>
+<h3 id="ci">CI<a class="headerlink" href="#ci" title="Permanent link">&para;</a></h3>
+<p><code>test.yml</code> changes, job names unchanged:</p>
+<ul>
+<li><code>integration / Build</code>: instead of the root wrapper with a module path, run in
+  <code>modules/springless-integration-testng</code> the template's compile command
+  (<code>./gradlew assemble testClasses checkstyleMain checkstyleTest spotbugsMain spotbugsTest archgateCheck</code>).</li>
+<li><code>integration / Test</code>: after Compose is up, run <code>./gradlew test</code> in the module directory. JUnit and
+  Allure paths stay <code>modules/springless-integration-testng/build/...</code>, so the staging step and the
+  template-managed <code>allure-report.yml</code> need no change.</li>
+<li>The dependency-cache warm job also resolves the module's dependencies, so both builds are cached.</li>
+<li>Renovate: add the <code>java</code> preset for the nested build if the current presets do not already pick
+  up <code>modules/springless-integration-testng/gradle/libs.versions.toml</code> and its wrapper (checked
+  during implementation; ci-kit answers are changed only through its Copier answers file).</li>
+<li>CodeQL and the other template-managed workflows are checked for a hard-coded root-only Gradle
+  build; if one breaks, the fix is a project-side setting, not an edit of a managed file.</li>
+</ul>
+<h3 id="verification">Verification<a class="headerlink" href="#verification" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Module: <code>./gradlew check</code> green; <code>./gradlew check --dry-run</code> lists <code>archgateCheck</code>.</li>
+<li>Test-set equivalence: the tests each task actually runs today are recorded first from Gradle
+  test output (the baseline is measured, not assumed, because the template spec warns that
+  <code>SuiteListener</code> can drop group filters). After the migration <code>test</code> runs the health and
+  <code>test.framework</code> checks only, each Telegram task runs exactly its own package, and the output shows the q4j suite blocks
+  (<code>Default suite &gt; Concurrency &gt;</code> / <code>Sequential &gt;</code>).</li>
+<li>Local stand: <code>test</code> (health) green against the running stack; <code>telegramUiTest</code> green on the
+  Telegram test environment; <code>telegramE2eTest</code> needs the owner's <code>TG_API_ID</code> / <code>TG_API_HASH</code> and
+  is run by the owner.</li>
+<li>Allure: <code>build/allure-results/*-result.json</code> of a steps-based test has a non-empty <code>steps</code> array.</li>
+<li>Root: <code>./gradlew check</code> green without the module.</li>
+<li>CI: <code>Tests</code> workflow green; the Allure report lists the integration tests.</li>
+<li><code>copier update --vcs-ref v2.0.2</code> in the module directory reports no changes.</li>
+<li>One separate review pass over the finished branch.</li>
+</ul>
+<h2 id="added-by-the-owner-during-execution">Added by the owner during execution<a class="headerlink" href="#added-by-the-owner-during-execution" title="Permanent link">&para;</a></h2>
+<p>Three requirements arrived after approval and are part of this change:</p>
+<ul>
+<li><strong>One source for Selenide.</strong> The module must not pin its own Selenide version next to the one q4j
+  brings. q4j exposes Selenide only at runtime, so the module declares <code>com.codeborne:selenide</code>
+  without a version and <code>consistentResolution { useRuntimeClasspathVersions() }</code> takes the version
+  q4j resolves.</li>
+<li><strong>Chained test style.</strong> Tests read as one q4j chain: <code>steps.action().verify().check().backToSteps()</code>.
+  A test body holds no assertions and no page calls of its own; every check is a method of a
+  <code>Verification</code> class. This applies to the UI tests and to <code>StartCommandTest</code>
+  (<code>TelegramBotSteps</code> / <code>TelegramBotVerification</code>).</li>
+<li><strong>Page object split into containers.</strong> <code>TelegramWebChatPage</code> holds <code>@FindBy</code> fields only; the
+  composer, the message list and the reply keyboard are q4j <code>Component</code> classes in
+  <code>service.telegram.web.component</code>, each with its own <code>@FindBy</code> elements.</li>
+</ul>
+<h2 id="left-to-the-implementer">Left to the implementer<a class="headerlink" href="#left-to-the-implementer" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Exact Owner keys and file names for the new config classes (not named like q4j's own files).</li>
+<li>Whether small records stay in <code>model.telegram</code> or become nested records of their owner.</li>
+<li>The CI wiring details (working directory versus <code>-p</code>), as long as job names and artifact paths
+  stay the same.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      
+      <script id="__config" type="application/json">{"annotate":null,"base":"../../..","features":["search.suggest","search.highlight","navigation.footer","navigation.top","navigation.tabs","navigation.sections","navigation.instant","navigation.instant.progress","content.code.copy","content.code.annotate"],"search":"../../../assets/javascripts/workers/search.e2d2d235.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.16f8adc2.min.js"></script>
+      
+    
+  </body>
+</html>
