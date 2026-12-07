@@ -1,7 +1,7 @@
 {
   "httpRequest": {
     "method": "GET",
-    "path": "/api/data/itemoverview",
+    "path": "/poe1/api/economy/stash/current/item/overview",
     "queryStringParameters": {
       "league": ["Standard"],
       "type": ["SkillGem"]
