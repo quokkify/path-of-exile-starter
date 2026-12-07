@@ -63,6 +63,7 @@ public class UpdateHandler {
       case WELCOME -> messageAnswerService.onFirstStart(message);
       case START -> messageAnswerService.onClickStart(message);
       case SETTINGS -> messageAnswerService.onClickSettings(message);
+      case HELP -> messageAnswerService.onHelp(message);
       // only in a private chat: in a group this would answer every message, join and pin
       // FEEDBACK reaches the switch only when the feedback is off or the chat is not private
       case NO_CMD, FEEDBACK -> message.isUserMessage() ? messageAnswerService.onUnknownInput(message) : null;

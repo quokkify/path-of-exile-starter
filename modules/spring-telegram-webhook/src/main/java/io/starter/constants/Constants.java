@@ -1,11 +1,22 @@
 package io.starter.constants;
 
+import java.util.List;
+
+import io.starter.model.telegram.MenuCommand;
+
 public class Constants {
 
   public static class General {
 
     public static final String SEPARATER = " : ";
     public static final String UNKNOWN_INPUT = "I did not get that. Use the menu below or send /start.";
+    public static final String HELP = """
+        I show the most profitable ways to earn your first Divine in Path of Exile.
+
+        Start - pick a section: Skills, Vendor Recipes or Divination Recipes
+        Settings - choose your league and the currency for prices
+        /help - show this message""";
+    public static final String HELP_FEEDBACK = "\nFeedback - send a message to the bot owner";
     public static final String QUESTION = "What would you like to see?";
     public static final String WELCOME_BEFORE_NAME = """
         %s
@@ -14,6 +25,13 @@ public class Constants {
         !
         I will tell you the most profitable ways to earn your first Divine.
         """;
+  }
+
+  public static class Commands {
+    public static final List<MenuCommand> MENU = List.of(
+        new MenuCommand("start", "Show the greeting and the menu"),
+        new MenuCommand("settings", "Choose your league and price currency"),
+        new MenuCommand("help", "What this bot can do"));
   }
 
   public static class Feedback {

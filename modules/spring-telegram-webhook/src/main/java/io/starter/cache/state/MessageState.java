@@ -1,5 +1,8 @@
 package io.starter.cache.state;
 
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import io.starter.constants.Emoji;
@@ -14,21 +17,24 @@ public enum MessageState {
   WELCOME("/start"),
   START("%s Start".formatted(Emoji.YELLOW_RIBBON)),
   SETTINGS("%s Settings".formatted(Emoji.GEAR)),
+  HELP("/help"),
   FEEDBACK("%s Feedback".formatted(Emoji.PERFORMING_ARTS));
 
   public final String value;
 
   // "/start", "/start@bot_name" (groups) and "/start payload" (deep links)
-  private static final Pattern START_COMMAND =
-      Pattern.compile("/start(@\\w+)?(\\s.*)?", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+  private static final Pattern COMMAND = Pattern.compile("/(\\w+)(@\\w+)?(\\s.*)?", Pattern.DOTALL);
+  private static final Map<String, MessageState> COMMANDS =
+      Map.of("start", WELCOME, "settings", SETTINGS, "help", HELP);
 
   public static MessageState byText(String text) {
     if (text == null) {
       return NO_CMD;
     }
     String input = text.strip();
-    if (START_COMMAND.matcher(input).matches()) {
-      return WELCOME;
+    Matcher command = COMMAND.matcher(input);
+    if (command.matches()) {
+      return COMMANDS.getOrDefault(command.group(1).toLowerCase(Locale.ROOT), NO_CMD);
     }
     for (MessageState state : MessageState.values()) {
       if (state != NO_CMD && (state.value.equalsIgnoreCase(input) || state.label().equalsIgnoreCase(input))) {

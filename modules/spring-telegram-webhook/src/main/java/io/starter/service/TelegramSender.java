@@ -1,11 +1,13 @@
 package io.starter.service;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 
 import io.starter.client.HttpTimeouts;
 import io.starter.config.BotConfig;
 import io.starter.config.third_party.TelegramConfig;
+import io.starter.model.telegram.MenuCommand;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,25 +47,34 @@ public class TelegramSender {
 
   /** Sends plain text, without a parse mode. Emits whether Telegram accepted it; never fails. */
   public Mono<Boolean> sendText(long chatId, String text) {
+    return post("sendMessage", Map.of("chat_id", chatId, "text", text));
+  }
+
+  /** Replaces the bot command menu. Emits whether Telegram accepted it; never fails. */
+  public Mono<Boolean> setCommands(List<MenuCommand> commands) {
+    return post("setMyCommands", Map.of("commands", commands));
+  }
+
+  private Mono<Boolean> post(String method, Map<String, Object> body) {
     if (botToken == null || botToken.isBlank()) {
       return Mono.just(false);
     }
     return client.post()
         // concatenated, not a URI template: a template would encode ':' as %3A
-        .uri(uri -> uri.path("/bot" + botToken + "/sendMessage").build())
-        .bodyValue(Map.of("chat_id", chatId, "text", text))
+        .uri(uri -> uri.path("/bot" + botToken + "/" + method).build())
+        .bodyValue(body)
         .exchangeToMono(response -> response.bodyToMono(String.class).defaultIfEmpty("")
-            .map(body -> {
-              boolean accepted = response.statusCode().is2xxSuccessful() && isOk(body);
+            .map(responseBody -> {
+              boolean accepted = response.statusCode().is2xxSuccessful() && isOk(responseBody);
               if (!accepted) {
-                log.warn("Telegram rejected a bot message: HTTP {}", response.statusCode().value());
+                log.warn("Telegram rejected {}: HTTP {}", method, response.statusCode().value());
               }
               return accepted;
             }))
         .timeout(timeout)
         .onErrorResume(error -> {
           // only the exception type: its message can contain the request URL with the bot token
-          log.warn("Failed to send a bot message: {}", error.getClass().getSimpleName());
+          log.warn("Telegram call {} failed: {}", method, error.getClass().getSimpleName());
           return Mono.just(false);
         });
   }

@@ -29,6 +29,11 @@ public class MessageStateTest {
         {"Start", MessageState.START},
         {"start", MessageState.START},
         {"Settings", MessageState.SETTINGS},
+        {"/settings", MessageState.SETTINGS},
+        {"/Settings@some_bot", MessageState.SETTINGS},
+        {"/help", MessageState.HELP},
+        {"/help@some_bot", MessageState.HELP},
+        {" /HELP ", MessageState.HELP},
         {"Feedback", MessageState.FEEDBACK},
     };
   }
@@ -41,7 +46,7 @@ public class MessageStateTest {
   @DataProvider
   Object[][] unknown() {
     return new Object[][] {
-        {null}, {""}, {"   "}, {"/help"}, {"hello"}, {"/started"}, {"/startle me"}, {"Start now"}, {"💎"},
+        {null}, {""}, {"   "}, {"/unknown"}, {"/helpme"}, {"/settingsx"}, {"help"}, {"hello"}, {"/started"}, {"/startle me"}, {"Start now"}, {"💎"},
     };
   }
 

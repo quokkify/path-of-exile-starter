@@ -91,7 +91,7 @@ public class CommandsTest extends BaseMessageTest {
     UpdateHandler handler = spy(new UpdateHandler(messageAnswerService, callbackAnswerService, userDao));
     TelegramFacade bot = spy(new TelegramFacade(handler, callbackCache, messageCache));
 
-    when(message.getText()).thenReturn("/help");
+    when(message.getText()).thenReturn("/unknown");
     when(message.isUserMessage()).thenReturn(true);
     BotApiMethod<?> botApiMethod = bot.handleOnUpdate(update);
 
@@ -99,6 +99,32 @@ public class CommandsTest extends BaseMessageTest {
     SendMessage actual = (SendMessage) botApiMethod;
     assertThat(actual.getText()).isEqualTo(Constants.General.UNKNOWN_INPUT);
     assertThat(actual.getReplyMarkup().toString()).contains(START.value, SETTINGS.value);
+  }
+
+  @Test(description = "Bot should explain itself on '/help' and show the menu keyboard")
+  void testWhenBotGotCommandHelp() {
+    UpdateHandler handler = spy(new UpdateHandler(messageAnswerService, callbackAnswerService, userDao));
+    TelegramFacade bot = spy(new TelegramFacade(handler, callbackCache, messageCache));
+
+    when(message.getText()).thenReturn("/help");
+    BotApiMethod<?> botApiMethod = bot.handleOnUpdate(update);
+
+    SendMessage actual = (SendMessage) botApiMethod;
+    assertThat(actual.getText()).isEqualTo(Constants.General.HELP)
+        .contains("Start", "Settings", "/help").doesNotContain("Feedback");
+    assertThat(actual.getReplyMarkup().toString()).contains(START.value, SETTINGS.value);
+  }
+
+  @Test(description = "Bot should open Settings on the command '/settings'")
+  void testWhenBotGotSlashSettings() {
+    UpdateHandler handler = spy(new UpdateHandler(messageAnswerService, callbackAnswerService, userDao));
+    TelegramFacade bot = spy(new TelegramFacade(handler, callbackCache, messageCache));
+
+    when(message.getText()).thenReturn("/settings");
+    when(settingsService.generateInlineMessage(user)).thenReturn("settings text");
+    BotApiMethod<?> botApiMethod = bot.handleOnUpdate(update);
+
+    assertThat(((SendMessage) botApiMethod).getText()).isEqualTo("settings text");
   }
 
   @Test(description = "Bot should answer a message without text with the same hint")

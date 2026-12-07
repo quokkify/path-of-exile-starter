@@ -58,6 +58,13 @@ public class MessageAnswerService {
     return SendMessageGenerator.generate(Constants.General.UNKNOWN_INPUT, message.getChatId(), menuKeyboard());
   }
 
+  public SendMessage onHelp(Message message) {
+    String text = feedbackService.enabled()
+        ? Constants.General.HELP + Constants.General.HELP_FEEDBACK
+        : Constants.General.HELP;
+    return SendMessageGenerator.generate(text, message.getChatId(), menuKeyboard());
+  }
+
   /** The Feedback button is shown only when a feedback chat is configured. */
   private ReplyKeyboardMarkup menuKeyboard() {
     List<String> line1 = List.of(MessageState.START.value, MessageState.SETTINGS.value);

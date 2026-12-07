@@ -88,7 +88,7 @@ public class FeedbackFlowTest {
   void commandIsNotFeedback() {
     when(feedback.isAwaiting(USER_ID)).thenReturn(true);
 
-    BotApiMethod<?> reply = send("/help");
+    BotApiMethod<?> reply = send("/unknown");
 
     verify(feedback, never()).accept(any());
     verify(feedback).cancel(USER_ID);
