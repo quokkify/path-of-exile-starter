@@ -19,13 +19,13 @@ archgate {
     failOn = 'ERROR'
 }
 
-def telegramE2eGroup = 'telegram-e2e'
-def telegramUiGroup = 'telegram-ui'
+// Test sets are split by package (see docs/agents/test-execution.md): the Telegram sets need a running stack,
+// the Telegram test environment and a saved session, so the default `test` leaves them out.
+def telegramE2eTests = '**/test/telegram/e2e/**'
+def telegramUiTests = '**/test/telegram/ui/**'
 
 tasks.named('test', Test) {
-    useTestNG {
-        excludeGroups telegramE2eGroup, telegramUiGroup
-    }
+    exclude telegramE2eTests, telegramUiTests
 }
 
 tasks.register('telegramE2eTest', Test) {
@@ -33,9 +33,7 @@ tasks.register('telegramE2eTest', Test) {
     description = 'Telegram end-to-end tests against a running stack and the Telegram test environment.'
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
-    useTestNG {
-        includeGroups telegramE2eGroup
-    }
+    include telegramE2eTests
     jvmArgs '--enable-native-access=ALL-UNNAMED'
     environment 'RETRY_COUNT', System.getenv('RETRY_COUNT') ?: '0'
     outputs.upToDateWhen { false }
@@ -56,9 +54,7 @@ tasks.register('telegramUiTest', Test) {
     description = 'Telegram Web UI checks against a running stack, using the saved Telegram Web profile.'
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
-    useTestNG {
-        includeGroups telegramUiGroup
-    }
+    include telegramUiTests
     workingDir = projectDir
     environment 'RETRY_COUNT', System.getenv('RETRY_COUNT') ?: '0'
     outputs.upToDateWhen { false }

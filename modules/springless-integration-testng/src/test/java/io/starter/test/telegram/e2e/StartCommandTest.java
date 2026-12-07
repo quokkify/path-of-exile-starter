@@ -13,19 +13,17 @@ import org.testng.annotations.Test;
 @Feature("/start")
 public class StartCommandTest extends BaseTest {
 
-  private static final String GROUP = "telegram-e2e";
-
-  @BeforeClass(groups = GROUP)
+  @BeforeClass
   void openClient() {
     telegramBotSteps.openSession();
   }
 
-  @AfterClass(groups = GROUP, alwaysRun = true)
+  @AfterClass(alwaysRun = true)
   void closeClient() throws Exception {
     telegramBotSteps.closeSession();
   }
 
-  @Test(groups = GROUP, description = "/start greets the user and shows the main menu")
+  @Test(description = "/start greets the user and shows the main menu")
   void startGreetsUserWithMainMenu() {
     telegramBotSteps
         .send("/start")

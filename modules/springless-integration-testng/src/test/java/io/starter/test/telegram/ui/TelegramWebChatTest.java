@@ -19,24 +19,23 @@ import org.testng.annotations.Test;
 @Feature("Web UI")
 public class TelegramWebChatTest extends BaseTest {
 
-  private static final String GROUP = "telegram-ui";
   private static final String LISTENER = "AllureSelenide";
   private static final String QUESTION = "What options do you want to choose ?";
 
-  @BeforeClass(groups = GROUP)
+  @BeforeClass
   void openChat() {
     SelenideLogger.addListener(LISTENER, new AllureSelenide().screenshots(true).savePageSource(false));
     telegramWebChatSteps.openSession();
   }
 
-  @AfterClass(groups = GROUP, alwaysRun = true)
+  @AfterClass(alwaysRun = true)
   void closeBrowser() {
     telegramWebChatSteps.closeSession();
     SelenideLogger.removeListener(LISTENER);
   }
 
   @Sequential
-  @Test(groups = GROUP, description = "/start greeting shows the user's name in bold")
+  @Test(description = "/start greeting shows the user's name in bold")
   void greetingShowsNameInBold() {
     telegramWebChatSteps
         .send("/start")
@@ -48,7 +47,7 @@ public class TelegramWebChatTest extends BaseTest {
   }
 
   @Sequential
-  @Test(groups = GROUP, description = "/start shows the main reply keyboard")
+  @Test(description = "/start shows the main reply keyboard")
   void startShowsReplyKeyboard() {
     telegramWebChatSteps
         .send("/start")
@@ -59,7 +58,7 @@ public class TelegramWebChatTest extends BaseTest {
   }
 
   @Sequential
-  @Test(groups = GROUP, description = "Start shows inline options and pressing one updates the message")
+  @Test(description = "Start shows inline options and pressing one updates the message")
   void startOptionsUpdateMessage() {
     telegramWebChatSteps
         .send("/start")

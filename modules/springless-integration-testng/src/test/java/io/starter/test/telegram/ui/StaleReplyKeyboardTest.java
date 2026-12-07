@@ -20,18 +20,18 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Feature("Web UI")
 public class StaleReplyKeyboardTest extends BaseTest {
 
-  @BeforeClass(groups = "telegram-ui")
+  @BeforeClass
   void open() {
     telegramWebChatSteps.openSession();
   }
 
-  @AfterClass(groups = "telegram-ui", alwaysRun = true)
+  @AfterClass(alwaysRun = true)
   void close() {
     telegramWebChatSteps.closeSession();
   }
 
   @Sequential
-  @Test(groups = "telegram-ui", description = "A reply keyboard from an earlier message does not satisfy the check")
+  @Test(description = "A reply keyboard from an earlier message does not satisfy the check")
   void keyboardFromEarlierMessageDoesNotCount() {
     telegramWebChatSteps
         .send("/start")

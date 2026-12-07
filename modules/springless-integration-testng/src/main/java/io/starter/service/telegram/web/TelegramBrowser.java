@@ -32,7 +32,6 @@ public final class TelegramBrowser {
     Browser.setDefaultConfigurations();
     Configuration.headless = settings.headless();
     Configuration.screenshots = false;
-    Configuration.holdBrowserOpen = false;
     Configuration.browserCapabilities = chromeOptions(settings.profileDir());
   }
 
