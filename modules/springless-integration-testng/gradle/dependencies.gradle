@@ -23,12 +23,14 @@ dependencies {
     implementation libs.q4j.testng
     implementation libs.q4j.rest.assured
     implementation libs.q4j.selenide
+    // q4j keeps Selenide off its consumers' compile classpath; no version here, q4j's own is used
+    // (see consistentResolution in compilation.gradle)
     implementation libs.selenide
     implementation platform(libs.tdlight.bom)
     implementation libs.tdlight.java
     runtimeOnly "it.tdlight:tdlight-natives::${tdlightNatives}"
     testImplementation libs.testng
-    testImplementation libs.assertj
+    implementation libs.assertj
     testImplementation libs.allure.selenide
     testImplementation platform(libs.archgate.bom)
     testImplementation 'dev.quokkify.archgate:archgate-rules-archunit'

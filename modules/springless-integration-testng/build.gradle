@@ -44,7 +44,7 @@ tasks.register('telegramE2eTest', Test) {
 tasks.register('telegramLogin', JavaExec) {
     group = 'verification'
     description = 'One-time interactive login of the Telegram test-environment user; saves the session.'
-    mainClass = 'io.starter.telegram.TelegramLogin'
+    mainClass = 'io.starter.service.telegram.TelegramLogin'
     classpath = sourceSets.main.runtimeClasspath
     standardInput = System.in
     workingDir = projectDir
@@ -67,7 +67,7 @@ tasks.register('telegramUiTest', Test) {
 tasks.register('telegramWebLogin', JavaExec) {
     group = 'verification'
     description = 'One-time interactive login to Telegram Web (test environment); saves the browser profile.'
-    mainClass = 'io.starter.telegram.web.TelegramWebLogin'
+    mainClass = 'io.starter.service.telegram.web.TelegramWebLogin'
     classpath = sourceSets.main.runtimeClasspath
     standardInput = System.in
     workingDir = projectDir
