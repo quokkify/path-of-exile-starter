@@ -8,6 +8,7 @@ import io.starter.constants.Constants;
 import io.starter.constants.Emoji;
 import io.starter.dao.UserDao;
 import io.starter.entity.LeagueEntity;
+import io.starter.generator.messages.EditMessageGenerator;
 import io.starter.generator.messages.SendMessageGenerator;
 import io.starter.generator.replykeyboard.InlineKeyboardGenerator;
 import io.starter.generator.replykeyboard.ReplyKeyboardGenerator;
@@ -18,7 +19,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
+import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageText;
+import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import org.telegram.telegrambots.meta.api.objects.MessageEntity;
+import org.telegram.telegrambots.meta.api.objects.User;
 import org.telegram.telegrambots.meta.api.objects.message.Message;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboardMarkup;
@@ -76,12 +80,18 @@ public class MessageAnswerService {
 
   public SendMessage onClickStart(Message message) {
     String inlineMessage = Constants.General.QUESTION;
-    InlineKeyboardMarkup inlineKeyboard = keyboardOnClickStart(message);
+    InlineKeyboardMarkup inlineKeyboard = keyboardOnClickStart(message.getFrom());
     return SendMessageGenerator.generate(inlineMessage, message.getChatId(), inlineKeyboard);
   }
 
-  private InlineKeyboardMarkup keyboardOnClickStart(Message message) {
-    String skillsButtonText = resolveSkillsButtonText(message);
+  /** Turns the message with an open section back into the section choice. */
+  public EditMessageText onClickBack(CallbackQuery callbackQuery) {
+    return EditMessageGenerator.generate(
+        callbackQuery.getMessage(), Constants.General.QUESTION, keyboardOnClickStart(callbackQuery.getFrom()));
+  }
+
+  private InlineKeyboardMarkup keyboardOnClickStart(User user) {
+    String skillsButtonText = resolveSkillsButtonText(user);
     InlineKeyboardButton button1 = InlineKeyboardButtonGenerator
         .generate(skillsButtonText, CallbackState.SKILLS.value);
     InlineKeyboardButton button2 = InlineKeyboardButtonGenerator
@@ -93,9 +103,9 @@ public class MessageAnswerService {
     return InlineKeyboardGenerator.withRows(keyboard);
   }
 
-  private String resolveSkillsButtonText(Message message) {
+  private String resolveSkillsButtonText(User user) {
     try {
-      LeagueEntity league = userDao.readLeague(message.getFrom());
+      LeagueEntity league = userDao.readLeague(user);
       if (league == null) {
         return Constants.Start.SKILLS;
       }
@@ -103,7 +113,7 @@ public class MessageAnswerService {
           .map(rate -> Constants.Start.SKILLS_WITH_DIVINE_RATE.formatted(Math.round(rate)))
           .orElse(Constants.Start.SKILLS);
     } catch (Exception e) {
-      Long userId = message.getFrom() == null ? null : message.getFrom().getId();
+      Long userId = user == null ? null : user.getId();
       log.warn("Failed to resolve skills button text for user {}, using default", userId, e);
       return Constants.Start.SKILLS;
     }

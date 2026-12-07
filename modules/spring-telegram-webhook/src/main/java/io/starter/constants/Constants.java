@@ -6,7 +6,7 @@ public class Constants {
 
     public static final String SEPARATER = " : ";
     public static final String UNKNOWN_INPUT = "I did not get that. Use the menu below or send /start.";
-    public static final String QUESTION = "What options do you want to choose ?";
+    public static final String QUESTION = "What would you like to see?";
     public static final String WELCOME_BEFORE_NAME = """
         %s
         Greetings, Exile\s""";
@@ -36,6 +36,8 @@ public class Constants {
     public static final String SKILLS_WITH_DIVINE_RATE = "Skills (1 div = %d c)";
     public static final String VENDOR_RECIPES = "Vendor Recipes";
     public static final String DIVINATION_RECIPES = "Divination Recipes";
+    public static final String BACK = "« Back";
+    public static final String NO_SKILLS = "No skill prices for league '%s' yet. Try again later.";
   }
 
   public static class Recipes {

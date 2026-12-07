@@ -91,6 +91,7 @@ public class UpdateHandler {
           -> callbackAnswerService.onClickVendorRecipes(callback);
       case DIVINATION_RECIPES, REFRESH_DIVINATION_RECIPES -> callbackAnswerService.onClickDivinationRecipes(callback);
       case ANIMA_STONE, REFRESH_ANIMA_STONE -> callbackAnswerService.onClickAnimaStone(callback);
+      case BACK_TO_SECTIONS -> messageAnswerService.onClickBack(callback);
       default -> null;
     };
   }

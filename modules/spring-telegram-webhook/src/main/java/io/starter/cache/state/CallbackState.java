@@ -23,6 +23,7 @@ public enum CallbackState {
   ANIMA_STONE("Pressing button with 'Anima Stone'"),
   REFRESH_ANIMA_STONE("Pressing button with 'Refresh' in Menu with 'Anima Stone'"),
   CURRENT("Pressing on current page"),
+  BACK_TO_SECTIONS("Pressing button with 'Back' to sections"),
   SKILLS_NEXT("skills - Pressing NEXT"),
   SKILLS_PREVIOUS("skills - Pressing PREVIOUS"),
   VENDOR_RECIPES_NEXT("vendor recipes - Pressing NEXT"),

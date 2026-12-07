@@ -87,18 +87,15 @@ public class CallbackAnswerService {
     CallbackState callbackState = CallbackState.byData(callbackQuery.getData());
     int page = checkAndSyncPage(userDao.readSkillPage(from), skills.size(), SKILLS_PER_PAGE);
     int totalPages = calculateTotalPages(skills.size(), SKILLS_PER_PAGE);
-    String inlineMessage = StringUtils.EMPTY;
-    if (callbackState == CallbackState.SKILLS || callbackState == CallbackState.REFRESH_SKILLS) {
-      inlineMessage = toPaginatedSkillMessage(page, skills, leagueEntity, currencyDisplay, divineRate);
-    }
     if (callbackState == CallbackState.SKILLS_NEXT) {
       page = checkAndSyncPage(++page, skills.size(), SKILLS_PER_PAGE);
-      inlineMessage = toPaginatedSkillMessage(page, skills, leagueEntity, currencyDisplay, divineRate);
     }
     if (callbackState == CallbackState.SKILLS_PREVIOUS) {
       page = checkAndSyncPage(--page, skills.size(), SKILLS_PER_PAGE);
-      inlineMessage = toPaginatedSkillMessage(page, skills, leagueEntity, currencyDisplay, divineRate);
     }
+    String inlineMessage = skills.isEmpty()
+        ? Constants.Start.NO_SKILLS.formatted(leagueEntity.getName())
+        : toPaginatedSkillMessage(page, skills, leagueEntity, currencyDisplay, divineRate);
     userDao.saveSkillPage(from, page);
     InlineKeyboardMarkup keyboard = onClickSkills(page, totalPages);
     return EditMessageGenerator.generate(callbackQuery.getMessage(), inlineMessage, keyboard);
@@ -175,23 +172,30 @@ public class CallbackAnswerService {
         InlineKeyboardButtonGenerator.generate("Link to guide", CallbackState.NO_CMD.value);
     linkToGuide.setUrl(Constants.Start.SKILLS_GUIDE_LINK);
     List<InlineKeyboardButton> headerButtons = List.of(linkToGuide);
+    List<InlineKeyboardButton> footerButtons = footer(CallbackState.REFRESH_SKILLS);
+    if (totalPages <= 1) {
+      return InlineKeyboardGenerator.withRows(InlineKeyboardRowGenerator.generate(headerButtons, footerButtons));
+    }
     List<InlineKeyboardButton> bodyButtons = List.of(
         InlineKeyboardButtonGenerator.generate(Emoji.LEFT.value, CallbackState.SKILLS_PREVIOUS.value),
         InlineKeyboardButtonGenerator.generate("%d/%d".formatted(page, totalPages), CallbackState.CURRENT.value),
         InlineKeyboardButtonGenerator.generate(Emoji.RIGHT.value, CallbackState.SKILLS_NEXT.value)
     );
-    List<InlineKeyboardButton> footerButtons = List.of(
-        InlineKeyboardButtonGenerator.generate(Emoji.REPEAT.value, CallbackState.REFRESH_SKILLS.value)
-    );
     List<InlineKeyboardRow> keyboard = InlineKeyboardRowGenerator.generate(headerButtons, bodyButtons, footerButtons);
     return InlineKeyboardGenerator.withRows(keyboard);
   }
 
+  /** Last row of every section: back to the section choice, then refresh. */
+  private static List<InlineKeyboardButton> footer(CallbackState refresh) {
+    return List.of(
+        InlineKeyboardButtonGenerator.generate(Constants.Start.BACK, CallbackState.BACK_TO_SECTIONS.value),
+        InlineKeyboardButtonGenerator.generate(Emoji.REPEAT.value, refresh.value)
+    );
+  }
+
   private InlineKeyboardMarkup onClickDivinationRecipes() {
-    InlineKeyboardButton refresh = InlineKeyboardButtonGenerator
-        .generate(Emoji.REPEAT.value, CallbackState.REFRESH_DIVINATION_RECIPES.value);
-    List<InlineKeyboardButton> row = List.of(refresh);
-    List<InlineKeyboardRow> keyboard = InlineKeyboardRowGenerator.generate(row);
+    List<InlineKeyboardRow> keyboard =
+        InlineKeyboardRowGenerator.generate(footer(CallbackState.REFRESH_DIVINATION_RECIPES));
     return InlineKeyboardGenerator.withRows(keyboard);
   }
 
@@ -572,20 +576,14 @@ public class CallbackAnswerService {
   }
 
   private InlineKeyboardMarkup onClickVendorRecipes(int page, int totalPages, boolean isEmpty) {
-    List<InlineKeyboardButton> bodyButtons;
+    List<InlineKeyboardButton> footerButtons = footer(CallbackState.REFRESH_VENDOR_RECIPES);
     if (isEmpty || totalPages <= 1) {
-      bodyButtons = List.of(
-          InlineKeyboardButtonGenerator.generate("%d/%d".formatted(page, totalPages), CallbackState.CURRENT.value)
-      );
-    } else {
-      bodyButtons = List.of(
-          InlineKeyboardButtonGenerator.generate(Emoji.LEFT.value, CallbackState.VENDOR_RECIPES_PREVIOUS.value),
-          InlineKeyboardButtonGenerator.generate("%d/%d".formatted(page, totalPages), CallbackState.CURRENT.value),
-          InlineKeyboardButtonGenerator.generate(Emoji.RIGHT.value, CallbackState.VENDOR_RECIPES_NEXT.value)
-      );
+      return InlineKeyboardGenerator.withRows(InlineKeyboardRowGenerator.generate(footerButtons));
     }
-    List<InlineKeyboardButton> footerButtons = List.of(
-        InlineKeyboardButtonGenerator.generate(Emoji.REPEAT.value, CallbackState.REFRESH_VENDOR_RECIPES.value)
+    List<InlineKeyboardButton> bodyButtons = List.of(
+        InlineKeyboardButtonGenerator.generate(Emoji.LEFT.value, CallbackState.VENDOR_RECIPES_PREVIOUS.value),
+        InlineKeyboardButtonGenerator.generate("%d/%d".formatted(page, totalPages), CallbackState.CURRENT.value),
+        InlineKeyboardButtonGenerator.generate(Emoji.RIGHT.value, CallbackState.VENDOR_RECIPES_NEXT.value)
     );
     List<InlineKeyboardRow> keyboard = InlineKeyboardRowGenerator.generate(bodyButtons, footerButtons);
     return InlineKeyboardGenerator.withRows(keyboard);
