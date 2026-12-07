@@ -544,6 +544,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#5-share-a-section" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Share a section
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -791,6 +802,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#5-share-a-section" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Share a section
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -883,26 +905,39 @@
 <li>Open <a href="https://t.me/poe_consultant_bot">@poe_consultant_bot</a></li>
 <li>Use <code>/start</code></li>
 <li>Bot responds with the main keyboard</li>
+<li>The command menu next to the input field lists <code>/start</code>, <code>/settings</code> and <code>/help</code></li>
+<li><code>Start</code> asks which section to open: <code>Skills</code>, <code>Vendor Recipes</code> or <code>Divination Recipes</code></li>
 </ul>
 <h3 id="2-use-skills">2. Use <strong>Skills</strong><a class="headerlink" href="#2-use-skills" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Tap <code>Skills</code> from the main menu</li>
-<li>Use arrows (<code>left</code>/<code>right</code>) to paginate items</li>
+<li>Use arrows (<code>left</code>/<code>right</code>) to paginate items; they are hidden while there is only one page</li>
 <li>Use refresh button to reload current page</li>
 <li>Use <code>Link to guide</code> to open this documentation page</li>
+<li>Use <code>« Back</code> to return the same message to the choice of a section</li>
+<li>When there are no prices for the league yet, the bot says so instead of showing a table</li>
 </ul>
 <h3 id="3-use-vendor-recipes">3. Use <strong>Vendor Recipes</strong><a class="headerlink" href="#3-use-vendor-recipes" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Tap <code>Vendor Recipes</code></li>
 <li>Navigate recipes page by page</li>
+<li>Use <code>« Back</code> to return to the choice of a section</li>
 <li>Review ingredients and price values for the selected league</li>
 </ul>
 <h3 id="4-use-settings">4. Use <strong>Settings</strong><a class="headerlink" href="#4-use-settings" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Open <code>Settings</code></li>
-<li>Choose one of available leagues</li>
+<li>Open <code>Settings</code> (the menu button or <code>/settings</code>)</li>
+<li>Choose one of available leagues; the current temporary league is shown under its real name</li>
 <li>Bot stores selected league and uses it in next calculations</li>
 </ul>
+<h3 id="5-share-a-section">5. Share a section<a class="headerlink" href="#5-share-a-section" title="Permanent link">&para;</a></h3>
+<p>A link with a <code>start</code> parameter opens a section at once:</p>
+<ul>
+<li><code>https://t.me/poe_consultant_bot?start=skills</code></li>
+<li><code>https://t.me/poe_consultant_bot?start=vendor</code></li>
+<li><code>https://t.me/poe_consultant_bot?start=divination</code></li>
+</ul>
+<p>The same works as a message: <code>/start skills</code>. Any other parameter shows the usual greeting.</p>
 <h2 id="developer-flow">Developer flow<a class="headerlink" href="#developer-flow" title="Permanent link">&para;</a></h2>
 <h3 id="entry-points">Entry points<a class="headerlink" href="#entry-points" title="Permanent link">&para;</a></h3>
 <ul>
