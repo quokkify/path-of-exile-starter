@@ -105,6 +105,7 @@ Fill in at least:
 | `BACKUP_DIR` | `/var/backups/poe` (create it, see below). |
 | `BACKUP_RCLONE_REMOTE`, `BACKUP_RCLONE_PATH` | The crypt remote name and a path on it (see [rclone remotes](#rclone-remotes)). |
 | `BACKUP_HEARTBEAT_URL` | Ping URL of a dead-man's-switch monitor, for example from healthchecks.io (optional but recommended). |
+| `TELEGRAM_FEEDBACK_CHAT_ID` | Optional. Numeric id of the chat that receives user feedback; see [Feedback](../quick-start.md#feedback-optional) for how to find it. Empty turns the `Feedback` button off. |
 
 Rules for `.env` values, because `backup.sh` reads the file without a shell:
 
