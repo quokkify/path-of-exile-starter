@@ -22,6 +22,15 @@ public enum League {
     this.kind = kind;
   }
 
+  public static League byKind(LeagueKind kind) {
+    for (League league : League.values()) {
+      if (league.kind == kind) {
+        return league;
+      }
+    }
+    return null;
+  }
+
   public static League byCallbackState(CallbackState state) {
     for (League league : League.values()) {
       if (league.state.equals(state)) {

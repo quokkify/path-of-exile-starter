@@ -26,9 +26,12 @@ league as new rows, so after a league change the same database kept offering the
   - `category.current`: no rules is `LEAGUE`, only the `Hardcore` rule is `LEAGUE_HARDCORE`;
   - anything else (SSF, Ruthless, events) has no kind.
 - A league that has a kind but is missing from the loaded list loses it. An empty list (the game's
-  API could not be reached) changes nothing.
+  API could not be reached) changes nothing, and neither does a list that marks no league at all:
+  that is a response in a shape this code does not know, and the aggregator logs a warning.
 - The bot resolves a Settings choice by kind. While no league has a kind at all (a database the
   aggregator has not updated yet) it uses the old fixed ids.
+- A choice that has no league right now (between two challenge leagues) changes nothing when
+  pressed: the user keeps the current league.
 - A user whose league has ended keeps it; Settings then shows no selected league until the user
   picks one.
 

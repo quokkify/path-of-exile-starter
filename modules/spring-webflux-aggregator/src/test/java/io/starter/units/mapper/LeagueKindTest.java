@@ -35,6 +35,8 @@ public class LeagueKindTest {
         {league("Some Event", "Event", null), null},
         {league("Old League", "Old", false), null},
         {League.builder().id("No category").build(), null},
+        {League.builder().id("Null rule").category(League.Category.builder().id("Standard").build())
+            .rules(Arrays.asList((League.Rule) null, new League.Rule())).build(), null},
     };
   }
 

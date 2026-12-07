@@ -54,7 +54,8 @@ public class UserDao {
     UserEntity userEntity = userRepository.findByUserId(user.getId());
     LeagueEntity leagueEntity = resolve(setting);
     if (Objects.isNull(leagueEntity)) {
-      leagueEntity = resolveDefaultLeague();
+      // no such league right now, as between two challenge leagues: the user keeps the current one
+      return;
     }
     userEntity.setLeague(leagueEntity);
     save(userEntity);
@@ -72,9 +73,14 @@ public class UserDao {
     if (selected == null || selected.getId() == null) {
       return null;
     }
+    if (selected.getKind() != null) {
+      return League.byKind(selected.getKind());
+    }
+    if (leagueRepository.existsByKindIsNotNull()) {
+      return null;
+    }
     for (League league : League.values()) {
-      LeagueEntity candidate = resolve(league);
-      if (candidate != null && selected.getId().equals(candidate.getId())) {
+      if (league.id == selected.getId()) {
         return league;
       }
     }

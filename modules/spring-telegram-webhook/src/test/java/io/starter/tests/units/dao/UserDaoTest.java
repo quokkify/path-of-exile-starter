@@ -84,6 +84,23 @@ public class UserDaoTest {
     assertThat(entity.getLeague()).isSameAs(mirage);
   }
 
+  @Test(description = "Between two challenge leagues the choice has no league: the user keeps the current one")
+  void unresolvedChoiceKeepsUsersLeague() {
+    LeagueRepository leagueRepository = mock(LeagueRepository.class);
+    UserRepository userRepository = mock(UserRepository.class);
+    UserEntity entity = new UserEntity();
+    LeagueEntity hardcore = league(League.HARDCORE.id, "Hardcore");
+    entity.setLeague(hardcore);
+    when(userRepository.findByUserId(USER_ID)).thenReturn(entity);
+    when(leagueRepository.existsByKindIsNotNull()).thenReturn(true);
+    when(leagueRepository.findById(League.STANDARD.id)).thenReturn(league(League.STANDARD.id, "Standard"));
+    User user = User.builder().id(USER_ID).firstName("t").isBot(false).build();
+
+    new UserDao(userRepository, leagueRepository).saveLeague(user, League.LEAGUE);
+
+    assertThat(entity.getLeague()).isSameAs(hardcore);
+  }
+
   @Test(description = "The selected choice is the one whose league the user has; an ended league is none of them")
   void selectedLeagueFollowsMarks() {
     LeagueRepository leagueRepository = mock(LeagueRepository.class);
@@ -95,7 +112,9 @@ public class UserDaoTest {
     User user = User.builder().id(USER_ID).firstName("t").isBot(false).build();
     UserDao dao = new UserDao(userRepository, leagueRepository);
 
-    entity.setLeague(league(17L, "Mirage"));
+    LeagueEntity mirage = league(17L, "Mirage");
+    mirage.setKind(LeagueKind.LEAGUE);
+    entity.setLeague(mirage);
     assertThat(dao.readSelectedLeague(user)).isEqualTo(League.LEAGUE);
 
     entity.setLeague(league(League.LEAGUE.id, "Covens"));

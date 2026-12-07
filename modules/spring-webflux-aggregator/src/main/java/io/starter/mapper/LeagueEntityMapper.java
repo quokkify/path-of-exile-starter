@@ -33,7 +33,9 @@ public class LeagueEntityMapper implements Function<List<League>, List<LeagueEnt
     }
     Set<String> rules = league.getRules() == null
         ? Set.of()
-        : league.getRules().stream().map(League.Rule::getId).collect(Collectors.toSet());
+        : league.getRules().stream()
+            .map(rule -> rule == null ? null : rule.getId())
+            .collect(Collectors.toSet());
     boolean plain = rules.isEmpty();
     boolean hardcore = rules.equals(Set.of(HARDCORE_RULE));
     if (Boolean.TRUE.equals(category.getCurrent())) {
@@ -56,7 +58,6 @@ public class LeagueEntityMapper implements Function<List<League>, List<LeagueEnt
               .ofNullable(dataAccessService.findLeagueByName(league.getId()))
               .orElseGet(LeagueEntity::new);
           leagueEntity.setName(league.getId());
-          leagueEntity.setKind(kindOf(league));
           return leagueEntity;
         })
         .toList();

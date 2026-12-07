@@ -78,6 +78,20 @@ public class SaveLeaguesTest {
     verify(leaguesRepository, never()).saveAll(anyList());
   }
 
+  @Test(description = "A list in a shape that marks nothing is not trusted: the marks stay")
+  void listWithoutAnyKindKeepsMarks() {
+    stored.add(entity("Standard", LeagueKind.STANDARD));
+    stored.add(entity("Covens", LeagueKind.LEAGUE));
+
+    service.saveLeagues(List.of(
+        League.builder().id("Standard").build(),
+        League.builder().id("Mirage").build()));
+
+    assertThat(kindOf("Standard")).isEqualTo(LeagueKind.STANDARD);
+    assertThat(kindOf("Covens")).isEqualTo(LeagueKind.LEAGUE);
+    assertThat(kindOf("Mirage")).isNull();
+  }
+
   private LeagueKind kindOf(String name) {
     return stored.stream().filter(league -> league.getName().equals(name)).findFirst().orElseThrow().getKind();
   }
