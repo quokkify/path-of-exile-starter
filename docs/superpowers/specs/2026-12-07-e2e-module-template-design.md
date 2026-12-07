@@ -266,6 +266,22 @@ Author's calls, recorded in a new `AGENTS.project.md`:
 - `copier update --vcs-ref v2.0.2` in the module directory reports no changes.
 - One separate review pass over the finished branch.
 
+## Added by the owner during execution
+
+Three requirements arrived after approval and are part of this change:
+
+- **One source for Selenide.** The module must not pin its own Selenide version next to the one q4j
+  brings. q4j exposes Selenide only at runtime, so the module declares `com.codeborne:selenide`
+  without a version and `consistentResolution { useRuntimeClasspathVersions() }` takes the version
+  q4j resolves.
+- **Chained test style.** Tests read as one q4j chain: `steps.action().verify().check().backToSteps()`.
+  A test body holds no assertions and no page calls of its own; every check is a method of a
+  `Verification` class. This applies to the UI tests and to `StartCommandTest`
+  (`TelegramBotSteps` / `TelegramBotVerification`).
+- **Page object split into containers.** `TelegramWebChatPage` holds `@FindBy` fields only; the
+  composer, the message list and the reply keyboard are q4j `Component` classes in
+  `service.telegram.web.component`, each with its own `@FindBy` elements.
+
 ## Left to the implementer
 
 - Exact Owner keys and file names for the new config classes (not named like q4j's own files).
