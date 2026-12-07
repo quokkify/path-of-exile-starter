@@ -44,6 +44,18 @@ public enum MessageState {
     return NO_CMD;
   }
 
+  /** Text after "/start": the payload of a deep link, or an empty string. */
+  public static String startPayload(String text) {
+    if (text == null) {
+      return StringUtils.EMPTY;
+    }
+    Matcher command = COMMAND.matcher(text.strip());
+    if (!command.matches() || !"start".equalsIgnoreCase(command.group(1)) || command.group(3) == null) {
+      return StringUtils.EMPTY;
+    }
+    return command.group(3).strip();
+  }
+
   /** Button text without its leading emoji, as a user would type it. */
   private String label() {
     int separator = value.indexOf(' ');

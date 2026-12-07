@@ -46,12 +46,32 @@ public class MessageStateTest {
   @DataProvider
   Object[][] unknown() {
     return new Object[][] {
-        {null}, {""}, {"   "}, {"/unknown"}, {"/helpme"}, {"/settingsx"}, {"help"}, {"hello"}, {"/started"}, {"/startle me"}, {"Start now"}, {"💎"},
+        {null}, {""}, {"   "}, {"/unknown"}, {"/helpme"}, {"/settingsx"}, {"help"}, {"hello"},
+        {"/started"}, {"/startle me"}, {"Start now"}, {"💎"},
     };
   }
 
   @Test(dataProvider = "unknown")
   void everythingElseIsNoCommand(String text) {
     assertThat(MessageState.byText(text)).isEqualTo(MessageState.NO_CMD);
+  }
+
+  @DataProvider
+  Object[][] payloads() {
+    return new Object[][] {
+        {"/start skills", "skills"},
+        {"/start@some_bot  Vendor ", "Vendor"},
+        {"/START divination", "divination"},
+        {"/start", ""},
+        {"/start@some_bot", ""},
+        {"/settings skills", ""},
+        {"skills", ""},
+        {null, ""},
+    };
+  }
+
+  @Test(dataProvider = "payloads")
+  void readsStartPayload(String text, String expected) {
+    assertThat(MessageState.startPayload(text)).isEqualTo(expected);
   }
 }
