@@ -1,40 +1,59 @@
-# PATH OF EXILE STARTER
+# Path of Exile Starter
 
-![Lint Status](https://github.com/quokkify/path-of-exile-starter/actions/workflows/lint.yml/badge.svg)
 ![Test Status](https://github.com/quokkify/path-of-exile-starter/actions/workflows/test.yml/badge.svg)
-
 [![Telegram Bot](https://img.shields.io/badge/Telegram-Connect-blue.svg?logo=telegram)](https://t.me/poe_consultant_bot)
-[![Renovate enabled](https://img.shields.io/badge/Renovate-enabled-brightgreen.svg?logo=renovate&style=flat)](https://renovatebot.com/)
 [![Latest Release](https://img.shields.io/github/v/release/quokkify/path-of-exile-starter?sort=semver)](https://github.com/quokkify/path-of-exile-starter/releases)
-[![Latest Tag](https://img.shields.io/github/v/tag/quokkify/path-of-exile-starter?sort=semver)](https://github.com/quokkify/path-of-exile-starter/tags)
-[![GitHub Stars](https://img.shields.io/github/stars/quokkify/path-of-exile-starter?style=flat)](https://github.com/quokkify/path-of-exile-starter/stargazers)
 
-Project status: [active development](.github/project-status.yml) · active implementation · production readiness not certified.
+A Telegram bot that shows the most profitable ways to earn your first Divine Orb in Path of Exile. Prices come
+from [poe.ninja](https://poe.ninja/).
 
-The documentation preview is hosted in [quokkify/.github](https://github.com/quokkify/.github/tree/main/assets/projects/path-of-exile-starter); runtime/build assets remain in this repository. To update the project scaffold, run `copier update --trust` and review the generated diff before committing.
+<img src="https://raw.githubusercontent.com/quokkify/.github/main/assets/projects/path-of-exile-starter/preview.gif" alt="The bot in Telegram: greeting, skill prices, vendor recipes and settings" width="380">
 
-## 📚 Overview
+Try it: [@poe_consultant_bot](https://t.me/poe_consultant_bot).
 
-- [Quick start](#-quick-start)
-- [Features](#-features)
-- [Documentation](https://quokkify.github.io/path-of-exile-starter/)
-- [FAQ](docs/FAQ.md#faq)
+## What the bot does
 
-## 🚀 Features
+- **Skills**: skill gems ranked by trade profit, page by page.
+- **Vendor Recipes** and **Divination Recipes**: what a recipe sells for and what its ingredients cost.
+- **Settings**: your league and the currency for prices (Chaos or Divine Orbs).
+- **Feedback**: one message from a user to the bot owner.
 
-- Bot over Webhook (Spring implementation)
-- Create / Read / Update values by Schedule
-- Easy analyze Path of Exile positions for trade
-- Use https://poe.ninja/ as the main data aggregator
-- Manage your own Settings over bot
-- Pagination
-- High level test coverage (units, integrations)
-- Using MockServer
+## Run it yourself
 
-## 🖥️ Quick start
+You need Java 25, Docker with Docker Compose, a Telegram bot token and a public `https://` URL for the webhook.
 
-1. Easy start for trading in Path of Exile
-2. Service is able to provide you positions for trade
-3. You are able to manage it over Telegram
+```bash
+# .env in the project root
+TELEGRAM_BOT_TOKEN=<your_bot_token>
+TELEGRAM_BOT_WEBHOOK=<public_https_webhook_url>
+```
 
-![preview](https://raw.githubusercontent.com/quokkify/.github/main/assets/projects/path-of-exile-starter/preview.gif)
+```bash
+bash tools/scripts/dev/run_app.sh    # start
+bash tools/scripts/dev/stop_app.sh   # stop
+```
+
+The bot registers its webhook at start-up. Details are in the [quick start](docs/quick-start.md).
+
+## Documentation
+
+The full site is at <https://quokkify.github.io/path-of-exile-starter/>.
+
+- [Quick start](docs/quick-start.md): local setup and environment variables.
+- [How to work with the bot](docs/guides/how_to_interact_with_skills.md): what a user sees and where it lives in code.
+- [Deploying to a VPS](docs/guides/deployment.md): deploy, backup, restore and secret rotation.
+- [Roadmap](docs/ROADMAP.md): what is done and what is planned.
+
+## How it is built
+
+Two Spring services and a MariaDB database with Flyway migrations:
+
+- `modules/spring-webflux-aggregator` loads prices from poe.ninja on a schedule and calculates profit.
+- `modules/spring-telegram-webhook` receives Telegram updates over a webhook and answers the user.
+- `modules/springless-integration-testng` holds the end-to-end checks.
+
+## Status
+
+[Active development](.github/project-status.yml); production readiness is not certified.
+
+The repository scaffold comes from [ci-kit](docs/ci-kit.md).

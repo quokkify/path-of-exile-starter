@@ -3,7 +3,7 @@ site_name = "Path of Exile Starter"
 site_description = "Documentation for operating and developing the Path of Exile Telegram bot."
 docs_dir = "docs"
 site_dir = "public"
-repo_url = "https://github.com/ylazakovich/path-of-exile-starter"
+repo_url = "https://github.com/quokkify/path-of-exile-starter"
 repo_name = "path-of-exile-starter"
 extra_css = ["stylesheets/custom.css"]
 nav = [
@@ -13,7 +13,6 @@ nav = [
         { "How To Work With The Bot" = "guides/how_to_interact_with_skills.md" },
         { "Deploying To A VPS" = "guides/deployment.md" },
     ] },
-    { "FAQ" = "FAQ.md" },
     { "Roadmap" = "ROADMAP.md" },
 ]
 
