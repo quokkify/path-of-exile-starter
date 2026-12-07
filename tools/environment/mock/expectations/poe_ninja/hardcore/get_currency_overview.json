@@ -1,23 +1,48 @@
 {
   "httpRequest": {
     "method": "GET",
-    "path": "/api/data/currencyoverview",
+    "path": "/poe1/api/economy/exchange/current/overview",
     "queryStringParameters": {
-      "league": ["Hardcore"],
-      "type": ["Currency"]
+      "league": [
+        "Hardcore"
+      ],
+      "type": [
+        "Currency"
+      ]
     },
     "headers": {
-      "Accept": ["application/json"],
-      "Host": ["poe.ninja"]
+      "Accept": [
+        "application/json"
+      ],
+      "Host": [
+        "poe.ninja"
+      ]
     }
   },
   "httpResponse": {
     "statusCode": 200,
     "headers": {
-      "Content-Type": ["application/json"]
+      "Content-Type": [
+        "application/json"
+      ]
     },
     "body": {
-      "lines": []
+      "core": {
+        "items": [
+          {
+            "id": "chaos",
+            "name": "Chaos Orb"
+          },
+          {
+            "id": "divine",
+            "name": "Divine Orb"
+          }
+        ],
+        "primary": "chaos",
+        "secondary": "divine"
+      },
+      "lines": [],
+      "items": []
     }
   },
   "times": {

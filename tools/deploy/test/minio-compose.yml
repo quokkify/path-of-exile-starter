@@ -1,0 +1,15 @@
+name: poe-backup-smoke-minio
+
+# Throwaway S3 endpoint for test/backup-smoke.sh. The credentials are test-only values, not secrets.
+# Image: Chainguard's MinIO build (the upstream minio/minio images are no longer published);
+# only the "latest" tag is public, so the digest is what pins it.
+services:
+  minio:
+    image: cgr.dev/chainguard/minio:latest@sha256:3afa53f93cbc0f3301d3d0fb455a66462b0195f0010d587c2f589dcec0a6627e
+    command: ["server", "/data"]
+    environment:
+      MINIO_ROOT_USER: smoke-test-only
+      MINIO_ROOT_PASSWORD: smoke-test-only-password
+    ports: ["127.0.0.1:${SMOKE_MINIO_PORT:-9000}:9000"]
+    tmpfs:
+      - /data:mode=1777

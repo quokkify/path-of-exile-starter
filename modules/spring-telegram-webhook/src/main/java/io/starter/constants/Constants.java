@@ -15,7 +15,7 @@ public class Constants {
 
   public static class Start {
     public static final String SKILLS_GUIDE_LINK =
-        "https://ylazakovich.github.io/path-of-exile-starter/guides/how_to_interact_with_skills/";
+        "https://quokkify.github.io/path-of-exile-starter/guides/how_to_interact_with_skills/";
     public static final String SKILLS = "Skills";
     public static final String SKILLS_WITH_DIVINE_RATE = "Skills (1 div = %d c)";
     public static final String VENDOR_RECIPES = "Vendor Recipes";
