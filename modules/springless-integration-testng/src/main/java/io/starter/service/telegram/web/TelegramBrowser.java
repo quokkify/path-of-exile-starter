@@ -54,7 +54,7 @@ public final class TelegramBrowser {
     WebSessionState state = awaitSession(SESSION_TIMEOUT);
     if (state == WebSessionState.LOGGED_OUT) {
       throw new IllegalStateException("No Telegram Web session in " + settings.profileDir()
-          + "; run ./gradlew :modules:springless-integration-testng:telegramWebLogin");
+          + "; run ./gradlew telegramWebLogin in modules/springless-integration-testng");
     }
     if (state == WebSessionState.NOT_LOADED) {
       throw new IllegalStateException("Telegram Web did not load within " + SESSION_TIMEOUT.toSeconds() + "s");

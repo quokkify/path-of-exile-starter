@@ -44,7 +44,7 @@ public final class TelegramUserClient implements AutoCloseable {
 
   public static TelegramUserClient open() {
     String noSession = "No Telegram session in " + TelegramE2eConfig.sessionDir()
-        + "; run ./gradlew :modules:springless-integration-testng:telegramLogin";
+        + "; run ./gradlew telegramLogin in modules/springless-integration-testng";
     try {
       Init.init();
     } catch (Exception e) {
