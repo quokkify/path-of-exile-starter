@@ -117,6 +117,35 @@ public class InteractionsTest extends BaseCallbackTest {
     assertThat(actual.getText()).contains("Orb of Testing x2").doesNotContain("n/a");
   }
 
+  @Test(description = "The warm-up waits longer for the aggregator than a button press does", timeOut = 10_000)
+  void testWarmUpToleratesSlowAggregator() throws InterruptedException {
+    LeagueEntity leagueEntity = mock(LeagueEntity.class);
+    VendorRecipeItemDiagnostic ingredient =
+        new VendorRecipeItemDiagnostic("Orb of Patience", 1, "currency", 1, 5.0, "ok");
+    VendorRecipeDiagnostic diagnostic = new VendorRecipeDiagnostic(
+        "slow-recipe", "Slow Recipe", null, java.util.List.of(ingredient), false, false);
+    java.util.concurrent.CountDownLatch loaded = new java.util.concurrent.CountDownLatch(1);
+
+    when(leagueEntity.getName()).thenReturn("Slow League");
+    when(callbackQuery.getData()).thenReturn(CallbackState.VENDOR_RECIPES.value);
+    when(userDao.readLeague(user)).thenReturn(leagueEntity);
+    when(userDao.readRecipePage(user)).thenReturn(1);
+    when(dataAccessService.findAllVendorRecipes(leagueEntity))
+        .thenReturn(java.util.List.of(new VendorRecipeEntity("Slow Recipe", 10.0, 3.0)));
+    // slower than the 2 s a button press is allowed to wait
+    when(a8rService.getVendorRecipeDiagnostics("Slow League"))
+        .thenReturn(Mono.delay(java.time.Duration.ofMillis(2500))
+            .thenReturn(java.util.List.of(diagnostic))
+            .doFinally(signal -> loaded.countDown()));
+
+    callbackAnswerService.warmVendorDiagnostics(java.util.List.of("Slow League"));
+    assertThat(loaded.await(8, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+    when(a8rService.getVendorRecipeDiagnostics("Slow League")).thenReturn(Mono.never());
+    EditMessageText actual = callbackAnswerService.onClickVendorRecipes(callbackQuery);
+
+    assertThat(actual.getText()).contains("Orb of Patience x1");
+  }
+
   @Test(description = "A failed load of recipe details is retried on the next opening")
   void testFailedLoadOfVendorRecipeDetailsIsRetried() {
     LeagueEntity leagueEntity = mock(LeagueEntity.class);

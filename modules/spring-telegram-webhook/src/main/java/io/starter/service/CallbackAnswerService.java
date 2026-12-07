@@ -49,6 +49,8 @@ public class CallbackAnswerService {
   private static final int MAX_DIVINATION_ROWS = 6;
   private static final int BOX_LINE_CONTENT_WIDTH = TABLE_WIDTH - 4;
   private static final Duration VENDOR_DIAGNOSTICS_REQUEST_TIMEOUT = Duration.ofSeconds(2);
+  // nobody waits for the start-up warm-up, so it can give a still starting aggregator more time
+  private static final Duration VENDOR_DIAGNOSTICS_WARM_UP_TIMEOUT = Duration.ofSeconds(30);
   private static final Duration VENDOR_DIAGNOSTICS_CACHE_TTL = Duration.ofMinutes(2);
 
   private final DataAccessService dataAccessService;
@@ -323,11 +325,12 @@ public class CallbackAnswerService {
   public void warmVendorDiagnostics(Collection<String> leagueNames) {
     leagueNames.stream()
         .filter(StringUtils::isNotBlank)
-        .forEach(leagueName -> refreshVendorRecipeDiagnosticsAsync(leagueName, "start-up warm-up"));
+        .forEach(leagueName -> refreshVendorRecipeDiagnosticsAsync(
+            leagueName, "start-up warm-up", VENDOR_DIAGNOSTICS_WARM_UP_TIMEOUT));
   }
 
   private VendorRecipeDiagnostic findVendorRecipeDiagnostic(String leagueName, String recipeName) {
-    refreshVendorRecipeDiagnosticsAsync(leagueName, recipeName);
+    refreshVendorRecipeDiagnosticsAsync(leagueName, recipeName, VENDOR_DIAGNOSTICS_REQUEST_TIMEOUT);
     List<VendorRecipeDiagnostic> diagnostics = getCachedVendorRecipeDiagnostics(leagueName);
     VendorRecipeDiagnostic matchedDiagnostic = diagnostics.stream()
         .filter(diagnostic -> diagnostic != null && recipeName.equalsIgnoreCase(diagnostic.recipeName()))
@@ -360,7 +363,7 @@ public class CallbackAnswerService {
     return List.of();
   }
 
-  private void refreshVendorRecipeDiagnosticsAsync(String leagueName, String recipeName) {
+  private void refreshVendorRecipeDiagnosticsAsync(String leagueName, String recipeName, Duration requestTimeout) {
     String cacheKey = normalizeName(leagueName);
     long now = System.currentTimeMillis();
     CachedVendorDiagnostics cached = vendorDiagnosticsCache.get(cacheKey);
@@ -369,8 +372,9 @@ public class CallbackAnswerService {
       return;
     }
 
-    a8rService.getVendorRecipeDiagnostics(leagueName)
-        .timeout(VENDOR_DIAGNOSTICS_REQUEST_TIMEOUT)
+    // deferred, so a failure to build the request also ends in doFinally and frees the in-flight marker
+    Mono.defer(() -> a8rService.getVendorRecipeDiagnostics(leagueName))
+        .timeout(requestTimeout)
         .onErrorResume(exception -> {
           log.warn(
               "Failed to refresh vendor diagnostics for league='{}', recipe='{}'.",
