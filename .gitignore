@@ -29,3 +29,6 @@ modules/**/local_resources/
 public
 tools/deploy/.deployed-version*
 tools/deploy/backup.log
+
+# Telegram E2E user session (secret)
+modules/springless-integration-testng/.telegram-session/
