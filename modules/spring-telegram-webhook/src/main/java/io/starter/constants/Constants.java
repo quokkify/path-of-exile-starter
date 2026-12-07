@@ -1,12 +1,23 @@
 package io.starter.constants;
 
+import java.util.List;
+
+import io.starter.model.telegram.MenuCommand;
+
 public class Constants {
 
   public static class General {
 
     public static final String SEPARATER = " : ";
     public static final String UNKNOWN_INPUT = "I did not get that. Use the menu below or send /start.";
-    public static final String QUESTION = "What options do you want to choose ?";
+    public static final String HELP = """
+        I show the most profitable ways to earn your first Divine in Path of Exile.
+
+        Start - pick a section: Skills, Vendor Recipes or Divination Recipes
+        Settings - choose your league and the currency for prices
+        /help - show this message""";
+    public static final String HELP_FEEDBACK = "\nFeedback - send a message to the bot owner";
+    public static final String QUESTION = "What would you like to see?";
     public static final String WELCOME_BEFORE_NAME = """
         %s
         Greetings, Exile\s""";
@@ -14,6 +25,13 @@ public class Constants {
         !
         I will tell you the most profitable ways to earn your first Divine.
         """;
+  }
+
+  public static class Commands {
+    public static final List<MenuCommand> MENU = List.of(
+        new MenuCommand("start", "Show the greeting and the menu"),
+        new MenuCommand("settings", "Choose your league and price currency"),
+        new MenuCommand("help", "What this bot can do"));
   }
 
   public static class Feedback {
@@ -36,6 +54,8 @@ public class Constants {
     public static final String SKILLS_WITH_DIVINE_RATE = "Skills (1 div = %d c)";
     public static final String VENDOR_RECIPES = "Vendor Recipes";
     public static final String DIVINATION_RECIPES = "Divination Recipes";
+    public static final String BACK = "« Back";
+    public static final String NO_SKILLS = "No skill prices for league '%s' yet. Try again later.";
   }
 
   public static class Recipes {
@@ -47,7 +67,6 @@ public class Constants {
 
   public static class Settings {
 
-    // TODO: Later need to make a feature for bot to show current user league dynamically
     public static final String ANSWER_FORMAT = """
         If you want change settings
         please select one of available options
@@ -56,9 +75,9 @@ public class Constants {
 
         League:
         ➡️ Standard %s
-        ➡️ League %s
+        ➡️ %s %s
         ➡️ Hardcore %s
-        ➡️ League Hardcore %s
+        ➡️ %s %s
 
         Currency:
         ➡️ Chaos Orbs %s

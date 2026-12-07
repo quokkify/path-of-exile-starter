@@ -1,12 +1,16 @@
 package io.starter.service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import io.starter.dto.AnalyzedSkillDto;
 import io.starter.entity.LeagueEntity;
+import io.starter.entity.LeagueKind;
 import io.starter.entity.ProcessedSkillEntity;
 import io.starter.entity.RateEntity;
 import io.starter.entity.SkillEntity;
@@ -22,11 +26,13 @@ import io.starter.repo.UniqueJewelsRepository;
 import io.starter.repo.VendorRecipeRepository;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@Log4j2
 public class DataAccessService {
 
   private final ProcessedSkillsRepository processedSkillsRepository;
@@ -118,8 +124,33 @@ public class DataAccessService {
 
   @Transactional
   public void saveLeagues(List<League> data) {
+    if (data == null || data.isEmpty()) {
+      // the list could not be loaded: the leagues keep the kinds they have
+      return;
+    }
     LeagueEntityMapper mapper = new LeagueEntityMapper(this);
-    List<LeagueEntity> entityList = mapper.apply(data);
+    List<LeagueEntity> entityList = new ArrayList<>(mapper.apply(data));
+    Map<String, LeagueKind> kinds = new HashMap<>();
+    data.forEach(league -> {
+      LeagueKind kind = LeagueEntityMapper.kindOf(league);
+      if (kind != null) {
+        kinds.put(league.getId(), kind);
+      }
+    });
+    if (kinds.isEmpty()) {
+      // a list that marks nothing is in a shape this code does not know: keep the marks, do not drop them all
+      log.warn("The league list marks no selectable league; league kinds are left as they are");
+    } else {
+      entityList.forEach(league -> league.setKind(kinds.get(league.getName())));
+      // a league missing from the game's list has ended: a user can no longer choose it
+      Set<String> listed = entityList.stream().map(LeagueEntity::getName).collect(Collectors.toSet());
+      leaguesRepository.findAll().stream()
+          .filter(league -> league.getKind() != null && !listed.contains(league.getName()))
+          .forEach(league -> {
+            league.setKind(null);
+            entityList.add(league);
+          });
+    }
     leaguesRepository.saveAll(entityList);
   }
 

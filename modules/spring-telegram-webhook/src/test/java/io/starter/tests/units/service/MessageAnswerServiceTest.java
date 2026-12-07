@@ -3,6 +3,7 @@ package io.starter.tests.units.service;
 import io.starter.constants.Constants;
 import io.starter.dao.UserDao;
 import io.starter.service.DataAccessService;
+import io.starter.service.FeedbackService;
 import io.starter.service.MessageAnswerService;
 import io.starter.service.SettingsService;
 
@@ -58,6 +59,21 @@ public class MessageAnswerServiceTest {
     assertThat(actual.getParseMode()).isNull();
     assertThat(actual.getText()).contains("Greetings, Exile " + name + "!");
     assertThat(boldPart(actual)).isEqualTo(name);
+  }
+
+  @Test
+  void helpMentionsFeedbackOnlyWhenItIsOn() {
+    FeedbackService feedback = mock(FeedbackService.class);
+    when(feedback.enabled()).thenReturn(true);
+    MessageAnswerService service = new MessageAnswerService(
+        mock(SettingsService.class), mock(UserDao.class), mock(DataAccessService.class), feedback);
+    Message message = mock(Message.class);
+    when(message.getChatId()).thenReturn(1L);
+
+    SendMessage actual = service.onHelp(message);
+
+    assertThat(actual.getText()).startsWith(Constants.General.HELP).contains("Feedback");
+    assertThat(actual.getReplyMarkup().toString()).contains("Feedback");
   }
 
   private static SendMessage greetingFor(String firstName) {

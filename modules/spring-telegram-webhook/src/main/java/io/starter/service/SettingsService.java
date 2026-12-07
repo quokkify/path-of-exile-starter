@@ -7,7 +7,7 @@ import io.starter.constants.Constants;
 import io.starter.constants.CurrencyDisplay;
 import io.starter.constants.League;
 import io.starter.dao.UserDao;
-import io.starter.entity.LeagueEntity;
+import io.starter.generator.messages.Markdown;
 import io.starter.generator.replykeyboard.InlineKeyboardGenerator;
 import io.starter.generator.replykeyboard.buttons.InlineKeyboardButtonGenerator;
 import io.starter.generator.replykeyboard.rows.InlineKeyboardRowGenerator;
@@ -27,32 +27,38 @@ public class SettingsService {
   private final UserDao userDao;
 
   public String generateInlineMessage(User user) {
-    LeagueEntity leagueEntity = userDao.readLeague(user);
     CurrencyDisplay currencyDisplay = userDao.readCurrency(user);
-    String empty = StringUtils.EMPTY;
-    String chaosSelected = currencyDisplay == CurrencyDisplay.CHAOS ? "⭐" : empty;
-    String divineSelected = currencyDisplay == CurrencyDisplay.DIVINE ? "⭐" : empty;
-    return switch (League.byId(leagueEntity.getId())) {
-      case STANDARD -> Constants.Settings.ANSWER_FORMAT
-          .formatted("⭐", empty, empty, empty, chaosSelected, divineSelected);
-      case LEAGUE -> Constants.Settings.ANSWER_FORMAT
-          .formatted(empty, "⭐", empty, empty, chaosSelected, divineSelected);
-      case HARDCORE -> Constants.Settings.ANSWER_FORMAT
-          .formatted(empty, empty, "⭐", empty, chaosSelected, divineSelected);
-      case LEAGUE_HARDCORE -> Constants.Settings.ANSWER_FORMAT
-          .formatted(empty, empty, empty, "⭐", chaosSelected, divineSelected);
-    };
+    League selected = userDao.readSelectedLeague(user);
+    return Constants.Settings.ANSWER_FORMAT.formatted(
+        mark(selected == League.STANDARD),
+        Markdown.escape(leagueName(League.LEAGUE, Constants.Settings.LEAGUE)), mark(selected == League.LEAGUE),
+        mark(selected == League.HARDCORE),
+        Markdown.escape(leagueName(League.LEAGUE_HARDCORE, Constants.Settings.LEAGUE_HARDCORE)),
+        mark(selected == League.LEAGUE_HARDCORE),
+        mark(currencyDisplay == CurrencyDisplay.CHAOS),
+        mark(currencyDisplay == CurrencyDisplay.DIVINE));
+  }
+
+  private static String mark(boolean selected) {
+    return selected ? "⭐" : StringUtils.EMPTY;
+  }
+
+  /** The temporary league is shown under its real name once the league list is loaded. */
+  private String leagueName(League league, String fallback) {
+    String name = userDao.readLeagueName(league);
+    return name == null || name.isBlank() ? fallback : name;
   }
 
   public InlineKeyboardMarkup generateKeyboard() {
     InlineKeyboardButton button1 = InlineKeyboardButtonGenerator
         .generate(Constants.Settings.STANDARD, CallbackState.SETTING_STANDARD.value);
     InlineKeyboardButton button2 = InlineKeyboardButtonGenerator
-        .generate(Constants.Settings.LEAGUE, CallbackState.SETTING_LEAGUE.value);
+        .generate(leagueName(League.LEAGUE, Constants.Settings.LEAGUE), CallbackState.SETTING_LEAGUE.value);
     InlineKeyboardButton button3 = InlineKeyboardButtonGenerator
         .generate(Constants.Settings.HARDCORE, CallbackState.SETTING_HARDCORE.value);
     InlineKeyboardButton button4 = InlineKeyboardButtonGenerator
-        .generate(Constants.Settings.LEAGUE_HARDCORE, CallbackState.SETTING_LEAGUE_HARDCORE.value);
+        .generate(leagueName(League.LEAGUE_HARDCORE, Constants.Settings.LEAGUE_HARDCORE),
+            CallbackState.SETTING_LEAGUE_HARDCORE.value);
     InlineKeyboardButton button5 = InlineKeyboardButtonGenerator
         .generate(Constants.Settings.CURRENCY_CHAOS, CallbackState.SETTING_CURRENCY_CHAOS.value);
     InlineKeyboardButton button6 = InlineKeyboardButtonGenerator

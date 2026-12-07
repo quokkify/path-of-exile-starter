@@ -38,7 +38,7 @@ public class StaleReplyKeyboardTest extends BaseTest {
         .backToSteps()
         .pressReplyButton("Start")
         .verify()
-        .replyContains("What options do you want to choose ?")
+        .replyContains("What would you like to see?")
         .noFreshReplyButtonAppears("Start", Duration.ofSeconds(5));
   }
 }

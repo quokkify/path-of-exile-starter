@@ -1,5 +1,8 @@
 package io.starter.handler;
 
+import java.util.Locale;
+import java.util.Map;
+
 import io.starter.cache.state.CallbackState;
 import io.starter.cache.state.MessageState;
 import io.starter.dao.UserDao;
@@ -19,6 +22,11 @@ import org.telegram.telegrambots.meta.api.objects.message.Message;
 @Component
 @Slf4j
 public class UpdateHandler {
+
+  private static final Map<String, CallbackState> DEEP_LINK_SECTIONS = Map.of(
+      "skills", CallbackState.SKILLS,
+      "vendor", CallbackState.VENDOR_RECIPES,
+      "divination", CallbackState.DIVINATION_RECIPES);
 
   private final MessageAnswerService messageAnswerService;
   private final CallbackAnswerService callbackAnswerService;
@@ -60,13 +68,23 @@ public class UpdateHandler {
       }
     }
     return switch (state) {
-      case WELCOME -> messageAnswerService.onFirstStart(message);
+      case WELCOME -> onStart(message);
       case START -> messageAnswerService.onClickStart(message);
       case SETTINGS -> messageAnswerService.onClickSettings(message);
+      case HELP -> messageAnswerService.onHelp(message);
       // only in a private chat: in a group this would answer every message, join and pin
       // FEEDBACK reaches the switch only when the feedback is off or the chat is not private
       case NO_CMD, FEEDBACK -> message.isUserMessage() ? messageAnswerService.onUnknownInput(message) : null;
     };
+  }
+
+  /** "/start skills" (a deep link) opens the section at once; any other "/start" greets. */
+  private BotApiMethod<?> onStart(Message message) {
+    String payload = MessageState.startPayload(message.getText()).toLowerCase(Locale.ROOT);
+    CallbackState section = DEEP_LINK_SECTIONS.get(payload);
+    return section == null
+        ? messageAnswerService.onFirstStart(message)
+        : callbackAnswerService.openSection(message, section);
   }
 
   private static boolean isCommand(String text) {
@@ -91,6 +109,7 @@ public class UpdateHandler {
           -> callbackAnswerService.onClickVendorRecipes(callback);
       case DIVINATION_RECIPES, REFRESH_DIVINATION_RECIPES -> callbackAnswerService.onClickDivinationRecipes(callback);
       case ANIMA_STONE, REFRESH_ANIMA_STONE -> callbackAnswerService.onClickAnimaStone(callback);
+      case BACK_TO_SECTIONS -> messageAnswerService.onClickBack(callback);
       default -> null;
     };
   }

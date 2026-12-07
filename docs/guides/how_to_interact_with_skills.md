@@ -9,25 +9,40 @@ This guide describes both user flow in Telegram and developer flow for maintaini
 - Open [@poe_consultant_bot](https://t.me/poe_consultant_bot)
 - Use `/start`
 - Bot responds with the main keyboard
+- The command menu next to the input field lists `/start`, `/settings` and `/help`
+- `Start` asks which section to open: `Skills`, `Vendor Recipes` or `Divination Recipes`
 
 ### 2. Use **Skills**
 
 - Tap `Skills` from the main menu
-- Use arrows (`left`/`right`) to paginate items
+- Use arrows (`left`/`right`) to paginate items; they are hidden while there is only one page
 - Use refresh button to reload current page
 - Use `Link to guide` to open this documentation page
+- Use `« Back` to return the same message to the choice of a section
+- When there are no prices for the league yet, the bot says so instead of showing a table
 
 ### 3. Use **Vendor Recipes**
 
 - Tap `Vendor Recipes`
 - Navigate recipes page by page
+- Use `« Back` to return to the choice of a section
 - Review ingredients and price values for the selected league
 
 ### 4. Use **Settings**
 
-- Open `Settings`
-- Choose one of available leagues
+- Open `Settings` (the menu button or `/settings`)
+- Choose one of available leagues; the current temporary league is shown under its real name
 - Bot stores selected league and uses it in next calculations
+
+### 5. Share a section
+
+A link with a `start` parameter opens a section at once:
+
+- `https://t.me/poe_consultant_bot?start=skills`
+- `https://t.me/poe_consultant_bot?start=vendor`
+- `https://t.me/poe_consultant_bot?start=divination`
+
+The same works as a message: `/start skills`. Any other parameter shows the usual greeting.
 
 ## Developer flow
 

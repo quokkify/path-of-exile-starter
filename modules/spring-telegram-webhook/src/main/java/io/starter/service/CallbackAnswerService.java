@@ -18,6 +18,8 @@ import io.starter.entity.LeagueEntity;
 import io.starter.entity.UniqueJewelEntity;
 import io.starter.entity.VendorRecipeEntity;
 import io.starter.generator.messages.EditMessageGenerator;
+import io.starter.generator.messages.Markdown;
+import io.starter.generator.messages.SendMessageGenerator;
 import io.starter.generator.replykeyboard.InlineKeyboardGenerator;
 import io.starter.generator.replykeyboard.buttons.InlineKeyboardButtonGenerator;
 import io.starter.generator.replykeyboard.rows.InlineKeyboardRowGenerator;
@@ -29,9 +31,11 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
+import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageText;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import org.telegram.telegrambots.meta.api.objects.User;
+import org.telegram.telegrambots.meta.api.objects.message.Message;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardRow;
@@ -61,6 +65,9 @@ public class CallbackAnswerService {
   private final ConcurrentMap<String, CachedVendorDiagnostics> vendorDiagnosticsCache = new ConcurrentHashMap<>();
   private final ConcurrentMap<String, Boolean> vendorDiagnosticsRefreshInFlight = new ConcurrentHashMap<>();
 
+  private record SectionView(String text, InlineKeyboardMarkup keyboard) {
+  }
+
   public EditMessageText onClickSetting(CallbackQuery callbackQuery) {
     CallbackState callbackState = CallbackState.byData(callbackQuery.getData());
     League league = League.byCallbackState(callbackState);
@@ -79,38 +86,58 @@ public class CallbackAnswerService {
   }
 
   public EditMessageText onClickSkills(CallbackQuery callbackQuery) {
-    User from = callbackQuery.getFrom();
+    return edit(callbackQuery, skills(callbackQuery.getFrom(), CallbackState.byData(callbackQuery.getData())));
+  }
+
+  public EditMessageText onClickVendorRecipes(CallbackQuery callbackQuery) {
+    return edit(callbackQuery, vendorRecipes(callbackQuery.getFrom(), CallbackState.byData(callbackQuery.getData())));
+  }
+
+  public EditMessageText onClickDivinationRecipes(CallbackQuery callbackQuery) {
+    return edit(callbackQuery, divinationRecipes(callbackQuery.getFrom()));
+  }
+
+  /** Opens a section as a new message, for a deep link: the same text and buttons as after a click. */
+  public SendMessage openSection(Message message, CallbackState section) {
+    User from = message.getFrom();
+    SectionView view = switch (section) {
+      case SKILLS -> skills(from, section);
+      case VENDOR_RECIPES -> vendorRecipes(from, section);
+      case DIVINATION_RECIPES -> divinationRecipes(from);
+      default -> throw new IllegalArgumentException("Not a section: " + section);
+    };
+    return SendMessageGenerator.generate(view.text(), message.getChatId(), view.keyboard());
+  }
+
+  private static EditMessageText edit(CallbackQuery callbackQuery, SectionView view) {
+    return EditMessageGenerator.generate(callbackQuery.getMessage(), view.text(), view.keyboard());
+  }
+
+  private SectionView skills(User from, CallbackState callbackState) {
     LeagueEntity leagueEntity = userDao.readLeague(from);
     List<Skill> skills = dataAccessService.findAllSkills(leagueEntity);
     CurrencyDisplay currencyDisplay = resolveCurrency(userDao.readCurrency(from));
     Double divineRate = readDivineRate(leagueEntity);
-    CallbackState callbackState = CallbackState.byData(callbackQuery.getData());
     int page = checkAndSyncPage(userDao.readSkillPage(from), skills.size(), SKILLS_PER_PAGE);
     int totalPages = calculateTotalPages(skills.size(), SKILLS_PER_PAGE);
-    String inlineMessage = StringUtils.EMPTY;
-    if (callbackState == CallbackState.SKILLS || callbackState == CallbackState.REFRESH_SKILLS) {
-      inlineMessage = toPaginatedSkillMessage(page, skills, leagueEntity, currencyDisplay, divineRate);
-    }
     if (callbackState == CallbackState.SKILLS_NEXT) {
       page = checkAndSyncPage(++page, skills.size(), SKILLS_PER_PAGE);
-      inlineMessage = toPaginatedSkillMessage(page, skills, leagueEntity, currencyDisplay, divineRate);
     }
     if (callbackState == CallbackState.SKILLS_PREVIOUS) {
       page = checkAndSyncPage(--page, skills.size(), SKILLS_PER_PAGE);
-      inlineMessage = toPaginatedSkillMessage(page, skills, leagueEntity, currencyDisplay, divineRate);
     }
+    String inlineMessage = skills.isEmpty()
+        ? Constants.Start.NO_SKILLS.formatted(Markdown.escape(leagueEntity.getName()))
+        : toPaginatedSkillMessage(page, skills, leagueEntity, currencyDisplay, divineRate);
     userDao.saveSkillPage(from, page);
-    InlineKeyboardMarkup keyboard = onClickSkills(page, totalPages);
-    return EditMessageGenerator.generate(callbackQuery.getMessage(), inlineMessage, keyboard);
+    return new SectionView(inlineMessage, onClickSkills(page, totalPages));
   }
 
-  public EditMessageText onClickVendorRecipes(CallbackQuery callbackQuery) {
-    User from = callbackQuery.getFrom();
+  private SectionView vendorRecipes(User from, CallbackState callbackState) {
     LeagueEntity leagueEntity = userDao.readLeague(from);
     CurrencyDisplay currencyDisplay = resolveCurrency(userDao.readCurrency(from));
     Double divineRate = readDivineRate(leagueEntity);
     List<VendorRecipeEntity> recipes = dataAccessService.findAllVendorRecipes(leagueEntity);
-    CallbackState callbackState = CallbackState.byData(callbackQuery.getData());
     int page = userDao.readRecipePage(from);
     int totalPages = calculateTotalPages(recipes.size(), VENDOR_RECIPES_PER_PAGE);
     String inlineMessage;
@@ -142,8 +169,7 @@ public class CallbackAnswerService {
       );
     }
     userDao.saveRecipePage(from, page);
-    InlineKeyboardMarkup keyboard = onClickVendorRecipes(page, totalPages, recipes.isEmpty());
-    return EditMessageGenerator.generate(callbackQuery.getMessage(), inlineMessage, keyboard);
+    return new SectionView(inlineMessage, onClickVendorRecipes(page, totalPages, recipes.isEmpty()));
   }
 
   public EditMessageText onClickAnimaStone(CallbackQuery callbackQuery) {
@@ -158,16 +184,14 @@ public class CallbackAnswerService {
     return EditMessageGenerator.generate(callbackQuery.getMessage(), inlineMessage, keyboard);
   }
 
-  public EditMessageText onClickDivinationRecipes(CallbackQuery callbackQuery) {
-    User from = callbackQuery.getFrom();
+  private SectionView divinationRecipes(User from) {
     LeagueEntity leagueEntity = userDao.readLeague(from);
     CurrencyDisplay currencyDisplay = resolveCurrency(userDao.readCurrency(from));
     Double divineRate = readDivineRate(leagueEntity);
     List<DivinationRecipeService.DivinationRecipeProjection> recipes =
         divinationRecipeService.findProfitableRecipes(leagueEntity);
     String inlineMessage = toDivinationRecipesMessage(leagueEntity, recipes, currencyDisplay, divineRate);
-    InlineKeyboardMarkup keyboard = onClickDivinationRecipes();
-    return EditMessageGenerator.generate(callbackQuery.getMessage(), inlineMessage, keyboard);
+    return new SectionView(inlineMessage, onClickDivinationRecipes());
   }
 
   private InlineKeyboardMarkup onClickSkills(int page, int totalPages) {
@@ -175,23 +199,30 @@ public class CallbackAnswerService {
         InlineKeyboardButtonGenerator.generate("Link to guide", CallbackState.NO_CMD.value);
     linkToGuide.setUrl(Constants.Start.SKILLS_GUIDE_LINK);
     List<InlineKeyboardButton> headerButtons = List.of(linkToGuide);
+    List<InlineKeyboardButton> footerButtons = footer(CallbackState.REFRESH_SKILLS);
+    if (totalPages <= 1) {
+      return InlineKeyboardGenerator.withRows(InlineKeyboardRowGenerator.generate(headerButtons, footerButtons));
+    }
     List<InlineKeyboardButton> bodyButtons = List.of(
         InlineKeyboardButtonGenerator.generate(Emoji.LEFT.value, CallbackState.SKILLS_PREVIOUS.value),
         InlineKeyboardButtonGenerator.generate("%d/%d".formatted(page, totalPages), CallbackState.CURRENT.value),
         InlineKeyboardButtonGenerator.generate(Emoji.RIGHT.value, CallbackState.SKILLS_NEXT.value)
     );
-    List<InlineKeyboardButton> footerButtons = List.of(
-        InlineKeyboardButtonGenerator.generate(Emoji.REPEAT.value, CallbackState.REFRESH_SKILLS.value)
-    );
     List<InlineKeyboardRow> keyboard = InlineKeyboardRowGenerator.generate(headerButtons, bodyButtons, footerButtons);
     return InlineKeyboardGenerator.withRows(keyboard);
   }
 
+  /** Last row of every section: back to the section choice, then refresh. */
+  private static List<InlineKeyboardButton> footer(CallbackState refresh) {
+    return List.of(
+        InlineKeyboardButtonGenerator.generate(Constants.Start.BACK, CallbackState.BACK_TO_SECTIONS.value),
+        InlineKeyboardButtonGenerator.generate(Emoji.REPEAT.value, refresh.value)
+    );
+  }
+
   private InlineKeyboardMarkup onClickDivinationRecipes() {
-    InlineKeyboardButton refresh = InlineKeyboardButtonGenerator
-        .generate(Emoji.REPEAT.value, CallbackState.REFRESH_DIVINATION_RECIPES.value);
-    List<InlineKeyboardButton> row = List.of(refresh);
-    List<InlineKeyboardRow> keyboard = InlineKeyboardRowGenerator.generate(row);
+    List<InlineKeyboardRow> keyboard =
+        InlineKeyboardRowGenerator.generate(footer(CallbackState.REFRESH_DIVINATION_RECIPES));
     return InlineKeyboardGenerator.withRows(keyboard);
   }
 
@@ -572,20 +603,14 @@ public class CallbackAnswerService {
   }
 
   private InlineKeyboardMarkup onClickVendorRecipes(int page, int totalPages, boolean isEmpty) {
-    List<InlineKeyboardButton> bodyButtons;
+    List<InlineKeyboardButton> footerButtons = footer(CallbackState.REFRESH_VENDOR_RECIPES);
     if (isEmpty || totalPages <= 1) {
-      bodyButtons = List.of(
-          InlineKeyboardButtonGenerator.generate("%d/%d".formatted(page, totalPages), CallbackState.CURRENT.value)
-      );
-    } else {
-      bodyButtons = List.of(
-          InlineKeyboardButtonGenerator.generate(Emoji.LEFT.value, CallbackState.VENDOR_RECIPES_PREVIOUS.value),
-          InlineKeyboardButtonGenerator.generate("%d/%d".formatted(page, totalPages), CallbackState.CURRENT.value),
-          InlineKeyboardButtonGenerator.generate(Emoji.RIGHT.value, CallbackState.VENDOR_RECIPES_NEXT.value)
-      );
+      return InlineKeyboardGenerator.withRows(InlineKeyboardRowGenerator.generate(footerButtons));
     }
-    List<InlineKeyboardButton> footerButtons = List.of(
-        InlineKeyboardButtonGenerator.generate(Emoji.REPEAT.value, CallbackState.REFRESH_VENDOR_RECIPES.value)
+    List<InlineKeyboardButton> bodyButtons = List.of(
+        InlineKeyboardButtonGenerator.generate(Emoji.LEFT.value, CallbackState.VENDOR_RECIPES_PREVIOUS.value),
+        InlineKeyboardButtonGenerator.generate("%d/%d".formatted(page, totalPages), CallbackState.CURRENT.value),
+        InlineKeyboardButtonGenerator.generate(Emoji.RIGHT.value, CallbackState.VENDOR_RECIPES_NEXT.value)
     );
     List<InlineKeyboardRow> keyboard = InlineKeyboardRowGenerator.generate(bodyButtons, footerButtons);
     return InlineKeyboardGenerator.withRows(keyboard);

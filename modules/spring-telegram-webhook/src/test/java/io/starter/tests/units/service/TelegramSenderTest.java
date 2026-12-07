@@ -1,8 +1,10 @@
 package io.starter.tests.units.service;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
+import io.starter.model.telegram.MenuCommand;
 import io.starter.service.TelegramSender;
 
 import io.qameta.allure.Epic;
@@ -86,6 +88,33 @@ public class TelegramSenderTest {
 
     assertThat(sent).isFalse();
     assertThat(captured.get()).isNull();
+  }
+
+  @Test(description = "The command menu is posted to setMyCommands in the given order")
+  void setsCommandMenu() {
+    List<MenuCommand> commands = List.of(new MenuCommand("start", "Greeting"), new MenuCommand("help", "Help"));
+
+    Boolean accepted = sender(respond(HttpStatus.OK, "{\"ok\":true,\"result\":true}"), TOKEN)
+        .setCommands(commands).block();
+
+    assertThat(accepted).isTrue();
+    ClientRequest request = captured.get();
+    assertThat(request.url().getRawPath()).isEqualTo("/bot123:SECRET-TOKEN/setMyCommands");
+    MockClientHttpRequest written = new MockClientHttpRequest(request.method(), request.url());
+    request.writeTo(written, ExchangeStrategies.withDefaults()).block();
+    JsonNode json = JsonMapper.builder().build().readTree(written.getBodyAsString().block()).get("commands");
+    assertThat(json.size()).isEqualTo(2);
+    assertThat(json.get(0).get("command").asString()).isEqualTo("start");
+    assertThat(json.get(0).get("description").asString()).isEqualTo("Greeting");
+    assertThat(json.get(1).get("command").asString()).isEqualTo("help");
+  }
+
+  @Test(description = "A rejected command menu is reported and does not throw")
+  void rejectedCommandMenuIsReported() {
+    Boolean accepted = sender(respond(HttpStatus.UNAUTHORIZED, "{\"ok\":false}"), TOKEN)
+        .setCommands(List.of(new MenuCommand("start", "Greeting"))).block();
+
+    assertThat(accepted).isFalse();
   }
 
   private TelegramSender sender(ExchangeFunction exchange, String token) {
