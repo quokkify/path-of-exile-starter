@@ -2,9 +2,8 @@ package io.starter.service.telegram;
 
 import java.util.concurrent.TimeUnit;
 
-import io.starter.config.TelegramE2EConfiguration;
+import io.starter.config.TelegramE2eConfig;
 
-import dev.quokkify.config.ConfigRegistry;
 import it.tdlight.Init;
 import it.tdlight.client.AuthenticationSupplier;
 import it.tdlight.client.SimpleTelegramClient;
@@ -23,14 +22,13 @@ public final class TelegramLogin {
   }
 
   static void main(String[] args) throws Exception {
-    TelegramE2EConfiguration config = ConfigRegistry.get(TelegramE2EConfiguration.class);
     Init.init();
     try (SimpleTelegramClientFactory factory = new SimpleTelegramClientFactory();
-        SimpleTelegramClient client = factory.builder(TelegramSettings.create(config))
+        SimpleTelegramClient client = factory.builder(TelegramSettings.create())
             .build(AuthenticationSupplier.consoleLogin())) {
       TdApi.User me = client.getMeAsync().get(LOGIN_TIMEOUT_MINUTES, TimeUnit.MINUTES);
       System.out.printf("Logged in as %s (id %d); session saved in %s%n", me.firstName, me.id,
-          config.sessionDir());
+          TelegramE2eConfig.sessionDir());
     }
   }
 }

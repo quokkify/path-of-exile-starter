@@ -1,12 +1,11 @@
 package io.starter.service.telegram.web;
 
-import java.nio.file.Path;
 import java.time.Duration;
 
-import io.starter.config.TelegramUiConfiguration;
+import io.starter.config.TelegramUiConfig;
+import io.starter.model.telegram.TelegramUiSettings;
 
 import com.codeborne.selenide.Selenide;
-import dev.quokkify.config.ConfigRegistry;
 
 /**
  * One-time interactive login to Telegram Web in the test environment; the session stays in the browser profile.
@@ -19,8 +18,7 @@ public final class TelegramWebLogin {
   }
 
   public static void main(String[] args) {
-    TelegramUiSettings headed = TelegramUiSettings.forLogin(ConfigRegistry.get(TelegramUiConfiguration.class),
-        Path.of("").toAbsolutePath());
+    TelegramUiSettings headed = TelegramUiConfig.loginSettings();
     TelegramBrowser.configure(headed);
     WebSessionState state;
     try {

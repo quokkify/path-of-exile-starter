@@ -2,12 +2,11 @@ package io.starter.step;
 
 import java.time.Duration;
 
-import io.starter.config.TelegramE2EConfiguration;
+import io.starter.config.TelegramE2eConfig;
 import io.starter.model.telegram.BotReply;
 import io.starter.service.telegram.TelegramUserClient;
 import io.starter.verification.TelegramBotVerification;
 
-import dev.quokkify.config.ConfigRegistry;
 import dev.quokkify.step.AbstractSteps;
 import io.qameta.allure.Step;
 
@@ -24,10 +23,9 @@ public class TelegramBotSteps extends AbstractSteps<TelegramBotVerification> {
 
   @Step("Open the saved Telegram user session")
   public TelegramBotSteps openSession() {
-    TelegramE2EConfiguration config = ConfigRegistry.get(TelegramE2EConfiguration.class);
-    client = TelegramUserClient.open(config);
-    botUsername = config.botUsername();
-    timeout = Duration.ofSeconds(config.replyTimeoutSeconds());
+    client = TelegramUserClient.open();
+    botUsername = TelegramE2eConfig.botUsername();
+    timeout = TelegramE2eConfig.replyTimeout();
     return this;
   }
 

@@ -5,10 +5,9 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
-import io.starter.config.TelegramUiConfiguration;
-import io.starter.service.telegram.web.TelegramUiSettings;
+import io.starter.config.TelegramUiConfig;
+import io.starter.model.telegram.TelegramUiSettings;
 
-import org.aeonbits.owner.ConfigFactory;
 import org.testng.annotations.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -16,88 +15,63 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class TelegramUiSettingsTest {
 
-  private static final Path ROOT = Path.of(System.getProperty("java.io.tmpdir")).toAbsolutePath();
-  private static final Path MODULE = ROOT.resolve("module");
+  private static final Path MODULE = Path.of("module").toAbsolutePath();
+  private static final String PROFILE = ".telegram-web-profile";
+  private static final String WEB_URL = "https://web.telegram.org/k/?test=1";
+  private static final int TIMEOUT_SECONDS = 30;
 
   @Test
   void relativeProfileResolvesAgainstModuleDir() {
-    TelegramUiSettings settings = TelegramUiSettings.from(config(Map.of()), MODULE);
+    TelegramUiSettings settings = TelegramUiConfig.fromProperties(properties(Map.of()), MODULE);
 
-    assertThat(settings.profileDir()).isEqualTo(MODULE.resolve(".telegram-web-profile").normalize());
+    assertThat(settings.profileDir()).isEqualTo(MODULE.resolve(PROFILE).normalize());
   }
 
   @Test
   void absoluteProfileIsKept() {
-    Path elsewhere = ROOT.resolve("elsewhere").normalize();
+    Path elsewhere = Path.of("elsewhere").toAbsolutePath().normalize();
 
-    TelegramUiSettings settings = TelegramUiSettings.from(
-        config(Map.of("TG_WEB_PROFILE_DIR", elsewhere.toString())), MODULE);
+    TelegramUiSettings settings = TelegramUiConfig.fromProperties(
+        properties(Map.of("TG_WEB_PROFILE_DIR", elsewhere.toString())), MODULE);
 
     assertThat(settings.profileDir()).isEqualTo(elsewhere);
   }
 
   @Test
   void defaults() {
-    TelegramUiSettings settings = TelegramUiSettings.from(config(Map.of()), MODULE);
+    TelegramUiSettings settings = TelegramUiConfig.fromProperties(properties(Map.of()), MODULE);
 
-    assertThat(settings.webUrl()).isEqualTo("https://web.telegram.org/k/?test=1");
+    assertThat(settings.webUrl()).isEqualTo(WEB_URL);
     assertThat(settings.headless()).isFalse();
-    assertThat(settings.replyTimeout()).isEqualTo(Duration.ofSeconds(30));
+    assertThat(settings.replyTimeout()).isEqualTo(Duration.ofSeconds(TIMEOUT_SECONDS));
   }
 
   @Test
   void missingFirstNameFailsNamingTheKey() {
-    assertThatThrownBy(() -> TelegramUiSettings.from(new StubConfig(null, "some_bot"), MODULE))
+    assertThatThrownBy(() -> TelegramUiSettings.of(PROFILE, WEB_URL, false, null, "some_bot", TIMEOUT_SECONDS, MODULE))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("E2E_TELEGRAM_USER_FIRST_NAME");
   }
 
   @Test
   void blankBotUsernameFailsNamingTheKey() {
-    assertThatThrownBy(() -> TelegramUiSettings.from(new StubConfig("Tester", " "), MODULE))
+    assertThatThrownBy(() -> TelegramUiSettings.of(PROFILE, WEB_URL, false, "Tester", " ", TIMEOUT_SECONDS, MODULE))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("E2E_TELEGRAM_BOT_USERNAME");
   }
 
-  private static TelegramUiConfiguration config(Map<String, String> overrides) {
-    Map<String, String> props = new HashMap<>(required());
-    props.putAll(overrides);
-    return ConfigFactory.create(TelegramUiConfiguration.class, props);
-  }
-
   @Test
   void loginNeedsNeitherFirstNameNorBotAndIsAlwaysHeaded() {
-    TelegramUiSettings settings = TelegramUiSettings.forLogin(new StubConfig(null, null), MODULE);
+    TelegramUiSettings settings = TelegramUiSettings.forLogin(PROFILE, WEB_URL, TIMEOUT_SECONDS, MODULE);
 
-    assertThat(settings.profileDir()).isEqualTo(MODULE.resolve(".telegram-web-profile").normalize());
+    assertThat(settings.profileDir()).isEqualTo(MODULE.resolve(PROFILE).normalize());
     assertThat(settings.headless()).isFalse();
   }
 
-  /** Bypasses the environment, which owner ranks above imported properties. */
-  private record StubConfig(String userFirstName, String botUsername) implements TelegramUiConfiguration {
-
-    @Override
-    public String profileDir() {
-      return ".telegram-web-profile";
-    }
-
-    @Override
-    public String webUrl() {
-      return "https://web.telegram.org/k/?test=1";
-    }
-
-    @Override
-    public boolean headless() {
-      return false;
-    }
-
-    @Override
-    public int replyTimeoutSeconds() {
-      return 30;
-    }
-  }
-
-  private static Map<String, String> required() {
-    return Map.of("E2E_TELEGRAM_USER_FIRST_NAME", "Tester", "E2E_TELEGRAM_BOT_USERNAME", "some_bot");
+  private static Map<String, String> properties(Map<String, String> overrides) {
+    Map<String, String> properties = new HashMap<>(
+        Map.of("E2E_TELEGRAM_USER_FIRST_NAME", "Tester", "E2E_TELEGRAM_BOT_USERNAME", "some_bot"));
+    properties.putAll(overrides);
+    return properties;
   }
 }

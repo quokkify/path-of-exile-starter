@@ -1,8 +1,9 @@
 package io.starter.step;
 
+import io.starter.config.TelegramUiConfig;
 import io.starter.helper.ChatScreenshots;
+import io.starter.model.telegram.TelegramUiSettings;
 import io.starter.service.telegram.web.TelegramBrowser;
-import io.starter.service.telegram.web.TelegramUiSettings;
 import io.starter.service.telegram.web.TelegramWebChatPage;
 import io.starter.service.telegram.web.component.MessageList;
 import io.starter.verification.TelegramWebChatVerification;
@@ -29,7 +30,7 @@ public class TelegramWebChatSteps
 
   @Step("Open Telegram Web with the saved session")
   public TelegramWebChatSteps openSession() {
-    settings = TelegramUiSettings.fromEnvironment();
+    settings = TelegramUiConfig.settings();
     verification.withTimeout(settings.replyTimeout());
     TelegramBrowser.configure(settings);
     TelegramBrowser.openAndRequireSession(settings);

@@ -3,6 +3,8 @@ package io.starter.service.telegram.web;
 import java.nio.file.Path;
 import java.time.Duration;
 
+import io.starter.model.telegram.TelegramUiSettings;
+
 import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.Configuration;
 import com.codeborne.selenide.Selenide;

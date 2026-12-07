@@ -4,7 +4,7 @@ import org.aeonbits.owner.Config;
 
 @Config.LoadPolicy(Config.LoadType.MERGE)
 @Config.Sources({"system:env", "system:properties"})
-public interface TelegramE2EConfiguration extends Config {
+interface TelegramE2eConfiguration extends Config {
 
   @Key("TG_API_ID")
   int apiId();

@@ -8,7 +8,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
-import io.starter.config.TelegramE2EConfiguration;
+import io.starter.config.TelegramE2eConfig;
 import io.starter.model.telegram.BotReplies;
 import io.starter.model.telegram.BotReply;
 
@@ -42,8 +42,8 @@ public final class TelegramUserClient implements AutoCloseable {
     this.me = await(client.getMeAsync(), REQUEST_TIMEOUT, "getMe");
   }
 
-  public static TelegramUserClient open(TelegramE2EConfiguration config) {
-    String noSession = "No Telegram session in " + config.sessionDir()
+  public static TelegramUserClient open() {
+    String noSession = "No Telegram session in " + TelegramE2eConfig.sessionDir()
         + "; run ./gradlew :modules:springless-integration-testng:telegramLogin";
     try {
       Init.init();
@@ -53,7 +53,7 @@ public final class TelegramUserClient implements AutoCloseable {
     BlockingQueue<TdApi.Message> incoming = new LinkedBlockingQueue<>();
     CompletableFuture<Void> ready = new CompletableFuture<>();
     SimpleTelegramClientFactory factory = new SimpleTelegramClientFactory();
-    SimpleTelegramClientBuilder builder = factory.builder(TelegramSettings.create(config));
+    SimpleTelegramClientBuilder builder = factory.builder(TelegramSettings.create());
     builder.addUpdateHandler(TdApi.UpdateNewMessage.class, update -> incoming.add(update.message));
     builder.addUpdateHandler(TdApi.UpdateAuthorizationState.class, update -> {
       TdApi.AuthorizationState state = update.authorizationState;

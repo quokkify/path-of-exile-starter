@@ -4,7 +4,7 @@ import org.aeonbits.owner.Config;
 
 @Config.LoadPolicy(Config.LoadType.MERGE)
 @Config.Sources({"system:env", "system:properties"})
-public interface TelegramUiConfiguration extends Config {
+interface TelegramUiConfiguration extends Config {
 
   @Key("TG_WEB_PROFILE_DIR")
   @DefaultValue(".telegram-web-profile")
