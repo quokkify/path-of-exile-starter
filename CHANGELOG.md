@@ -1,5 +1,48 @@
 # Changelog
 
+## [0.3.0](https://github.com/quokkify/path-of-exile-starter/compare/v0.2.0...v0.3.0) (2026-12-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* **security:** DATABASE_USER and DATABASE_PASSWORD are required; existing local volumes must be recreated with `docker compose down -v`.
+
+### ✨ Features
+
+* **bot:** add Back, a command menu, deep links and real league names ([#1185](https://github.com/quokkify/path-of-exile-starter/issues/1185)) ([af4e02c](https://github.com/quokkify/path-of-exile-starter/commit/af4e02c5ad672b293f29376a07c56d2132ca8ca8))
+* **bot:** deliver user feedback to the owner's chat ([#1183](https://github.com/quokkify/path-of-exile-starter/issues/1183)) ([d203baa](https://github.com/quokkify/path-of-exile-starter/commit/d203baa890d10ff137b268e310b6d84b89d723a7))
+* **deploy:** add tag-based deploy, encrypted backups and a VPS runbook ([#1159](https://github.com/quokkify/path-of-exile-starter/issues/1159)) ([e87de52](https://github.com/quokkify/path-of-exile-starter/commit/e87de52f376c7464f5cf474e18cb3b26596f1123))
+* **deploy:** publish release images and add a production compose ([#1157](https://github.com/quokkify/path-of-exile-starter/issues/1157)) ([fc2e446](https://github.com/quokkify/path-of-exile-starter/commit/fc2e4464ab78ea64bcbc5c43ad99ac834250bcdf))
+* **security:** reject forged webhook updates and drop root DB access ([#1156](https://github.com/quokkify/path-of-exile-starter/issues/1156)) ([e1ea611](https://github.com/quokkify/path-of-exile-starter/commit/e1ea61161aa88ce53f0cf416af3de6f3c2157e96))
+
+
+### 🐛 Bug Fixes
+
+* **a8r:** load prices from poe.ninja's current API ([#1178](https://github.com/quokkify/path-of-exile-starter/issues/1178)) ([8e7ccfc](https://github.com/quokkify/path-of-exile-starter/commit/8e7ccfc9f16ede7c496319ada2dc6be1cb189b42)), closes [#1161](https://github.com/quokkify/path-of-exile-starter/issues/1161) [#1162](https://github.com/quokkify/path-of-exile-starter/issues/1162)
+* **bot:** answer unknown messages and every form of /start ([#1182](https://github.com/quokkify/path-of-exile-starter/issues/1182)) ([3c01163](https://github.com/quokkify/path-of-exile-starter/commit/3c01163a100702a27d728e86078e0298023bdf5b))
+* **bot:** keep user data out of INFO logs ([#1180](https://github.com/quokkify/path-of-exile-starter/issues/1180)) ([174db3c](https://github.com/quokkify/path-of-exile-starter/commit/174db3cc8a39b7a00c1664228eb7b56a19879449)), closes [#1172](https://github.com/quokkify/path-of-exile-starter/issues/1172)
+* **bot:** show the user's name in bold in the /start greeting ([#1160](https://github.com/quokkify/path-of-exile-starter/issues/1160)) ([237dcbc](https://github.com/quokkify/path-of-exile-starter/commit/237dcbc053029fea93b44048b0054c7381c987d5))
+* **bot:** stop button spinners, n/a ingredients and broken greetings ([#1181](https://github.com/quokkify/path-of-exile-starter/issues/1181)) ([13073c2](https://github.com/quokkify/path-of-exile-starter/commit/13073c2d5dc1c5c09c8b86a9bd83369a6fc8d65c))
+* **ci:** attribute the Java Allure results to a module ([#1136](https://github.com/quokkify/path-of-exile-starter/issues/1136)) ([977ad0d](https://github.com/quokkify/path-of-exile-starter/commit/977ad0d56d33c18f6cf7590a3563123d87c66451))
+
+
+### 📦 Dependencies
+
+* **docker-compose:** update flyway/flyway docker tag to v13.10.0 ([#1127](https://github.com/quokkify/path-of-exile-starter/issues/1127)) ([626b13d](https://github.com/quokkify/path-of-exile-starter/commit/626b13dbefed709bdaf4609d03711dcf4f08f675))
+* **dockerfile:** update docker images ([#1184](https://github.com/quokkify/path-of-exile-starter/issues/1184)) ([4c1764c](https://github.com/quokkify/path-of-exile-starter/commit/4c1764c6bcee1b5dd77d51613232ddd99609cb8c))
+* **github-actions:** update actions/checkout digest to d23441a ([#1128](https://github.com/quokkify/path-of-exile-starter/issues/1128)) ([fe2ede2](https://github.com/quokkify/path-of-exile-starter/commit/fe2ede2a824b07c740d3cc18bf4c3f25002b0f63))
+* **gradle-wrapper:** update gradle to v9.8.1 ([#1126](https://github.com/quokkify/path-of-exile-starter/issues/1126)) ([578658f](https://github.com/quokkify/path-of-exile-starter/commit/578658f6df52580b9bcd3619e222be25d929a6af))
+* **gradle:** update io.netty:netty-all to v4.2.19.final ([#1125](https://github.com/quokkify/path-of-exile-starter/issues/1125)) ([918bd8e](https://github.com/quokkify/path-of-exile-starter/commit/918bd8ecc1b2838cc0484f602362ee26087baa2b))
+* **gradle:** update org.hibernate.orm:hibernate-jcache to v7.4.12.final ([#1122](https://github.com/quokkify/path-of-exile-starter/issues/1122)) ([0ac4b14](https://github.com/quokkify/path-of-exile-starter/commit/0ac4b14aff70cb1fd40536cf3dd0d81e64a28597))
+* **gradle:** update org.mariadb.jdbc:mariadb-java-client to v3.5.11 [security] ([#1152](https://github.com/quokkify/path-of-exile-starter/issues/1152)) ([747eee7](https://github.com/quokkify/path-of-exile-starter/commit/747eee74a768241f800df82a618b7d3a5fd19e62))
+* **gradle:** update tools.jackson.core:jackson-databind to v3.2.3 [security] ([#1153](https://github.com/quokkify/path-of-exile-starter/issues/1153)) ([669c936](https://github.com/quokkify/path-of-exile-starter/commit/669c936cc96e19e414f91d0dbbcd33aafd2e2fd8))
+
+
+### ♻️ Refactoring
+
+* **api:** read the request log from the Reactor context via getOrEmpty ([#1150](https://github.com/quokkify/path-of-exile-starter/issues/1150)) ([309772a](https://github.com/quokkify/path-of-exile-starter/commit/309772a726d3328c5b176774bde17a7d98cf50c7))
+* **e2e:** move the end-to-end tests to the test template ([#1179](https://github.com/quokkify/path-of-exile-starter/issues/1179)) ([df16347](https://github.com/quokkify/path-of-exile-starter/commit/df163472307f1ed625ce6628f3e808e7167328d4))
+
 ## [0.2.0](https://github.com/quokkify/path-of-exile-starter/compare/v0.1.0...v0.2.0) (2026-09-29)
 
 
