@@ -2,46 +2,93 @@
 
 ## [0.3.0](https://github.com/quokkify/path-of-exile-starter/compare/v0.2.0...v0.3.0) (2026-12-07)
 
+<!-- project-toolkit:release-notes v2 -->
+**At a glance:** ⚠️ 1 breaking · 4 new · 8 fixed · 58 internal
 
-### ⚠ BREAKING CHANGES
+### ⚠️ Breaking changes
 
-* **security:** DATABASE_USER and DATABASE_PASSWORD are required; existing local volumes must be recreated with `docker compose down -v`.
+> [!WARNING]
+> **security:** reject forged webhook updates and drop root DB access — The webhook now accepts only updates signed with `TELEGRAM_BOT_SECRET_TOKEN` and stops at startup if Telegram rejects the webhook. The apps connect as a database user that can only read and write rows. Outbound calls have timeouts, and MockServer data is never used unless you enable it. ([#1156](https://github.com/quokkify/path-of-exile-starter/pull/1156))
+>
+> 1. Recreate the local database volume with `cd tools/docker && docker compose down -v`. Run it again if the first database start fails, because the database users are created only on an empty data directory.
+> 2. Set `TELEGRAM_BOT_SECRET_TOKEN` (`[A-Za-z0-9_-]`, 1–256 chars). The dev override defaults it to `local-dev-secret`.
+> 3. For a local bot, set `TELEGRAM_BOT_TOKEN` and an `https://` `TELEGRAM_BOT_WEBHOOK` (the ngrok URL) in `tools/docker/.env`. The webhook container now exits without them.
+> 4. When running the apps outside Docker, set `DATABASE_USER` and `DATABASE_PASSWORD`. The dev values are `poe_app` / `dev-app-password`.
+> 5. To connect as MariaDB root on port 3306, use `dev-root-password` instead of `root`/`root`.
 
-### ✨ Features
+### ✨ New
 
-* **bot:** add Back, a command menu, deep links and real league names ([#1185](https://github.com/quokkify/path-of-exile-starter/issues/1185)) ([af4e02c](https://github.com/quokkify/path-of-exile-starter/commit/af4e02c5ad672b293f29376a07c56d2132ca8ca8))
-* **bot:** deliver user feedback to the owner's chat ([#1183](https://github.com/quokkify/path-of-exile-starter/issues/1183)) ([d203baa](https://github.com/quokkify/path-of-exile-starter/commit/d203baa890d10ff137b268e310b6d84b89d723a7))
-* **deploy:** add tag-based deploy, encrypted backups and a VPS runbook ([#1159](https://github.com/quokkify/path-of-exile-starter/issues/1159)) ([e87de52](https://github.com/quokkify/path-of-exile-starter/commit/e87de52f376c7464f5cf474e18cb3b26596f1123))
-* **deploy:** publish release images and add a production compose ([#1157](https://github.com/quokkify/path-of-exile-starter/issues/1157)) ([fc2e446](https://github.com/quokkify/path-of-exile-starter/commit/fc2e4464ab78ea64bcbc5c43ad99ac834250bcdf))
-* **security:** reject forged webhook updates and drop root DB access ([#1156](https://github.com/quokkify/path-of-exile-starter/issues/1156)) ([e1ea611](https://github.com/quokkify/path-of-exile-starter/commit/e1ea61161aa88ce53f0cf416af3de6f3c2157e96))
+- **bot:** add Back, a command menu, deep links and real league names — Sections now have a Back button, Skills without prices says so instead of showing an empty table, and Settings names the current league (it follows league changes). The bot registers a command menu with /start, /settings and /help, and a `?start=skills` link opens a section at once. ([#1185](https://github.com/quokkify/path-of-exile-starter/pull/1185))
+  ```
+  https://t.me/<bot>?start=skills
+  https://t.me/<bot>?start=vendor
+  https://t.me/<bot>?start=divination
+  ```
+- **bot:** deliver user feedback to the owner's chat — The `Feedback` button now works: the bot asks for one text message and delivers it to the owner's Telegram chat with the sender's name, username and id. Set `TELEGRAM_FEEDBACK_CHAT_ID` to the id of that chat; without it the button is not shown. ([#1183](https://github.com/quokkify/path-of-exile-starter/pull/1183))
+  ```bash
+  TELEGRAM_FEEDBACK_CHAT_ID=-1001234567890
+  ```
+- **deploy:** add tag-based deploy, encrypted backups and a VPS runbook — You can now deploy a release to a VPS with `tools/deploy/deploy.sh vX.Y.Z` and roll back the same way. A dump is taken before every deploy. `tools/deploy/backup.sh` keeps nightly dumps locally and in an encrypted off-site rclone remote. `docs/guides/deployment.md` walks through setup, restore and rotation. ([#1159](https://github.com/quokkify/path-of-exile-starter/pull/1159))
+- **deploy:** publish release images and add a production compose — Each release tag now publishes the webhook, aggregator and migrations images to GHCR (amd64 and arm64), and `tools/deploy/compose.prod.yml` runs them on a server behind a reverse proxy. Containers run as non-root on MariaDB 11.4 LTS. ([#1157](https://github.com/quokkify/path-of-exile-starter/pull/1157))
 
+  > **Migration**
+  >
+  > 1. Recreate the local database volume once for MariaDB 11.4: `cd tools/docker && docker compose down -v`.
+  > 2. To run in production, copy `tools/deploy/.env.example` to a file outside the repo, fill in every value, and pass it with `--env-file`. The runbook and deploy scripts follow in PR 3.
 
-### 🐛 Bug Fixes
+### 🐛 Fixed
 
-* **a8r:** load prices from poe.ninja's current API ([#1178](https://github.com/quokkify/path-of-exile-starter/issues/1178)) ([8e7ccfc](https://github.com/quokkify/path-of-exile-starter/commit/8e7ccfc9f16ede7c496319ada2dc6be1cb189b42)), closes [#1161](https://github.com/quokkify/path-of-exile-starter/issues/1161) [#1162](https://github.com/quokkify/path-of-exile-starter/issues/1162)
-* **bot:** answer unknown messages and every form of /start ([#1182](https://github.com/quokkify/path-of-exile-starter/issues/1182)) ([3c01163](https://github.com/quokkify/path-of-exile-starter/commit/3c01163a100702a27d728e86078e0298023bdf5b))
-* **bot:** keep user data out of INFO logs ([#1180](https://github.com/quokkify/path-of-exile-starter/issues/1180)) ([174db3c](https://github.com/quokkify/path-of-exile-starter/commit/174db3cc8a39b7a00c1664228eb7b56a19879449)), closes [#1172](https://github.com/quokkify/path-of-exile-starter/issues/1172)
-* **bot:** show the user's name in bold in the /start greeting ([#1160](https://github.com/quokkify/path-of-exile-starter/issues/1160)) ([237dcbc](https://github.com/quokkify/path-of-exile-starter/commit/237dcbc053029fea93b44048b0054c7381c987d5))
-* **bot:** stop button spinners, n/a ingredients and broken greetings ([#1181](https://github.com/quokkify/path-of-exile-starter/issues/1181)) ([13073c2](https://github.com/quokkify/path-of-exile-starter/commit/13073c2d5dc1c5c09c8b86a9bd83369a6fc8d65c))
-* **ci:** attribute the Java Allure results to a module ([#1136](https://github.com/quokkify/path-of-exile-starter/issues/1136)) ([977ad0d](https://github.com/quokkify/path-of-exile-starter/commit/977ad0d56d33c18f6cf7590a3563123d87c66451))
+- **bot:** answer unknown messages and every form of /start — The bot no longer stays silent in a private chat: `/help` and any unrecognised message get a short hint with the menu keyboard, `/start` also works as `/start@<bot>` and `/start <payload>`, and `Start` / `Settings` can be typed without their emoji. ([#1182](https://github.com/quokkify/path-of-exile-starter/pull/1182))
+- **bot:** show the user's name in bold in the /start greeting — The `/start` greeting showed the user's name as plain text: the bot sent `**name**`, which Telegram's legacy Markdown does not render as bold. The name is now bold. ([#1160](https://github.com/quokkify/path-of-exile-starter/pull/1160))
+- **bot:** stop button spinners, n/a ingredients and broken greetings — Three bot fixes: buttons no longer keep a loading indicator after a press, Vendor Recipes shows ingredients on the first opening after a restart instead of `n/a`, and a first name with Markdown characters (`_`, `*`, `` ` ``, `[`) no longer breaks the greeting. ([#1181](https://github.com/quokkify/path-of-exile-starter/pull/1181))
+- **ci:** attribute the Java Allure results to a module ([#1136](https://github.com/quokkify/path-of-exile-starter/pull/1136))
+- org.mariadb.jdbc:mariadb-java-client 3.5.10 → 3.5.11 ([#1152](https://github.com/quokkify/path-of-exile-starter/pull/1152))
+- tools.jackson.core:jackson-databind 3.2.1 → 3.2.3 ([#1153](https://github.com/quokkify/path-of-exile-starter/pull/1153))
+- **a8r:** load prices from poe.ninja's current API ([#1178](https://github.com/quokkify/path-of-exile-starter/issues/1178)) ([8e7ccfc](https://github.com/quokkify/path-of-exile-starter/commit/8e7ccfc9f16ede7c496319ada2dc6be1cb189b42)), closes [#1161](https://github.com/quokkify/path-of-exile-starter/issues/1161) [#1162](https://github.com/quokkify/path-of-exile-starter/issues/1162)
+- **bot:** keep user data out of INFO logs ([#1180](https://github.com/quokkify/path-of-exile-starter/issues/1180)) ([174db3c](https://github.com/quokkify/path-of-exile-starter/commit/174db3cc8a39b7a00c1664228eb7b56a19879449)), closes [#1172](https://github.com/quokkify/path-of-exile-starter/issues/1172)
 
+<details><summary>Internal changes (58 PRs)</summary>
 
-### 📦 Dependencies
+**Dependencies**
 
-* **docker-compose:** update flyway/flyway docker tag to v13.10.0 ([#1127](https://github.com/quokkify/path-of-exile-starter/issues/1127)) ([626b13d](https://github.com/quokkify/path-of-exile-starter/commit/626b13dbefed709bdaf4609d03711dcf4f08f675))
-* **dockerfile:** update docker images ([#1184](https://github.com/quokkify/path-of-exile-starter/issues/1184)) ([4c1764c](https://github.com/quokkify/path-of-exile-starter/commit/4c1764c6bcee1b5dd77d51613232ddd99609cb8c))
-* **github-actions:** update actions/checkout digest to d23441a ([#1128](https://github.com/quokkify/path-of-exile-starter/issues/1128)) ([fe2ede2](https://github.com/quokkify/path-of-exile-starter/commit/fe2ede2a824b07c740d3cc18bf4c3f25002b0f63))
-* **gradle-wrapper:** update gradle to v9.8.1 ([#1126](https://github.com/quokkify/path-of-exile-starter/issues/1126)) ([578658f](https://github.com/quokkify/path-of-exile-starter/commit/578658f6df52580b9bcd3619e222be25d929a6af))
-* **gradle:** update io.netty:netty-all to v4.2.19.final ([#1125](https://github.com/quokkify/path-of-exile-starter/issues/1125)) ([918bd8e](https://github.com/quokkify/path-of-exile-starter/commit/918bd8ecc1b2838cc0484f602362ee26087baa2b))
-* **gradle:** update org.hibernate.orm:hibernate-jcache to v7.4.12.final ([#1122](https://github.com/quokkify/path-of-exile-starter/issues/1122)) ([0ac4b14](https://github.com/quokkify/path-of-exile-starter/commit/0ac4b14aff70cb1fd40536cf3dd0d81e64a28597))
-* **gradle:** update org.mariadb.jdbc:mariadb-java-client to v3.5.11 [security] ([#1152](https://github.com/quokkify/path-of-exile-starter/issues/1152)) ([747eee7](https://github.com/quokkify/path-of-exile-starter/commit/747eee74a768241f800df82a618b7d3a5fd19e62))
-* **gradle:** update tools.jackson.core:jackson-databind to v3.2.3 [security] ([#1153](https://github.com/quokkify/path-of-exile-starter/issues/1153)) ([669c936](https://github.com/quokkify/path-of-exile-starter/commit/669c936cc96e19e414f91d0dbbcd33aafd2e2fd8))
+- actions/checkout de0fac2 → d23441a ([#1128](https://github.com/quokkify/path-of-exile-starter/pull/1128))
+- bouncy_castle 1.85 → 1.86 ([#1110](https://github.com/quokkify/path-of-exile-starter/pull/1110))
+- busybox fd8d9aa → a46257e ([#1099](https://github.com/quokkify/path-of-exile-starter/pull/1099), [#1184](https://github.com/quokkify/path-of-exile-starter/pull/1184))
+- checkstyle 14.1.0 → 14.3.0 ([#1111](https://github.com/quokkify/path-of-exile-starter/pull/1111))
+- eclipse-temurin 25.0.4_7-jre → 25.0.5.1_2-jdk ([#1184](https://github.com/quokkify/path-of-exile-starter/pull/1184))
+- flyway/flyway 13.7.0 → 13.13.0 ([#1099](https://github.com/quokkify/path-of-exile-starter/pull/1099), [#1101](https://github.com/quokkify/path-of-exile-starter/pull/1101), [#1119](https://github.com/quokkify/path-of-exile-starter/pull/1119), [#1127](https://github.com/quokkify/path-of-exile-starter/pull/1127), [#1184](https://github.com/quokkify/path-of-exile-starter/pull/1184))
+- gradle 9.7.1 → 9.8.1 ([#1112](https://github.com/quokkify/path-of-exile-starter/pull/1112), [#1126](https://github.com/quokkify/path-of-exile-starter/pull/1126))
+- io.netty:netty-all 4.2.18.Final → 4.2.19.Final ([#1125](https://github.com/quokkify/path-of-exile-starter/pull/1125))
+- ngrok/ngrok 14d80d0 → ff3b5c3 ([#1184](https://github.com/quokkify/path-of-exile-starter/pull/1184))
+- org.bouncycastle:bcpkix-jdk18on 1.84 → 1.86 ([#1108](https://github.com/quokkify/path-of-exile-starter/pull/1108))
+- org.bouncycastle:bcprov-jdk18on 1.84 → 1.85 ([#1108](https://github.com/quokkify/path-of-exile-starter/pull/1108))
+- org.hibernate.orm:hibernate-jcache 7.4.10.Final → 7.4.12.Final ([#1104](https://github.com/quokkify/path-of-exile-starter/pull/1104), [#1122](https://github.com/quokkify/path-of-exile-starter/pull/1122))
+- org.mariadb.jdbc:mariadb-java-client 3.5.9 → 3.5.10 ([#1105](https://github.com/quokkify/path-of-exile-starter/pull/1105))
+- org.mock-server:mockserver-netty 7.0.0 → 7.6.0 ([#1113](https://github.com/quokkify/path-of-exile-starter/pull/1113))
+- org.mockito:mockito-core 5.23.0 → 5.24.0 ([#1115](https://github.com/quokkify/path-of-exile-starter/pull/1115))
+- org.projectlombok:lombok 1.18.46 → 1.18.48 ([#1106](https://github.com/quokkify/path-of-exile-starter/pull/1106))
+- org.slf4j:slf4j-api, org.slf4j:slf4j-simple 2.0.18 → 2.0.20 ([#1107](https://github.com/quokkify/path-of-exile-starter/pull/1107))
 
+**Maintenance**
 
-### ♻️ Refactoring
+- **api:** read the request log from the Reactor context via getOrEmpty ([#1150](https://github.com/quokkify/path-of-exile-starter/pull/1150))
+- **ci-kit:** hand off base, security, release, allure, renovate to modules ([#1144](https://github.com/quokkify/path-of-exile-starter/pull/1144))
+- **ci-kit:** hand off validate to core module ([#1132](https://github.com/quokkify/path-of-exile-starter/pull/1132))
+- **ci-kit:** prepare for the legacy template exit ([#1143](https://github.com/quokkify/path-of-exile-starter/pull/1143))
+- **e2e:** add UI checks for Settings, sections and bot answers ([#1186](https://github.com/quokkify/path-of-exile-starter/pull/1186))
+- move the Java test job out of the generated Validate workflow ([#1118](https://github.com/quokkify/path-of-exile-starter/pull/1118))
+- **renovate:** adopt the supply-chain hardening and stack grouping presets ([#1151](https://github.com/quokkify/path-of-exile-starter/pull/1151))
+- **telegram:** check /start end to end on the Telegram test server ([#1158](https://github.com/quokkify/path-of-exile-starter/pull/1158))
+- **template:** align pull request template path ([#1103](https://github.com/quokkify/path-of-exile-starter/pull/1103))
+- **template:** update shared project template (24 PRs, [#1109](https://github.com/quokkify/path-of-exile-starter/pull/1109)–[#1154](https://github.com/quokkify/path-of-exile-starter/pull/1154))
+- **template:** update shared project template to ci-kit v3.0.0 ([#1116](https://github.com/quokkify/path-of-exile-starter/pull/1116))
+- **template:** update toolkit to v2.23.4 ([#1102](https://github.com/quokkify/path-of-exile-starter/pull/1102))
+- **tests:** run tests per module on q4j with a pre-warmed cache ([#1155](https://github.com/quokkify/path-of-exile-starter/pull/1155))
+- **a8r:** load prices from poe.ninja's current API — The bot showed an empty Skills table, no exchange rate and no recipes because poe.ninja retired the API the aggregator used. Prices load again from poe.ninja's current API, and the "Link to guide" button opens the guide instead of a 404 page. ([#1178](https://github.com/quokkify/path-of-exile-starter/pull/1178))
+- **bot:** keep user names, ids and message text out of INFO logs — The bot no longer writes the Telegram user id, username, first and last name or message text to INFO logs. The log line for an incoming update now names only the recognised command or button. ([#1180](https://github.com/quokkify/path-of-exile-starter/pull/1180))
+- **e2e:** move the end-to-end tests to the test template — The end-to-end test module is now a standalone Gradle project generated from `java-test-automation-template`. Run its tasks from `modules/springless-integration-testng` with its own wrapper: `./gradlew test`, `telegramE2eTest`, `telegramUiTest`, `telegramLogin`, `telegramWebLogin`. ([#1179](https://github.com/quokkify/path-of-exile-starter/pull/1179))
 
-* **api:** read the request log from the Reactor context via getOrEmpty ([#1150](https://github.com/quokkify/path-of-exile-starter/issues/1150)) ([309772a](https://github.com/quokkify/path-of-exile-starter/commit/309772a726d3328c5b176774bde17a7d98cf50c7))
-* **e2e:** move the end-to-end tests to the test template ([#1179](https://github.com/quokkify/path-of-exile-starter/issues/1179)) ([df16347](https://github.com/quokkify/path-of-exile-starter/commit/df163472307f1ed625ce6628f3e808e7167328d4))
+</details>
 
 ## [0.2.0](https://github.com/quokkify/path-of-exile-starter/compare/v0.1.0...v0.2.0) (2026-09-29)
 
