@@ -38,6 +38,7 @@ public class UpdateHandler {
       case WELCOME -> messageAnswerService.onFirstStart(message);
       case START -> messageAnswerService.onClickStart(message);
       case SETTINGS -> messageAnswerService.onClickSettings(message);
+      case NO_CMD -> messageAnswerService.onUnknownInput(message);
       default -> null;
     };
   }

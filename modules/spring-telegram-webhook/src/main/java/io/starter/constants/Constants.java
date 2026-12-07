@@ -5,6 +5,7 @@ public class Constants {
   public static class General {
 
     public static final String SEPARATER = " : ";
+    public static final String UNKNOWN_INPUT = "I did not get that. Use the menu below or send /start.";
     public static final String QUESTION = "What options do you want to choose ?";
     public static final String WELCOME_BEFORE_NAME = """
         %s

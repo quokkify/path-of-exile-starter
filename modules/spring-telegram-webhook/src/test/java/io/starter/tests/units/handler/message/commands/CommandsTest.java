@@ -2,6 +2,7 @@ package io.starter.tests.units.handler.message.commands;
 
 import java.util.Optional;
 
+import io.starter.cache.state.MessageState;
 import io.starter.constants.Constants;
 import io.starter.constants.CurrencyDisplay;
 import io.starter.constants.League;
@@ -86,15 +87,29 @@ public class CommandsTest extends BaseMessageTest {
     assertThat(actual).isEqualTo(expected);
   }
 
-  @Test(description = "Bot should ignore not supporting messages")
+  @Test(description = "Bot should answer unknown text with a hint and the menu keyboard")
   void testWhenBotGotUnknownCommand() {
     UpdateHandler handler = spy(new UpdateHandler(messageAnswerService, callbackAnswerService, userDao));
     TelegramFacade bot = spy(new TelegramFacade(handler, callbackCache, messageCache));
-    String text = faker.text().text();
 
-    when(message.getText()).thenReturn(text);
+    when(message.getText()).thenReturn("/help");
     BotApiMethod<?> botApiMethod = bot.handleOnUpdate(update);
 
-    assertThat(botApiMethod).isNull();
+    assertThat(botApiMethod).isInstanceOf(SendMessage.class);
+    SendMessage actual = (SendMessage) botApiMethod;
+    assertThat(actual.getText()).isEqualTo(Constants.General.UNKNOWN_INPUT);
+    assertThat(actual.getReplyMarkup().toString())
+        .contains(START.value, SETTINGS.value, MessageState.FEEDBACK.value);
+  }
+
+  @Test(description = "Bot should answer a message without text with the same hint")
+  void testWhenBotGotMessageWithoutText() {
+    UpdateHandler handler = spy(new UpdateHandler(messageAnswerService, callbackAnswerService, userDao));
+    TelegramFacade bot = spy(new TelegramFacade(handler, callbackCache, messageCache));
+
+    when(message.getText()).thenReturn(null);
+    BotApiMethod<?> botApiMethod = bot.handleOnUpdate(update);
+
+    assertThat(((SendMessage) botApiMethod).getText()).isEqualTo(Constants.General.UNKNOWN_INPUT);
   }
 }
