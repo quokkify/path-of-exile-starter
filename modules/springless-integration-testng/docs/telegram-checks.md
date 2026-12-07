@@ -7,7 +7,7 @@ does not run them. For the stack itself see [running.md](running.md).
 
 `StartCommandTest` (package `test.telegram.e2e`, task `telegramE2eTest`) checks the bot end to end through the
 [Telegram test environment](https://core.telegram.org/bots/features#testing-your-bot): a test-environment
-user sends `/start` to the test bot and expects the greeting and the `Start` / `Settings` / `Feedback`
+user sends `/start` to the test bot and expects the greeting and the `Start` / `Settings`
 keyboard.
 
 The user side is a [TDLight Java](https://github.com/tdlight-team/tdlight-java) (TDLib) client. It only
@@ -70,7 +70,7 @@ E2E_TELEGRAM_BOT_USERNAME=<test bot username> ./gradlew telegramE2eTest
 in the test environment through Selenide (q4j `selenide` module) and checks what the user sees:
 
 - `/start` shows `Greetings, Exile` with the user's first name in bold and no literal `*`;
-- `/start` shows the `Start` / `Settings` / `Feedback` reply keyboard;
+- `/start` shows the `Start` / `Settings` reply keyboard;
 - `Start` shows the `Skills`, `Vendor Recipes`, `Divination Recipes` inline buttons, and pressing
   `Vendor Recipes` updates that message.
 

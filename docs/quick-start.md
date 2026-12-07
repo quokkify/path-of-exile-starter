@@ -17,6 +17,25 @@ TELEGRAM_BOT_WEBHOOK=<public_https_webhook_url>
 
 Configuration keys are read by `BotConfiguration` from environment variables.
 
+### Feedback (optional)
+
+The `Feedback` button of the bot's menu delivers one message from a user to a chat of yours. It is shown only
+when the chat is configured:
+
+```bash
+TELEGRAM_FEEDBACK_CHAT_ID=<chat_id>
+```
+
+1. Create a private Telegram group and add the bot to it. Do not share an invite link: everyone in the group
+   reads the feedback together with the sender's name, username and id.
+2. Find the group's id: send any message in the group, then open
+   `https://api.telegram.org/bot<your_bot_token>/getUpdates` while the webhook is not registered, or add a bot
+   that reports chat ids. A group id is a negative number.
+3. Put the id into `.env` and restart the bot.
+
+A value that is not a number stops the bot at start-up with a message naming the variable. The bot does not
+answer messages inside that group.
+
 ## Run locally
 
 Start services and Spring apps with the helper script:

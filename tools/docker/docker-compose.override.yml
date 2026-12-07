@@ -41,6 +41,8 @@ services:
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
       TELEGRAM_BOT_WEBHOOK: ${TELEGRAM_BOT_WEBHOOK}
       TELEGRAM_BOT_SECRET_TOKEN: ${TELEGRAM_BOT_SECRET_TOKEN:-local-dev-secret}
+      # optional: id of the owner's chat for user feedback; empty turns the Feedback button off
+      TELEGRAM_FEEDBACK_CHAT_ID: ${TELEGRAM_FEEDBACK_CHAT_ID:-}
 
   mariadb:
     ports: ["3306:3306"]
