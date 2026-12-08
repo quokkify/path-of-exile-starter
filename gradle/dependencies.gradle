@@ -18,7 +18,7 @@ ext {
     aeonbits = "1.0.12"
     slf4j = '2.0.20'
     allure = '2.35.5'
-    spotbugs_annotation = '4.10.4'
+    spotbugs_annotation = '4.10.5'
     mock_server_netty = '7.6.0'
     bouncy_castle = '1.86'
     spotbug = '4.10.5'
