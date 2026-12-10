@@ -12,7 +12,7 @@ ext {
     jaxb = '2.3.1'
     aeonbits = "1.0.12"
     slf4j = '2.0.20'
-    allure = '2.35.5'
+    allure = '2.35.6'
     spotbugs_annotation = '4.10.5'
     mock_server_netty = '7.6.0'
     bouncy_castle = '1.86'
