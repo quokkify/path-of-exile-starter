@@ -28,13 +28,13 @@ jobs:
       base: ${{ steps.update.outputs.base }}
     steps:
       - name: Check out full repository history
-        uses: quokkify/ci-kit/actions/checkout@v4.3.7
+        uses: quokkify/ci-kit/actions/checkout@v4.5.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Set up Python and Copier
-        uses: quokkify/ci-kit/actions/setup-python@v4.3.7
+        uses: quokkify/ci-kit/actions/setup-python@v4.5.1
         with:
           python-version: "3.14"
           package-manager: pip
@@ -185,7 +185,7 @@ jobs:
       contents: write
     steps:
       - name: Check out full repository history
-        uses: quokkify/ci-kit/actions/checkout@v4.3.7
+        uses: quokkify/ci-kit/actions/checkout@v4.5.1
         with:
           fetch-depth: 0
           persist-credentials: false

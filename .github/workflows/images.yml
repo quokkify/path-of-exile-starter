@@ -110,12 +110,12 @@ jobs:
           persist-credentials: false
       - name: Set up Java and Gradle
         id: java
-        uses: quokkify/ci-kit/actions/setup-java-gradle@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        uses: quokkify/ci-kit/actions/setup-java-gradle@80a2e9ad88d8fda79c927cad30aeb3b211e98d0f # v4.5.1
         with:
           java-version: "25"
           dependency-cache-mode: restore
       - name: Build service jars
-        uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        uses: quokkify/ci-kit/actions/gradle-retry@80a2e9ad88d8fda79c927cad30aeb3b211e98d0f # v4.5.1
         with:
           command: ${{ steps.java.outputs.gradle-command }} :modules:spring-webflux-aggregator:bootJar :modules:spring-telegram-webhook:bootJar --no-daemon --console=plain
       - name: Set up QEMU

@@ -3,7 +3,7 @@ name: Gitleaks
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [dev, main]
   schedule:
     - cron: "30 3 * * 6"
   workflow_dispatch:
@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out full repository history
-        uses: quokkify/ci-kit/actions/checkout@v4.3.7
+        uses: quokkify/ci-kit/actions/checkout@v4.5.1
         with:
           fetch-depth: 0
           persist-credentials: false

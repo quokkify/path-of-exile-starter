@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import re
 import subprocess
@@ -20,6 +21,8 @@ RICH_HEADINGS = {
     "breaking changes": "migration",
 }
 NOTES_MARKER = "<!-- project-toolkit:release-notes v2 -->"
+# The release engine records the commit its notes were rendered from.
+RELEASE_MARKER_PATTERN = re.compile(r"<!-- project-toolkit:release-notes v2(?: source=(?P<source>[0-9a-f]{40}))? -->")
 # v1 left these in release PR bodies and top changelog sections.
 BLOCK_START = "<!-- project-toolkit:rich-block:start -->"
 BLOCK_END = "<!-- project-toolkit:rich-block:end -->"
@@ -106,6 +109,10 @@ class EnrichmentError(RuntimeError):
 
 class NotAPullRequest(EnrichmentError):
     """A `(#N)` reference that the API does not return as a pull request."""
+
+
+class PullRequestUnavailable(NotAPullRequest):
+    """A pull request lookup that failed for another reason than a 404, so a retry may answer it."""
 
 
 # ---------------------------------------------------------------- PR bodies
@@ -825,7 +832,7 @@ def rendered_notes_of(top: str) -> str | None:
     """Return the notes of an already rendered top section, or None."""
     heading, _, rest = top.partition("\n")
     rest = rest.strip("\n")
-    if rest.split("\n", 1)[0] != NOTES_MARKER:
+    if not RELEASE_MARKER_PATTERN.fullmatch(rest.split("\n", 1)[0]):
         return None
     return rest.rstrip()
 
@@ -854,6 +861,125 @@ def render_changelog(
     entries, unattributed = build_entries(parsed, sources, hidden)
     notes = render_notes(entries, unattributed, pull_link(repository))
     return write_top_section(changelog, notes), notes
+
+
+# ------------------------------------------------------- engine release section
+
+VERSION_HEADING = re.compile(r"^##[ \t]+\[?(\d+\.\d+\.\d+)\]?")
+
+
+def release_marker(source_sha: str) -> str:
+    if not SHA_PATTERN.fullmatch(source_sha):
+        raise EnrichmentError("source SHA must be 40 lowercase hex characters")
+    return f"<!-- project-toolkit:release-notes v2 source={source_sha} -->"
+
+
+def release_heading(repository: str, version: str, previous_tag: str | None, date: str) -> str:
+    if previous_tag is None:
+        return f"## {version} ({date})"
+    return f"## [{version}](https://github.com/{repository}/compare/{previous_tag}...v{version}) ({date})"
+
+
+def _unattributed_text(commit: Mapping[str, object]) -> str:
+    subject = str(commit["subject"])
+    breaking_notes = [str(note) for note in commit["breaking_notes"]]  # type: ignore[union-attr]
+    if commit["breaking"] and breaking_notes:
+        return "; ".join(breaking_notes)
+    parsed = _parse_title(subject)
+    if parsed is None:
+        return subject
+    _, scope, _, summary = parsed
+    return f"**{scope}:** {summary}" if scope else summary
+
+
+def release_entries(
+    commits: Sequence[Mapping[str, object]], sources: Mapping[int, Mapping[str, object]]
+) -> tuple[list[Entry], list[tuple[str | None, bool, str]]]:
+    """One entry per PR (its newest commit wins the subject); commits without a PR stay unattributed."""
+    by_pr: dict[int, list[Mapping[str, object]]] = {}
+    unattributed: list[tuple[str | None, bool, str]] = []
+    for commit in commits:
+        kind = str(commit["type"]).casefold() if commit["type"] else None
+        number = commit["pr"]
+        if isinstance(number, int):
+            by_pr.setdefault(number, []).append(commit)
+        else:
+            unattributed.append((kind, bool(commit["breaking"]), _unattributed_text(commit)))
+    entries: list[Entry] = []
+    for number, group in by_pr.items():
+        newest = group[0]
+        source = sources.get(number)
+        if source is not None:
+            fallback = str(newest["type"]).casefold() if newest["type"] else None
+            entry = make_entry(number, source, fallback_type=fallback)
+        else:
+            title = re.sub(rf"\s*\(#{number}\)$", "", str(newest["subject"]))
+            entry = make_entry(number, {"title": title})
+        entry.breaking = any(bool(commit["breaking"]) for commit in group)
+        footer: list[str] = []
+        for commit in group:
+            for note in commit["breaking_notes"]:  # type: ignore[union-attr]
+                if str(note) not in footer:
+                    footer.append(str(note))
+        entry.footer = footer
+        entries.append(entry)
+    return entries, unattributed
+
+
+def render_release(
+    *,
+    repository: str,
+    version: str,
+    previous_tag: str | None,
+    date: str,
+    commits: Sequence[Mapping[str, object]],
+    sources: Mapping[int, Mapping[str, object]],
+    source_sha: str,
+) -> tuple[str, str]:
+    """Return the heading and the notes of one release rendered from the engine's commits."""
+    marker = release_marker(source_sha)
+    entries, unattributed = release_entries(commits, sources)
+    rendered = render_notes(entries, unattributed, pull_link(repository))
+    notes = marker + rendered[len(NOTES_MARKER):]
+    return release_heading(repository, version, previous_tag, date), notes
+
+
+def write_release_section(changelog: str, heading: str, notes: str) -> str:
+    """Put the section at the top; every section of the same version, wherever it is, is removed first, so the
+    changelog keeps one section per version."""
+    section = heading + "\n\n" + notes
+    if not changelog.strip():
+        return "# Changelog\n\n" + section + "\n"
+    ranges = _version_ranges(changelog)
+    if not ranges:
+        return changelog.rstrip("\n") + "\n\n" + section + "\n"
+    new = VERSION_HEADING.match(heading)
+
+    def same_version(start: int, end: int) -> bool:
+        current = VERSION_HEADING.match(changelog[start:end])
+        return bool(current and new and current.group(1) == new.group(1))
+
+    kept = [(start, end) for start, end in ranges if not same_version(start, end)]
+    rest = changelog[ranges[0][0]:]
+    if len(kept) < len(ranges):
+        rest = "".join(changelog[start:end] for start, end in kept)
+        rest = rest.rstrip("\n") + "\n" if rest else ""
+    return changelog[:ranges[0][0]] + section + ("\n\n" + rest if rest else "\n")
+
+
+def top_section_info(changelog_text: str) -> tuple[str, str | None] | None:
+    """Return the top version and the source SHA its notes were rendered from, if recorded."""
+    ranges = _version_ranges(changelog_text)
+    if not ranges:
+        return None
+    start, end = ranges[0]
+    heading, _, rest = changelog_text[start:end].partition("\n")
+    match = VERSION_HEADING.match(heading)
+    if not match:
+        return None
+    first = next((line for line in rest.split("\n") if line.strip()), "")
+    marker = RELEASE_MARKER_PATTERN.fullmatch(first.strip())
+    return match.group(1), marker.group("source") if marker else None
 
 
 def _heading_line(text: str) -> re.Match[str] | None:
@@ -1171,7 +1297,8 @@ def _source_pr(repository: str, number: int) -> dict[str, Any]:
     try:
         source = _gh_json(["api", f"repos/{repository}/pulls/{number}"])
     except EnrichmentError as error:
-        raise NotAPullRequest(f"#{number} is not a readable pull request ({error})") from error
+        unreadable = NotAPullRequest if "(HTTP 404)" in str(error) else PullRequestUnavailable
+        raise unreadable(f"#{number} is not a readable pull request ({error})") from error
     if not isinstance(source, dict):
         raise EnrichmentError(f"source PR {number} response must be a JSON object")
     base = source.get("base")
@@ -1190,7 +1317,7 @@ def _source_pr(repository: str, number: int) -> dict[str, Any]:
 
 
 def _source_prs(
-    repository: str, numbers: Iterable[int], *, strict: bool = True
+    repository: str, numbers: Iterable[int], *, strict: bool = True, retryable_fails: bool = False
 ) -> dict[int, dict[str, object]]:
     sources: dict[int, dict[str, object]] = {}
     for number in sorted(set(numbers)):
@@ -1198,6 +1325,8 @@ def _source_prs(
             source = _source_pr(repository, number)
         except EnrichmentError as error:
             if strict and not isinstance(error, NotAPullRequest):
+                raise
+            if retryable_fails and isinstance(error, PullRequestUnavailable):
                 raise
             # A hidden commit's `(#N)` may not be a merged PR; keep its commit subject.
             print(f"::warning::{error}; listing #{number} from its commit subject")
@@ -1211,6 +1340,39 @@ def _source_prs(
             "merged_at": str(source.get("merged_at") or ""),
         }
     return sources
+
+
+RELEASE_COMMIT_KEYS = frozenset(("sha", "subject", "type", "scope", "breaking", "breaking_notes", "pr"))
+
+
+def _valid_release_commit(row: object) -> bool:
+    if not isinstance(row, dict) or set(row) != RELEASE_COMMIT_KEYS:
+        return False
+    pr = row["pr"]
+    notes = row["breaking_notes"]
+    return (
+        isinstance(row["sha"], str) and SHA_PATTERN.fullmatch(row["sha"]) is not None
+        and isinstance(row["subject"], str)
+        and (row["type"] is None or isinstance(row["type"], str))
+        and (row["scope"] is None or isinstance(row["scope"], str))
+        and isinstance(row["breaking"], bool)
+        and isinstance(notes, list) and all(isinstance(note, str) for note in notes)
+        and (pr is None or (isinstance(pr, int) and not isinstance(pr, bool) and pr > 0))
+    )
+
+
+def load_release_commits(path: Path) -> list[dict[str, object]]:
+    """Read the engine's commits.json and reject anything outside its shape."""
+    try:
+        rows = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise EnrichmentError(f"cannot read commits from {path}: {exc}") from exc
+    if not isinstance(rows, list):
+        raise EnrichmentError("commits must be a JSON array")
+    for index, row in enumerate(rows):
+        if not _valid_release_commit(row):
+            raise EnrichmentError(f"commit {index} does not have the release commit shape")
+    return rows
 
 
 def _write_outputs(output_directory: Path, changelogs: Iterable[Path], body: str | None, metadata: dict[str, Any]) -> None:
@@ -1417,6 +1579,36 @@ def sync_component_releases(
     return synced
 
 
+def _render_release_command(args: argparse.Namespace) -> None:
+    if not REPOSITORY_PATTERN.fullmatch(args.repository):
+        raise EnrichmentError("repository must be OWNER/NAME")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", args.version, re.ASCII):
+        raise EnrichmentError("version must be X.Y.Z")
+    if args.previous_tag is not None and not re.fullmatch(r"v\d+\.\d+\.\d+", args.previous_tag, re.ASCII):
+        raise EnrichmentError("previous tag must be vX.Y.Z")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.date, re.ASCII):
+        raise EnrichmentError("date must be YYYY-MM-DD")
+    try:
+        datetime.date.fromisoformat(args.date)
+    except ValueError as exc:
+        raise EnrichmentError(f"date {args.date} is not a real date") from exc
+    if not SHA_PATTERN.fullmatch(args.source_sha):
+        raise EnrichmentError("source SHA must be 40 lowercase hex characters")
+    commits = load_release_commits(args.commits)
+    numbers = [commit["pr"] for commit in commits if isinstance(commit["pr"], int)]
+    # A deterministic answer degrades an entry to its commit subject; a failed lookup fails, so a re-run can retry it.
+    sources = _source_prs(args.repository, numbers, strict=False, retryable_fails=True)
+    heading, notes = render_release(
+        repository=args.repository, version=args.version, previous_tag=args.previous_tag,
+        date=args.date, commits=commits, sources=sources, source_sha=args.source_sha,
+    )
+    changelog = args.changelog.read_text(encoding="utf-8") if args.changelog.exists() else ""
+    with args.changelog.open("w", encoding="utf-8", newline="\n") as changelog_file:
+        changelog_file.write(write_release_section(changelog, heading, notes))
+    with args.notes_out.open("w", encoding="utf-8", newline="\n") as notes_file:
+        notes_file.write(heading + "\n\n" + notes + "\n")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prepare", action="store_true", help="render the open Release Please PR")
@@ -1433,7 +1625,21 @@ def main() -> None:
     parser.add_argument("--output-directory", type=Path)
     parser.add_argument("--changelog", type=Path)
     parser.add_argument("--pull-requests", type=Path, help="JSON array of merged PRs for --changelog")
+    parser.add_argument("--render-release", action="store_true", help="write one release section from commits.json")
+    parser.add_argument("--version", help="X.Y.Z of the release for --render-release")
+    parser.add_argument("--previous-tag", help="vX.Y.Z of the previous release; omit for the first one")
+    parser.add_argument("--date", help="YYYY-MM-DD of the release")
+    parser.add_argument("--commits", type=Path, help="the release engine's commits.json")
+    parser.add_argument("--notes-out", type=Path, help="where to write the heading and notes")
+    parser.add_argument("--source-sha", help="commit the notes are rendered from")
     args = parser.parse_args()
+    if args.render_release:
+        required = ("repository", "version", "date", "commits", "changelog", "notes_out", "source_sha")
+        missing = ["--" + name.replace("_", "-") for name in required if not getattr(args, name)]
+        if missing:
+            parser.error("--render-release requires " + ", ".join(missing))
+        _render_release_command(args)
+        return
     if args.prepare:
         if not args.repository or not args.release_prs or not args.output_directory:
             parser.error("--prepare requires --repository, --release-prs, and --output-directory")
@@ -1469,8 +1675,12 @@ def main() -> None:
         changelog_file.write(updated)
 
 
-if __name__ == "__main__":
+def cli() -> None:
     try:
         main()
     except EnrichmentError as error:
         raise SystemExit(f"enrich_release_notes: {error}") from error
+
+
+if __name__ == "__main__":
+    cli()
