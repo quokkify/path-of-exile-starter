@@ -3,7 +3,7 @@ ext {
     telegram = '10.3.0'
     jakarta_el = '4.0.2'
     hibernate_orm = '7.4.18.Final'
-    hibernate_validator = '9.1.4.Final'
+    hibernate_validator = '9.2.0.Final'
     mariadb = '3.5.11'
     mockito = '5.24.0'
     assertJ = '3.27.7'
