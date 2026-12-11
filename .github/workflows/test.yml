@@ -29,27 +29,27 @@ jobs:
           persist-credentials: false
       - name: Set up Java and Gradle
         id: java
-        uses: quokkify/ci-kit/actions/setup-java-gradle@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        uses: quokkify/ci-kit/actions/setup-java-gradle@80a2e9ad88d8fda79c927cad30aeb3b211e98d0f # v4.5.1
         with:
           java-version: "25"
           dependency-cache-mode: warm
           dependency-cache-save: always
       - name: Resolve all Gradle dependencies
-        uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        uses: quokkify/ci-kit/actions/gradle-retry@80a2e9ad88d8fda79c927cad30aeb3b211e98d0f # v4.5.1
         with:
           command: ${{ steps.java.outputs.resolve-dependencies-command }}
       # The end-to-end module is a separate Gradle build with its own wrapper. The first setup step owns
       # the dependency cache; this one only resolves the commands for the nested build.
       - name: Resolve Gradle commands for the end-to-end module
         id: e2e
-        uses: quokkify/ci-kit/actions/setup-java-gradle@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        uses: quokkify/ci-kit/actions/setup-java-gradle@80a2e9ad88d8fda79c927cad30aeb3b211e98d0f # v4.5.1
         with:
           java-version: "25"
           working-directory: modules/springless-integration-testng
           cache-dependencies: "false"
           validate-wrappers: "false"
       - name: Resolve end-to-end module dependencies
-        uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        uses: quokkify/ci-kit/actions/gradle-retry@80a2e9ad88d8fda79c927cad30aeb3b211e98d0f # v4.5.1
         with:
           command: ${{ steps.e2e.outputs.resolve-dependencies-command }}
 
@@ -77,18 +77,18 @@ jobs:
           persist-credentials: false
       - name: Set up Java and Gradle
         id: java
-        uses: quokkify/ci-kit/actions/setup-java-gradle@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        uses: quokkify/ci-kit/actions/setup-java-gradle@80a2e9ad88d8fda79c927cad30aeb3b211e98d0f # v4.5.1
         with:
           java-version: "25"
           dependency-cache-mode: restore
       - name: Build (check, no tests)
         if: ${{ !matrix.directory }}
-        uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        uses: quokkify/ci-kit/actions/gradle-retry@80a2e9ad88d8fda79c927cad30aeb3b211e98d0f # v4.5.1
         with:
           command: ${{ steps.java.outputs.gradle-command }} ${{ matrix.module }}:check -x ${{ matrix.module }}:test --no-daemon --warning-mode all --console=plain
       - name: Build standalone project (check, no tests)
         if: ${{ matrix.directory }}
-        uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        uses: quokkify/ci-kit/actions/gradle-retry@80a2e9ad88d8fda79c927cad30aeb3b211e98d0f # v4.5.1
         with:
           working-directory: ${{ matrix.directory }}
           command: ./gradlew assemble check -x test --no-daemon --warning-mode all --console=plain
@@ -117,17 +117,17 @@ jobs:
           persist-credentials: false
       - name: Set up Java and Gradle
         id: java
-        uses: quokkify/ci-kit/actions/setup-java-gradle@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        uses: quokkify/ci-kit/actions/setup-java-gradle@80a2e9ad88d8fda79c927cad30aeb3b211e98d0f # v4.5.1
         with:
           java-version: "25"
           dependency-cache-mode: restore
       - name: Run tests
-        uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        uses: quokkify/ci-kit/actions/gradle-retry@80a2e9ad88d8fda79c927cad30aeb3b211e98d0f # v4.5.1
         with:
           command: ${{ steps.java.outputs.gradle-command }} ${{ matrix.module }}:test --no-daemon --warning-mode all --console=plain
       - name: Publish JUnit summary
         if: ${{ always() }}
-        uses: quokkify/ci-kit/actions/junit-step-summary@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        uses: quokkify/ci-kit/actions/junit-step-summary@80a2e9ad88d8fda79c927cad30aeb3b211e98d0f # v4.5.1
         with:
           junit-paths: ${{ matrix.results_path }}/build/test-results/**/TEST-*.xml
           title: ${{ matrix.name }} test results
@@ -184,16 +184,16 @@ jobs:
           persist-credentials: false
       - name: Set up Java and Gradle
         id: java
-        uses: quokkify/ci-kit/actions/setup-java-gradle@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        uses: quokkify/ci-kit/actions/setup-java-gradle@80a2e9ad88d8fda79c927cad30aeb3b211e98d0f # v4.5.1
         with:
           java-version: "25"
           dependency-cache-mode: restore
       - name: Build service jars
-        uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        uses: quokkify/ci-kit/actions/gradle-retry@80a2e9ad88d8fda79c927cad30aeb3b211e98d0f # v4.5.1
         with:
           command: ${{ steps.java.outputs.gradle-command }} :modules:spring-webflux-aggregator:bootJar :modules:spring-telegram-webhook:bootJar --no-daemon --console=plain
       - name: Start integration-test services
-        uses: quokkify/ci-kit/actions/compose-up@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        uses: quokkify/ci-kit/actions/compose-up@80a2e9ad88d8fda79c927cad30aeb3b211e98d0f # v4.5.1
         with:
           compose-files: |
             tools/docker/docker-compose.yml
@@ -209,13 +209,13 @@ jobs:
             http://localhost:5050/health/ping
           timeout-seconds: "600"
       - name: Run integration tests
-        uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        uses: quokkify/ci-kit/actions/gradle-retry@80a2e9ad88d8fda79c927cad30aeb3b211e98d0f # v4.5.1
         with:
           working-directory: ${{ env.RESULTS_PATH }}
           command: ./gradlew test --no-daemon --warning-mode all --console=plain
       - name: Publish JUnit summary
         if: ${{ always() }}
-        uses: quokkify/ci-kit/actions/junit-step-summary@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        uses: quokkify/ci-kit/actions/junit-step-summary@80a2e9ad88d8fda79c927cad30aeb3b211e98d0f # v4.5.1
         with:
           junit-paths: modules/springless-integration-testng/build/test-results/**/TEST-*.xml
           title: integration test results

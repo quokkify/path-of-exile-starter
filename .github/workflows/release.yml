@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   release:
-    uses: quokkify/ci-kit/.github/workflows/release-please.yml@v4.3.7
+    uses: quokkify/ci-kit/.github/workflows/release-please.yml@v4.5.1
     with:
       mode: single
       config-file: .github/release-please/config.json

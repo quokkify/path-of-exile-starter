@@ -3,7 +3,7 @@ name: Validate
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [dev, main]
   workflow_dispatch:
 
 permissions:
@@ -12,4 +12,4 @@ permissions:
 
 jobs:
   ci:
-    uses: quokkify/ci-kit/.github/workflows/validate.yml@v4.3.7
+    uses: quokkify/ci-kit/.github/workflows/validate.yml@v4.5.1

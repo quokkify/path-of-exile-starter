@@ -3,7 +3,7 @@ name: CodeQL
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [dev, main]
   schedule:
     - cron: "0 3 * * 6"
   workflow_dispatch:
@@ -21,7 +21,7 @@ jobs:
       actions: read
       contents: read
       security-events: write
-    uses: quokkify/ci-kit/.github/workflows/codeql-analysis.yml@v4.3.7
+    uses: quokkify/ci-kit/.github/workflows/codeql-analysis.yml@v4.5.1
     with:
       languages-override: '["actions", "java-kotlin"]'
 

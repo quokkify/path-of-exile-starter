@@ -14,7 +14,7 @@ concurrency:
 jobs:
   report:
     name: Generate and comment trusted Allure report
-    uses: quokkify/ci-kit/.github/workflows/allure-publisher-core.yml@v4.3.7
+    uses: quokkify/ci-kit/.github/workflows/allure-publisher-core.yml@v4.5.1
     permissions:
       actions: read
       contents: read
