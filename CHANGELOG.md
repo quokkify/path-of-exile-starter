@@ -2,32 +2,39 @@
 
 ## [0.3.1](https://github.com/quokkify/path-of-exile-starter/compare/v0.3.0...v0.3.1) (2026-12-11)
 
+<!-- project-toolkit:release-notes v2 -->
+**At a glance:** 2 fixed · 16 internal
 
-### 🐛 Bug Fixes
+### 🐛 Fixed
 
-* **deploy:** let the production bot deliver feedback ([#1188](https://github.com/quokkify/path-of-exile-starter/issues/1188)) ([f24910b](https://github.com/quokkify/path-of-exile-starter/commit/f24910b6933cb41375605e6d95d533ea2b0387c7)), closes [#1163](https://github.com/quokkify/path-of-exile-starter/issues/1163)
-* **deps:** let the Spring Boot BOM own the web stack and move to Boot 4.1.3 ([#1196](https://github.com/quokkify/path-of-exile-starter/issues/1196)) ([48d36ff](https://github.com/quokkify/path-of-exile-starter/commit/48d36fff2caea8bbb1fe2dc27287e2bae8a32f6d))
+- **deps:** ship the patched Jackson and Netty that the build declares — The JSON parser and the HTTP stack shipped older than the build declared: jackson-core 3.1.5, which has two high-severity DoS advisories, and netty 4.2.17. The applications now run jackson 3.1.8, netty 4.2.20, Spring Framework 7.0.11 and Reactor 3.8.9. ([#1196](https://github.com/quokkify/path-of-exile-starter/pull/1196))
+- **deploy:** let the production bot deliver feedback ([#1188](https://github.com/quokkify/path-of-exile-starter/issues/1188)) ([f24910b](https://github.com/quokkify/path-of-exile-starter/commit/f24910b6933cb41375605e6d95d533ea2b0387c7)), closes [#1163](https://github.com/quokkify/path-of-exile-starter/issues/1163)
 
+<details><summary>Internal changes (16 PRs)</summary>
 
-### 📦 Dependencies
+**Dependencies**
 
-* **gradle-wrapper:** update gradle to v9.9.3 ([#1199](https://github.com/quokkify/path-of-exile-starter/issues/1199)) ([a97b6c4](https://github.com/quokkify/path-of-exile-starter/commit/a97b6c491375fd6ccb3fafeeb978510b4dc6e127))
-* **gradle:** update bouncy_castle to v1.87 ([#1200](https://github.com/quokkify/path-of-exile-starter/issues/1200)) ([acef0ab](https://github.com/quokkify/path-of-exile-starter/commit/acef0aba7a4e3a77cfca3a074a56b1b2f18e383e))
-* **gradle:** update checkstyle to v14.5.0 ([#1202](https://github.com/quokkify/path-of-exile-starter/issues/1202)) ([4fa4509](https://github.com/quokkify/path-of-exile-starter/commit/4fa4509e47a54dea2bb8029b396116983622911c))
-* **gradle:** update checkstyle to v14.5.0 ([#1203](https://github.com/quokkify/path-of-exile-starter/issues/1203)) ([717a266](https://github.com/quokkify/path-of-exile-starter/commit/717a2663abb0c3a9dfd2433d564d5feff2a3b146))
-* **gradle:** update com.github.spotbugs to v6.5.15 ([#1187](https://github.com/quokkify/path-of-exile-starter/issues/1187)) ([232c5dd](https://github.com/quokkify/path-of-exile-starter/commit/232c5dd4929e05812e308f55e161628447a54748))
-* **gradle:** update com.github.spotbugs:spotbugs-annotations to v4.10.5 ([#1190](https://github.com/quokkify/path-of-exile-starter/issues/1190)) ([6d21f86](https://github.com/quokkify/path-of-exile-starter/commit/6d21f864de16e835c5d8e3cab9f15ff74b022fad))
-* **gradle:** update com.github.spotbugs:spotbugs-annotations to v4.10.5 ([#1193](https://github.com/quokkify/path-of-exile-starter/issues/1193)) ([6e4cc6c](https://github.com/quokkify/path-of-exile-starter/commit/6e4cc6c9bbf1104a51da3a92aca8a834a7855a49))
-* **gradle:** update io.qameta.allure:allure-testng to v2.35.6 ([#1197](https://github.com/quokkify/path-of-exile-starter/issues/1197)) ([dbc4110](https://github.com/quokkify/path-of-exile-starter/commit/dbc411002b1ec061cd690917449452ce852f318e))
-* **gradle:** update org.aspectj:aspectjweaver to v1.9.27 ([#1195](https://github.com/quokkify/path-of-exile-starter/issues/1195)) ([c8c36ea](https://github.com/quokkify/path-of-exile-starter/commit/c8c36ead3a6d25d240ffbfd4f4d4cdaccfad9cf4))
-* **gradle:** update org.hibernate.orm:hibernate-jcache to v7.4.17.final ([#1198](https://github.com/quokkify/path-of-exile-starter/issues/1198)) ([832dd0a](https://github.com/quokkify/path-of-exile-starter/commit/832dd0ab0b4338b7f25f1f75cf3f3b1542999ad7))
-* **gradle:** update org.hibernate.orm:hibernate-jcache to v7.4.18.final ([#1201](https://github.com/quokkify/path-of-exile-starter/issues/1201)) ([29dfa50](https://github.com/quokkify/path-of-exile-starter/commit/29dfa501e0e0b2441fe2e6e5a40ff3e4d5c9c7d6))
-* **gradle:** update plugin com.github.spotbugs to v6.5.15 ([#1080](https://github.com/quokkify/path-of-exile-starter/issues/1080)) ([cc77ac2](https://github.com/quokkify/path-of-exile-starter/commit/cc77ac23b87c82886c8ead8488079e9f1d5698bb))
+- bouncy_castle 1.86 → 1.87 ([#1200](https://github.com/quokkify/path-of-exile-starter/pull/1200))
+- checkstyle 14.3.0 → 14.5.0 ([#1202](https://github.com/quokkify/path-of-exile-starter/pull/1202), [#1203](https://github.com/quokkify/path-of-exile-starter/pull/1203))
+- com.github.spotbugs 6.5.13 → 6.5.15 ([#1080](https://github.com/quokkify/path-of-exile-starter/pull/1080), [#1187](https://github.com/quokkify/path-of-exile-starter/pull/1187))
+- com.github.spotbugs:spotbugs-annotations 4.10.4 → 4.10.5 ([#1190](https://github.com/quokkify/path-of-exile-starter/pull/1190), [#1193](https://github.com/quokkify/path-of-exile-starter/pull/1193))
+- gradle 9.8.1 → 9.9.3 ([#1199](https://github.com/quokkify/path-of-exile-starter/pull/1199))
+- io.qameta.allure:allure-testng 2.35.5 → 2.35.6 ([#1197](https://github.com/quokkify/path-of-exile-starter/pull/1197))
+- org.aspectj:aspectjweaver 1.9.25.1 → 1.9.27 ([#1195](https://github.com/quokkify/path-of-exile-starter/pull/1195))
+- org.hibernate.orm:hibernate-jcache 7.4.12.Final → 7.4.18.Final ([#1198](https://github.com/quokkify/path-of-exile-starter/pull/1198), [#1201](https://github.com/quokkify/path-of-exile-starter/pull/1201))
 
+**Maintenance**
 
-### 📚 Documentation
+- simplify the README and the docs site ([#1191](https://github.com/quokkify/path-of-exile-starter/pull/1191))
+- **template:** update shared project template ([#1204](https://github.com/quokkify/path-of-exile-starter/pull/1204))
+- **workflows:** run the test workflow on pushes to dev as well as main ([#1206](https://github.com/quokkify/path-of-exile-starter/pull/1206))
+- **deploy:** let the production bot deliver feedback — On a server the `Feedback` button could not be turned on: the production compose did not pass `TELEGRAM_FEEDBACK_CHAT_ID` to the bot. Set it in the server's `.env` to the id of the chat that receives feedback, copy `tools/deploy/` again and re-create the bot container. ([#1188](https://github.com/quokkify/path-of-exile-starter/pull/1188))
+  ```bash
+  # /opt/poe/.env
+  TELEGRAM_FEEDBACK_CHAT_ID=-1001234567890
+  ```
 
-* simplify the README and the docs site ([#1191](https://github.com/quokkify/path-of-exile-starter/issues/1191)) ([eca21b3](https://github.com/quokkify/path-of-exile-starter/commit/eca21b3f7df820e83ceba7a16fa4c12f235b1837))
+</details>
 
 ## [0.3.0](https://github.com/quokkify/path-of-exile-starter/compare/v0.2.0...v0.3.0) (2026-12-07)
 
