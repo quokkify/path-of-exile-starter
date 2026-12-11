@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.3.1](https://github.com/quokkify/path-of-exile-starter/compare/v0.3.0...v0.3.1) (2026-12-11)
+
+<!-- project-toolkit:release-notes v2 -->
+**At a glance:** 2 fixed · 16 internal
+
+### 🐛 Fixed
+
+- **deps:** ship the patched Jackson and Netty that the build declares — The JSON parser and the HTTP stack shipped older than the build declared: jackson-core 3.1.5, which has two high-severity DoS advisories, and netty 4.2.17. The applications now run jackson 3.1.8, netty 4.2.20, Spring Framework 7.0.11 and Reactor 3.8.9. ([#1196](https://github.com/quokkify/path-of-exile-starter/pull/1196))
+- **deploy:** let the production bot deliver feedback ([#1188](https://github.com/quokkify/path-of-exile-starter/issues/1188)) ([f24910b](https://github.com/quokkify/path-of-exile-starter/commit/f24910b6933cb41375605e6d95d533ea2b0387c7)), closes [#1163](https://github.com/quokkify/path-of-exile-starter/issues/1163)
+
+<details><summary>Internal changes (16 PRs)</summary>
+
+**Dependencies**
+
+- bouncy_castle 1.86 → 1.87 ([#1200](https://github.com/quokkify/path-of-exile-starter/pull/1200))
+- checkstyle 14.3.0 → 14.5.0 ([#1202](https://github.com/quokkify/path-of-exile-starter/pull/1202), [#1203](https://github.com/quokkify/path-of-exile-starter/pull/1203))
+- com.github.spotbugs 6.5.13 → 6.5.15 ([#1080](https://github.com/quokkify/path-of-exile-starter/pull/1080), [#1187](https://github.com/quokkify/path-of-exile-starter/pull/1187))
+- com.github.spotbugs:spotbugs-annotations 4.10.4 → 4.10.5 ([#1190](https://github.com/quokkify/path-of-exile-starter/pull/1190), [#1193](https://github.com/quokkify/path-of-exile-starter/pull/1193))
+- gradle 9.8.1 → 9.9.3 ([#1199](https://github.com/quokkify/path-of-exile-starter/pull/1199))
+- io.qameta.allure:allure-testng 2.35.5 → 2.35.6 ([#1197](https://github.com/quokkify/path-of-exile-starter/pull/1197))
+- org.aspectj:aspectjweaver 1.9.25.1 → 1.9.27 ([#1195](https://github.com/quokkify/path-of-exile-starter/pull/1195))
+- org.hibernate.orm:hibernate-jcache 7.4.12.Final → 7.4.18.Final ([#1198](https://github.com/quokkify/path-of-exile-starter/pull/1198), [#1201](https://github.com/quokkify/path-of-exile-starter/pull/1201))
+
+**Maintenance**
+
+- simplify the README and the docs site ([#1191](https://github.com/quokkify/path-of-exile-starter/pull/1191))
+- **template:** update shared project template ([#1204](https://github.com/quokkify/path-of-exile-starter/pull/1204))
+- **workflows:** run the test workflow on pushes to dev as well as main ([#1206](https://github.com/quokkify/path-of-exile-starter/pull/1206))
+- **deploy:** let the production bot deliver feedback — On a server the `Feedback` button could not be turned on: the production compose did not pass `TELEGRAM_FEEDBACK_CHAT_ID` to the bot. Set it in the server's `.env` to the id of the chat that receives feedback, copy `tools/deploy/` again and re-create the bot container. ([#1188](https://github.com/quokkify/path-of-exile-starter/pull/1188))
+  ```bash
+  # /opt/poe/.env
+  TELEGRAM_FEEDBACK_CHAT_ID=-1001234567890
+  ```
+
+</details>
+
 ## [0.3.0](https://github.com/quokkify/path-of-exile-starter/compare/v0.2.0...v0.3.0) (2026-12-07)
 
 <!-- project-toolkit:release-notes v2 -->
