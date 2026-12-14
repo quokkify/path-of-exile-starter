@@ -1,6 +1,6 @@
-_commit: v4.5.3
+_commit: v4.6.0
 _src_path: https://github.com/quokkify/ci-kit.git
 module: release
 release_mode: single
-toolkit_version: v4.5.3
+toolkit_version: v4.6.0
 release_flow: release-please
