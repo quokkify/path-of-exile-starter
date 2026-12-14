@@ -21,7 +21,7 @@ jobs:
       actions: read
       contents: read
       security-events: write
-    uses: quokkify/ci-kit/.github/workflows/codeql-analysis.yml@v4.5.2
+    uses: quokkify/ci-kit/.github/workflows/codeql-analysis.yml@v4.5.3
     with:
       languages-override: '["actions", "java-kotlin"]'
 
