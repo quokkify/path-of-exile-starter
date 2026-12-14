@@ -690,10 +690,10 @@
 
 
 <h1 id="ci-kit-onboarding">ci-kit onboarding<a class="headerlink" href="#ci-kit-onboarding" title="Permanent link">&para;</a></h1>
-<p>This repository is managed by <a href="https://github.com/quokkify/ci-kit"><code>quokkify/ci-kit</code></a> at <code>v4.5.2</code>. This file is toolkit-owned: <code>ci-kit update</code> rewrites it, so keep project notes elsewhere.</p>
+<p>This repository is managed by <a href="https://github.com/quokkify/ci-kit"><code>quokkify/ci-kit</code></a> at <code>v4.5.3</code>. This file is toolkit-owned: <code>ci-kit update</code> rewrites it, so keep project notes elsewhere.</p>
 <h2 id="modules">Modules<a class="headerlink" href="#modules" title="Permanent link">&para;</a></h2>
 <p>ci-kit is installed as a set of modules. Every module has its own Copier answers file, <code>.copier-answers.&lt;module&gt;.yml</code>, and a declaration, <code>.ci/modules/&lt;module&gt;.yml</code>. A module owns the files it renders: they are replaced on every update, so change them in ci-kit, not here. Starter files (<code>README.md</code>, <code>.github/pull_request_template.md</code>, and the starters of other modules) are written once and then belong to the project.</p>
-<p><code>core</code> is always installed. It owns the <code>Validate</code> workflow, the template update workflow <code>.github/workflows/copier-update.yml</code>, the <code>PR contract</code> check <code>.github/workflows/pr-contract.yml</code>, and this guide. The other modules, the files each one renders, and their questions are listed in <a href="https://github.com/quokkify/ci-kit/blob/v4.5.2/docs/modules.md"><code>docs/modules.md</code></a>.</p>
+<p><code>core</code> is always installed. It owns the <code>Validate</code> workflow, the template update workflow <code>.github/workflows/copier-update.yml</code>, the <code>PR contract</code> check <code>.github/workflows/pr-contract.yml</code>, and this guide. The other modules, the files each one renders, and their questions are listed in <a href="https://github.com/quokkify/ci-kit/blob/v4.5.3/docs/modules.md"><code>docs/modules.md</code></a>.</p>
 <h2 id="pull-request-titles-and-release-notes">Pull request titles and release notes<a class="headerlink" href="#pull-request-titles-and-release-notes" title="Permanent link">&para;</a></h2>
 <p>Release notes are built from merged pull requests: their title, their labels and three body sections. Nothing else in a PR is published.</p>
 <ul>
@@ -779,25 +779,25 @@ git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </
 <td><code>create-release-branch</code></td>
 <td>nothing: the run was not started from <code>dev</code></td>
 <td>Run the <code>Release</code> workflow from <code>dev</code>.</td>
-<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.2/docs/errors/CIK-REL-001.md"><code>CIK-REL-001</code></a></td>
+<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.3/docs/errors/CIK-REL-001.md"><code>CIK-REL-001</code></a></td>
 </tr>
 <tr>
 <td><code>create-release-branch</code></td>
 <td>nothing: another <code>release/*</code> branch is open, or a released one was not deleted</td>
 <td>Finish or cancel that release, or delete the released branch, then run again.</td>
-<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.2/docs/errors/CIK-REL-002.md"><code>CIK-REL-002</code></a></td>
+<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.3/docs/errors/CIK-REL-002.md"><code>CIK-REL-002</code></a></td>
 </tr>
 <tr>
 <td><code>create-release-branch</code></td>
 <td>nothing: <code>main</code> is not an ancestor of <code>dev</code>, the last back-merge is pending</td>
 <td>Merge the back-merge pull request the message links to, or re-run the back-merge job of the last release, or else create <code>back-merge/vX.Y.Z</code> at <code>origin/main</code>, add an empty commit <code>chore(release): back-merge X.Y.Z</code> (a branch at the release commit inherits the green checks of the push to <code>main</code>, so its pull request would merge before its own checks ran), push, and open the pull request from the branch; then run again.</td>
-<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.2/docs/errors/CIK-REL-003.md"><code>CIK-REL-003</code></a></td>
+<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.3/docs/errors/CIK-REL-003.md"><code>CIK-REL-003</code></a></td>
 </tr>
 <tr>
 <td><code>create-release-branch</code></td>
 <td>nothing: the computed or given version is already tagged</td>
 <td>Run again with <code>version</code> set to an untagged version greater than the last release.</td>
-<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.2/docs/errors/CIK-REL-004.md"><code>CIK-REL-004</code></a></td>
+<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.3/docs/errors/CIK-REL-004.md"><code>CIK-REL-004</code></a></td>
 </tr>
 <tr>
 <td><code>create-release-branch</code></td>
@@ -827,43 +827,43 @@ git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </
 <td><code>refresh-release-branch</code></td>
 <td>nothing: the branch is not <code>release/X.Y.Z</code>, or its version is not greater than the last release</td>
 <td>Move the work to a branch <code>release/X.Y.Z</code> with an unreleased version and delete the wrong one; when the last release already has this version or a later one, close the pull request and delete the branch.</td>
-<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.2/docs/errors/CIK-REL-005.md"><code>CIK-REL-005</code></a></td>
+<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.3/docs/errors/CIK-REL-005.md"><code>CIK-REL-005</code></a></td>
 </tr>
 <tr>
 <td><code>refresh-release-branch</code></td>
 <td>nothing: the branch names a released version</td>
 <td>Close its pull request, delete the branch, and release the changes under an unreleased version.</td>
-<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.2/docs/errors/CIK-REL-004.md"><code>CIK-REL-004</code></a></td>
+<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.3/docs/errors/CIK-REL-004.md"><code>CIK-REL-004</code></a></td>
 </tr>
 <tr>
 <td><code>Release guard</code></td>
 <td>pull request not mergeable: its head is not a <code>release/X.Y.Z</code> branch of this repository</td>
 <td>Change the pull request's base to <code>dev</code>.</td>
-<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.2/docs/errors/CIK-REL-006.md"><code>CIK-REL-006</code></a></td>
+<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.3/docs/errors/CIK-REL-006.md"><code>CIK-REL-006</code></a></td>
 </tr>
 <tr>
 <td><code>Release guard</code></td>
 <td>pull request not mergeable: its version is not greater than the last release</td>
 <td>Close the pull request and delete the branch, or move the work to a branch with an unreleased version.</td>
-<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.2/docs/errors/CIK-REL-005.md"><code>CIK-REL-005</code></a></td>
+<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.3/docs/errors/CIK-REL-005.md"><code>CIK-REL-005</code></a></td>
 </tr>
 <tr>
 <td><code>Release guard</code></td>
 <td>pull request not mergeable: its version is already tagged</td>
 <td>Close the pull request, delete the branch, and release the changes under an unreleased version.</td>
-<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.2/docs/errors/CIK-REL-004.md"><code>CIK-REL-004</code></a></td>
+<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.3/docs/errors/CIK-REL-004.md"><code>CIK-REL-004</code></a></td>
 </tr>
 <tr>
 <td><code>Release guard</code></td>
 <td>pull request not mergeable: the branch does not contain <code>main</code></td>
 <td>Merge <code>origin/main</code> into the branch and push.</td>
-<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.2/docs/errors/CIK-REL-007.md"><code>CIK-REL-007</code></a></td>
+<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.3/docs/errors/CIK-REL-007.md"><code>CIK-REL-007</code></a></td>
 </tr>
 <tr>
 <td><code>Release guard</code></td>
 <td>pull request not mergeable: notes or version files are out of date</td>
 <td>Run the <code>Release</code> workflow on <code>&lt;head_ref&gt;</code>, the release branch the message names; fix an unreadable version file on the branch first.</td>
-<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.2/docs/errors/CIK-REL-008.md"><code>CIK-REL-008</code></a></td>
+<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.3/docs/errors/CIK-REL-008.md"><code>CIK-REL-008</code></a></td>
 </tr>
 <tr>
 <td><code>tag-release</code></td>
@@ -881,19 +881,19 @@ git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </
 <td><code>tag-release</code></td>
 <td>merged, untagged: <code>vX.Y.Z</code> already points at another commit</td>
 <td>Do not move the tag. Release the merged changes as the next patch through a hotfix.</td>
-<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.2/docs/errors/CIK-REL-009.md"><code>CIK-REL-009</code></a></td>
+<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.3/docs/errors/CIK-REL-009.md"><code>CIK-REL-009</code></a></td>
 </tr>
 <tr>
 <td><code>tag-release</code></td>
 <td>merged, untagged: <code>CHANGELOG.md</code> has no section of the version on top</td>
 <td>Release the merged changes as the next patch through a hotfix, and make <code>Release guard / verify</code> a required check on <code>main</code>.</td>
-<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.2/docs/errors/CIK-REL-010.md"><code>CIK-REL-010</code></a></td>
+<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.3/docs/errors/CIK-REL-010.md"><code>CIK-REL-010</code></a></td>
 </tr>
 <tr>
 <td><code>tag-release</code></td>
 <td>merged, untagged: the merge commit's tree differs from the reviewed branch</td>
 <td>Compare the merge commit with the release branch, then release the merged state as the next patch through a hotfix.</td>
-<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.2/docs/errors/CIK-REL-011.md"><code>CIK-REL-011</code></a></td>
+<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.3/docs/errors/CIK-REL-011.md"><code>CIK-REL-011</code></a></td>
 </tr>
 <tr>
 <td><code>publish</code></td>
@@ -911,35 +911,35 @@ git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </
 <td><code>back-merge</code></td>
 <td>as above: <code>back-merge/vX.Y.Z</code> exists without the release commit</td>
 <td>Check what the branch holds, keep any commits that matter elsewhere, delete it and re-run the job.</td>
-<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.2/docs/errors/CIK-REL-012.md"><code>CIK-REL-012</code></a></td>
+<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.3/docs/errors/CIK-REL-012.md"><code>CIK-REL-012</code></a></td>
 </tr>
 <tr>
 <td><code>back-merge</code></td>
 <td>as above: the back-merge pull request conflicts with <code>dev</code></td>
 <td>Merge <code>origin/dev</code> into <code>back-merge/vX.Y.Z</code>, resolve, push; the pull request carries the steps. With <code>auto-merge stays armed</code> it then merges itself; with <code>auto-merge is not armed</code>, re-run the job after the push.</td>
-<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.2/docs/errors/CIK-REL-013.md"><code>CIK-REL-013</code></a></td>
+<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.3/docs/errors/CIK-REL-013.md"><code>CIK-REL-013</code></a></td>
 </tr>
 <tr>
 <td><code>back-merge</code></td>
 <td>as above: the pull request was not merged within the wait, or was closed</td>
 <td>Open: fix its red checks by pushing to <code>back-merge/vX.Y.Z</code>, or wait; with <code>auto-merge stays armed</code> it merges itself, with <code>auto-merge is not armed</code> remove the cause the message names and re-run the job. Closed: reopen it, or re-run the job.</td>
-<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.2/docs/errors/CIK-REL-014.md"><code>CIK-REL-014</code></a></td>
+<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.3/docs/errors/CIK-REL-014.md"><code>CIK-REL-014</code></a></td>
 </tr>
 <tr>
 <td><code>back-merge</code></td>
 <td>as above: the pull request was squash- or rebase-merged</td>
 <td>Re-run the job; it opens a new pull request that merges with a merge commit.</td>
-<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.2/docs/errors/CIK-REL-015.md"><code>CIK-REL-015</code></a></td>
+<td><a href="https://github.com/quokkify/ci-kit/blob/v4.5.3/docs/errors/CIK-REL-015.md"><code>CIK-REL-015</code></a></td>
 </tr>
 </tbody>
 </table>
 <h2 id="check-the-installation">Check the installation<a class="headerlink" href="#check-the-installation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"git+https://github.com/quokkify/ci-kit@v4.5.2"</span>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"git+https://github.com/quokkify/ci-kit@v4.5.3"</span>
 ci-kit<span class="w"> </span>doctor<span class="w"> </span>--repo<span class="w"> </span>.
 </code></pre></div>
-<p><code>ci-kit doctor</code> reports missing or conflicting answers files, invalid module declarations, and files that differ from the template render. Each finding names an error code with a runbook in <a href="https://github.com/quokkify/ci-kit/tree/v4.5.2/docs/errors"><code>docs/errors/</code></a>.</p>
+<p><code>ci-kit doctor</code> reports missing or conflicting answers files, invalid module declarations, and files that differ from the template render. Each finding names an error code with a runbook in <a href="https://github.com/quokkify/ci-kit/tree/v4.5.3/docs/errors"><code>docs/errors/</code></a>.</p>
 <h2 id="update-to-a-newer-toolkit-release">Update to a newer toolkit release<a class="headerlink" href="#update-to-a-newer-toolkit-release" title="Permanent link">&para;</a></h2>
-<p>Run the <code>Update project template</code> workflow; it updates every module to the latest release and pushes a branch for review. GitHub does not let the workflow's own token push changes to <code>.github/workflows/</code>, and most updates change them, so add a <code>TEMPLATE_UPDATE_TOKEN</code> repository secret: a fine-grained personal access token with an expiry date, for this repository only, with <code>Contents</code> and <code>Workflows</code> read and write. Only the workflow's <code>push</code> job, which runs no template code, receives it. Setting the token has a trade-off. Unlike a push with the workflow's own token, a push with it starts <code>on: push</code> workflows on the update branch before review (<a href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#triggering-a-workflow-from-a-workflow">GitHub docs</a>). Keep workflows that use secrets behind <code>branches: [&lt;default branch&gt;]</code> filters or protected environments, or leave the token unset and update by hand when workflow files change. Without it, an update that changes workflow files stops with <a href="https://github.com/quokkify/ci-kit/blob/v4.5.2/docs/errors/CIK-CORE-031.md"><code>CIK-CORE-031</code></a> before pushing. Public Quokkify repositories also receive updates from the ci-kit fleet automation and do not need the secret. To update by hand:</p>
+<p>Run the <code>Update project template</code> workflow; it updates every module to the latest release and pushes a branch for review. GitHub does not let the workflow's own token push changes to <code>.github/workflows/</code>, and most updates change them, so add a <code>TEMPLATE_UPDATE_TOKEN</code> repository secret: a fine-grained personal access token with an expiry date, for this repository only, with <code>Contents</code> and <code>Workflows</code> read and write. Only the workflow's <code>push</code> job, which runs no template code, receives it. Setting the token has a trade-off. Unlike a push with the workflow's own token, a push with it starts <code>on: push</code> workflows on the update branch before review (<a href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#triggering-a-workflow-from-a-workflow">GitHub docs</a>). Keep workflows that use secrets behind <code>branches: [&lt;default branch&gt;]</code> filters or protected environments, or leave the token unset and update by hand when workflow files change. Without it, an update that changes workflow files stops with <a href="https://github.com/quokkify/ci-kit/blob/v4.5.3/docs/errors/CIK-CORE-031.md"><code>CIK-CORE-031</code></a> before pushing. Public Quokkify repositories also receive updates from the ci-kit fleet automation and do not need the secret. To update by hand:</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>switch<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>gh<span class="w"> </span>repo<span class="w"> </span>view<span class="w"> </span>--json<span class="w"> </span>defaultBranchRef<span class="w"> </span>--jq<span class="w"> </span>.defaultBranchRef.name<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>pull<span class="w"> </span>--ff-only
 <span class="nb">export</span><span class="w"> </span><span class="nv">TOOLKIT_REF</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>gh<span class="w"> </span>release<span class="w"> </span>view<span class="w"> </span>--repo<span class="w"> </span>quokkify/ci-kit<span class="w"> </span>--json<span class="w"> </span>tagName<span class="w"> </span>--jq<span class="w"> </span>.tagName<span class="k">)</span><span class="s2">"</span>
 git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span><span class="s2">"chore/update-ci-kit-</span><span class="si">${</span><span class="nv">TOOLKIT_REF</span><span class="si">}</span><span class="s2">"</span>
@@ -950,9 +950,9 @@ gh<span class="w"> </span>pr<span class="w"> </span>create<span class="w"> </spa
 </code></pre></div>
 <p><code>ci-kit update</code> commits one update per module and stops on the first Copier conflict.</p>
 <h2 id="add-a-module">Add a module<a class="headerlink" href="#add-a-module" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>copier<span class="w"> </span>copy<span class="w"> </span>--trust<span class="w"> </span>--vcs-ref<span class="w"> </span>v4.5.2<span class="w"> </span>-a<span class="w"> </span>.copier-answers.&lt;module&gt;.yml<span class="w"> </span>-d<span class="w"> </span><span class="nv">module</span><span class="o">=</span>&lt;module&gt;<span class="w"> </span>gh:quokkify/ci-kit<span class="w"> </span>.
+<div class="highlight"><pre><span></span><code>copier<span class="w"> </span>copy<span class="w"> </span>--trust<span class="w"> </span>--vcs-ref<span class="w"> </span>v4.5.3<span class="w"> </span>-a<span class="w"> </span>.copier-answers.&lt;module&gt;.yml<span class="w"> </span>-d<span class="w"> </span><span class="nv">module</span><span class="o">=</span>&lt;module&gt;<span class="w"> </span>gh:quokkify/ci-kit<span class="w"> </span>.
 </code></pre></div>
-<p>Change a module's answers by re-running <code>copier update -a .copier-answers.&lt;module&gt;.yml --data &lt;question&gt;=&lt;value&gt;</code>. Question names and allowed values are defined in <a href="https://github.com/quokkify/ci-kit/blob/v4.5.2/copier.yml"><code>copier.yml</code></a>.</p>
+<p>Change a module's answers by re-running <code>copier update -a .copier-answers.&lt;module&gt;.yml --data &lt;question&gt;=&lt;value&gt;</code>. Question names and allowed values are defined in <a href="https://github.com/quokkify/ci-kit/blob/v4.5.3/copier.yml"><code>copier.yml</code></a>.</p>
 
 
 
