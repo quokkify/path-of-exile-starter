@@ -1,25 +1,91 @@
-name: Release Please
+name: Release
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      bump:
+        type: choice
+        options: [auto, patch, minor, major]
+        default: auto
+      version:
+        type: string
+        default: ""
+        description: Exact X.Y.Z; overrides bump
+      dry-run:
+        type: boolean
+        default: false
+  push:
+    branches: [main, "release/**"]
+  pull_request:
+    branches: [main]
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
-  group: release-please-${{ github.ref }}
+  group: release-${{ github.repository }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  release:
-    uses: quokkify/ci-kit/.github/workflows/release-please.yml@v4.6.0
+  create-release-branch:
+    if: github.event_name == 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/release/')
+    permissions:
+      contents: read
+    uses: quokkify/ci-kit/.github/workflows/release-branch.yml@v4.6.0
     with:
-      mode: single
-      config-file: .github/release-please/config.json
-      manifest-file: .github/release-please/manifest.json
-      config-backed-single: true
-      enrich-release-notes: true
-      enrichment-script: .github/scripts/enrich_release_notes.py
+      mode: cut
+      bump: ${{ inputs.bump }}
+      version: ${{ inputs.version }}
+      dry-run: ${{ inputs.dry-run }}
+      client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+    secrets:
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+  refresh-release-branch:
+    if: startsWith(github.ref, 'refs/heads/release/') && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && !startsWith(github.event.head_commit.message, 'chore(release):'))) && !inputs.dry-run
+    permissions:
+      contents: read
+    uses: quokkify/ci-kit/.github/workflows/release-branch.yml@v4.6.0
+    with:
+      mode: refresh
+      client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+    secrets:
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+  release-guard:
+    name: Release guard
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    uses: quokkify/ci-kit/.github/workflows/release-guard.yml@v4.6.0
+  tag-release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    uses: quokkify/ci-kit/.github/workflows/release-tag.yml@v4.6.0
+    with:
+      client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+    secrets:
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+  publish:
+    needs: tag-release
+    if: needs.tag-release.outputs.released == 'true'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/images.yml
+    with:
+      version: ${{ needs.tag-release.outputs.version }}
+      tag: ${{ needs.tag-release.outputs.tag }}
+      sha: ${{ needs.tag-release.outputs.sha }}
+    secrets: inherit
+  back-merge:
+    needs: [tag-release, publish]
+    if: always() && needs.tag-release.outputs.released == 'true' && (needs.publish.result == 'success' || needs.publish.result == 'skipped')
+    permissions:
+      contents: read
+    uses: quokkify/ci-kit/.github/workflows/release-back-merge.yml@v4.6.0
+    with:
+      tag: ${{ needs.tag-release.outputs.tag }}
+      sha: ${{ needs.tag-release.outputs.sha }}
+      client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+    secrets:
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

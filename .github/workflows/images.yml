@@ -1,14 +1,30 @@
 name: Images
 
+# Three ways in:
+# - the Release workflow calls this one once the release tag exists, and opens the back-merge
+#   into dev only when all three images were pushed as vX.Y.Z;
+# - a green push run of Tests on dev pushes the three images as :dev;
+# - a manual run publishes an existing release tag again.
 on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      tag:
+        type: string
+        required: true
+      sha:
+        type: string
+        required: true
   workflow_run:
-    workflows: ["Release Please"]
+    workflows: [Tests]
+    branches: [dev]
     types: [completed]
-    branches: [main]
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to publish, a vX.Y.Z tag published by the Images workflow"
+        description: "Existing release tag to publish again, for example v0.4.0"
         required: true
         type: string
 
@@ -23,91 +39,182 @@ env:
 
 jobs:
   resolve:
-    name: Resolve release tag
+    name: Resolve what to publish
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
     outputs:
-      tag: ${{ steps.tag.outputs.tag }}
-      revision: ${{ steps.tag.outputs.revision }}
+      channel: ${{ steps.resolve.outputs.channel }}
+      version: ${{ steps.resolve.outputs.version }}
+      tag: ${{ steps.resolve.outputs.tag }}
+      image-tag: ${{ steps.resolve.outputs.image-tag }}
+      ref: ${{ steps.resolve.outputs.ref }}
     steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          fetch-tags: true
-          persist-credentials: false
-      - name: Resolve tag
-        id: tag
+      - name: Resolve channel, version and commit
+        id: resolve
         env:
+          GH_TOKEN: ${{ github.token }}
+          # Inside a called workflow the event is the caller's, so a release call is told apart by its inputs.
           EVENT_NAME: ${{ github.event_name }}
-          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          INPUT_VERSION: ${{ inputs.version }}
           INPUT_TAG: ${{ inputs.tag }}
+          INPUT_SHA: ${{ inputs.sha }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_EVENT: ${{ github.event.workflow_run.event }}
+          RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          RUN_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          pattern='^v[0-9]+\.[0-9]+\.[0-9]+$'
-          tag=""
+          stable='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+          publish() {
+            {
+              echo "channel=$1"
+              echo "version=$2"
+              echo "tag=$3"
+              echo "image-tag=$4"
+              echo "ref=$5"
+            } >> "$GITHUB_OUTPUT"
+          }
+          skip() {
+            echo "::notice::No :dev images published: $1"
+            publish "" "" "" "" ""
+          }
+
+          if [[ -n "$INPUT_VERSION" ]]; then
+            if [[ ! "$INPUT_VERSION" =~ $stable ]]; then
+              echo "::error::Release version must be X.Y.Z, got '$INPUT_VERSION'" >&2
+              exit 1
+            fi
+            if [[ "$INPUT_TAG" != "v$INPUT_VERSION" ]]; then
+              echo "::error::Release tag '$INPUT_TAG' does not match version $INPUT_VERSION" >&2
+              exit 1
+            fi
+            if [[ ! "$INPUT_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::Release commit must be a full SHA, got '$INPUT_SHA'" >&2
+              exit 1
+            fi
+            publish release "$INPUT_VERSION" "$INPUT_TAG" "$INPUT_TAG" "$INPUT_SHA"
+            exit 0
+          fi
+
           if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
-            if [[ ! "$INPUT_TAG" =~ $pattern ]]; then
-              echo "Tag '$INPUT_TAG' does not match $pattern" >&2
+            if [[ "$INPUT_TAG" != v* || ! "${INPUT_TAG#v}" =~ $stable ]]; then
+              echo "::error::Expected a release tag such as v0.4.0, got '$INPUT_TAG'" >&2
               exit 1
             fi
-            if ! git rev-parse --verify --quiet "refs/tags/$INPUT_TAG^{commit}" >/dev/null; then
-              echo "Tag '$INPUT_TAG' does not exist" >&2
-              exit 1
-            fi
-            tag="$INPUT_TAG"
-          else
-            if [[ "$RUN_CONCLUSION" != "success" ]]; then
-              echo "Release Please run concluded '$RUN_CONCLUSION'; nothing to publish."
-            elif [[ ! "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
-              echo "Unexpected head sha '$HEAD_SHA'" >&2
-              exit 1
-            else
-              tag="$(git tag --points-at "$HEAD_SHA" | grep -E "$pattern" | sort -V | tail -n 1 || true)"
-              if [[ -z "$tag" ]]; then
-                echo "No release tag points at $HEAD_SHA; nothing to publish."
-              fi
-            fi
+            publish release "${INPUT_TAG#v}" "$INPUT_TAG" "$INPUT_TAG" "refs/tags/$INPUT_TAG"
+            exit 0
           fi
-          revision=""
-          if [[ -n "$tag" ]]; then
-            if ! git cat-file -e "refs/tags/$tag:tools/docker/Dockerfile.migrations"; then
-              echo "Tag '$tag' predates image publishing (no tools/docker/Dockerfile.migrations); refusing to publish." >&2
-              exit 1
-            fi
-            revision="$(git rev-parse "refs/tags/$tag^{commit}")"
-            if [[ ! "$revision" =~ ^[0-9a-f]{40}$ ]]; then
-              echo "Unexpected revision '$revision' for tag '$tag'" >&2
-              exit 1
-            fi
+
+          if [[ "$EVENT_NAME" != "workflow_run" ]]; then
+            echo "::error::Unexpected event '$EVENT_NAME'" >&2
+            exit 1
           fi
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          if [[ "$RUN_CONCLUSION" != "success" ]]; then
+            skip "Tests concluded '$RUN_CONCLUSION'"
+            exit 0
+          fi
+          if [[ "$RUN_EVENT" != "push" ]]; then
+            skip "Tests ran for '$RUN_EVENT', not a push"
+            exit 0
+          fi
+          if [[ "$RUN_BRANCH" != "dev" ]]; then
+            skip "Tests ran on '$RUN_BRANCH', not dev"
+            exit 0
+          fi
+          if [[ "$RUN_REPOSITORY" != "$GITHUB_REPOSITORY" ]]; then
+            skip "Tests ran for '$RUN_REPOSITORY'"
+            exit 0
+          fi
+          tip="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/dev" --jq .object.sha)"
+          if [[ "$RUN_SHA" != "$tip" ]]; then
+            skip "$RUN_SHA is no longer the tip of dev ($tip)"
+            exit 0
+          fi
+          publish dev dev "" dev "$RUN_SHA"
 
   publish:
-    name: Publish images
+    name: Publish ${{ needs.resolve.outputs.image-tag }} images
     needs: resolve
-    if: ${{ needs.resolve.outputs.tag != '' }}
+    if: ${{ needs.resolve.outputs.channel != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
       contents: read
       packages: write
+    # One group per release tag and one for every :dev push. A running job is never cancelled, but a group
+    # holds one running and one pending job: a newer pending :dev job replaces an older pending one.
     concurrency:
-      group: images-${{ needs.resolve.outputs.tag }}
+      group: images-${{ needs.resolve.outputs.channel == 'release' && needs.resolve.outputs.tag || 'dev' }}
       cancel-in-progress: false
     env:
+      CHANNEL: ${{ needs.resolve.outputs.channel }}
+      VERSION: ${{ needs.resolve.outputs.version }}
       TAG: ${{ needs.resolve.outputs.tag }}
-      REVISION: ${{ needs.resolve.outputs.revision }}
+      IMAGE_TAG: ${{ needs.resolve.outputs.image-tag }}
+      REF: ${{ needs.resolve.outputs.ref }}
     steps:
-      - name: Check out release tag
+      - name: Check out the commit to publish
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.resolve.outputs.revision }}
+          ref: ${{ needs.resolve.outputs.ref }}
+          fetch-depth: 0
           persist-credentials: false
+      - name: Verify publication identity
+        id: identity
+        run: |
+          set -euo pipefail
+          head="$(git rev-parse HEAD)"
+          expected="$(git rev-parse -q --verify "$REF^{commit}")" || {
+            echo "::error::$REF does not name a commit" >&2
+            exit 1
+          }
+          test "$head" = "$expected" || {
+            echo "::error::Checked-out commit $head is not $REF ($expected)" >&2
+            exit 1
+          }
+          case "$CHANNEL" in
+            release)
+              if [[ ! "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+                echo "::error::Release version must be X.Y.Z, got '$VERSION'" >&2
+                exit 1
+              fi
+              test "$TAG" = "v$VERSION" && test "$IMAGE_TAG" = "$TAG" || {
+                echo "::error::Tag $TAG and image tag $IMAGE_TAG must both be v$VERSION" >&2
+                exit 1
+              }
+              tagged="$(git rev-parse -q --verify "refs/tags/$TAG^{commit}")" || {
+                echo "::error::Tag $TAG does not exist" >&2
+                exit 1
+              }
+              test "$tagged" = "$head" || {
+                echo "::error::Tag $TAG points at $tagged, not at the checked-out commit $head" >&2
+                exit 1
+              }
+              # fetch-depth: 0 fetches every branch, so origin/main is in the clone.
+              git merge-base --is-ancestor "$head" refs/remotes/origin/main || {
+                echo "::error::Tag $TAG points at $head, which is not on main; only commits merged into main are released" >&2
+                exit 1
+              }
+              git cat-file -e "$head:tools/docker/Dockerfile.migrations" 2>/dev/null || {
+                echo "::error::Tag $TAG predates image publishing (no tools/docker/Dockerfile.migrations); refusing to publish" >&2
+                exit 1
+              }
+              ;;
+            dev)
+              test "$VERSION" = "dev" && test "$IMAGE_TAG" = "dev" && test -z "$TAG" || {
+                echo "::error::A :dev publish must have version and image tag 'dev' and no release tag, got '$VERSION', '$IMAGE_TAG', '$TAG'" >&2
+                exit 1
+              }
+              ;;
+            *)
+              echo "::error::Unknown channel '$CHANNEL'" >&2
+              exit 1
+              ;;
+          esac
+          echo "revision=$head" >> "$GITHUB_OUTPUT"
       - name: Set up Java and Gradle
         id: java
         uses: quokkify/ci-kit/actions/setup-java-gradle@339bb1e55f5e982ea4147ac77efe9dca0795665a # v4.6.0
@@ -122,25 +229,48 @@ jobs:
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      # The job may have waited in the :dev queue and the jar build takes minutes; a newer dev commit
+      # publishes its own images. Releases always push.
+      - name: Check that the commit is still the tip of dev
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ steps.identity.outputs.revision }}
+        run: |
+          set -euo pipefail
+          if [[ "$CHANNEL" != "dev" ]]; then
+            echo "push=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          tip="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/dev" --jq .object.sha)"
+          if [[ "$REVISION" != "$tip" ]]; then
+            echo "::notice::No :dev images published: $REVISION is no longer the tip of dev ($tip)"
+            echo "push=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "push=true" >> "$GITHUB_OUTPUT"
       - name: Log in to GHCR
+        if: ${{ steps.gate.outputs.push == 'true' }}
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push migrations
+        if: ${{ steps.gate.outputs.push == 'true' }}
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: tools/docker/Dockerfile.migrations
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ${{ env.IMAGE_PREFIX }}/migrations:${{ env.TAG }}
+          tags: ${{ env.IMAGE_PREFIX }}/migrations:${{ env.IMAGE_TAG }}
           labels: |
             org.opencontainers.image.source=${{ env.SOURCE_URL }}
-            org.opencontainers.image.version=${{ env.TAG }}
-            org.opencontainers.image.revision=${{ env.REVISION }}
+            org.opencontainers.image.version=${{ env.IMAGE_TAG }}
+            org.opencontainers.image.revision=${{ steps.identity.outputs.revision }}
       - name: Build and push spring-webflux-aggregator
+        if: ${{ steps.gate.outputs.push == 'true' }}
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -151,12 +281,13 @@ jobs:
             JAR_STAGE=prebuilt
             MODULE=spring-webflux-aggregator
             PORT=8080
-          tags: ${{ env.IMAGE_PREFIX }}/spring-webflux-aggregator:${{ env.TAG }}
+          tags: ${{ env.IMAGE_PREFIX }}/spring-webflux-aggregator:${{ env.IMAGE_TAG }}
           labels: |
             org.opencontainers.image.source=${{ env.SOURCE_URL }}
-            org.opencontainers.image.version=${{ env.TAG }}
-            org.opencontainers.image.revision=${{ env.REVISION }}
+            org.opencontainers.image.version=${{ env.IMAGE_TAG }}
+            org.opencontainers.image.revision=${{ steps.identity.outputs.revision }}
       - name: Build and push spring-telegram-webhook
+        if: ${{ steps.gate.outputs.push == 'true' }}
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -167,8 +298,8 @@ jobs:
             JAR_STAGE=prebuilt
             MODULE=spring-telegram-webhook
             PORT=5050
-          tags: ${{ env.IMAGE_PREFIX }}/spring-telegram-webhook:${{ env.TAG }}
+          tags: ${{ env.IMAGE_PREFIX }}/spring-telegram-webhook:${{ env.IMAGE_TAG }}
           labels: |
             org.opencontainers.image.source=${{ env.SOURCE_URL }}
-            org.opencontainers.image.version=${{ env.TAG }}
-            org.opencontainers.image.revision=${{ env.REVISION }}
+            org.opencontainers.image.version=${{ env.IMAGE_TAG }}
+            org.opencontainers.image.revision=${{ steps.identity.outputs.revision }}

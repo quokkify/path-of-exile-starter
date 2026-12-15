@@ -1,1 +1,16 @@
 schema_version: 1
+flow: branch
+bump_minor_pre_major: true
+release_types:
+  - "feat"
+  - "fix"
+  - "deps"
+  - "docs"
+  - "perf"
+  - "refactor"
+  - "revert"
+version_files: []
+publish_workflow: ".github/workflows/images.yml"
+publish_permissions:
+  contents: "read"
+  packages: "write"
