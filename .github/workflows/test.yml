@@ -270,9 +270,26 @@ jobs:
           -f tools/docker/docker-compose.ci.yml
           --profile mock down --volumes --remove-orphans
 
+  workflow-scripts:
+    name: "workflow scripts / Test"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the shell steps of the Images workflow
+        run: tools/scripts/ci/test_images_workflow.sh
+
   tests-complete:
     name: Validation pipeline complete
-    needs: [warm-gradle-cache, build, unit-tests, integration-tests]
+    needs:
+      - warm-gradle-cache
+      - build
+      - unit-tests
+      - integration-tests
+      - workflow-scripts
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5

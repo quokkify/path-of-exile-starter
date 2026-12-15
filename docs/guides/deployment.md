@@ -151,7 +151,7 @@ rclone lsd "poe-crypt:"
 
 ### GHCR images
 
-The three images are published by the `Images` workflow after a release tag (it can also be dispatched from the Actions tab with a tag):
+The `Images` workflow publishes three images, always as a set with one tag:
 
 ```text
 ghcr.io/quokkify/path-of-exile-starter/spring-webflux-aggregator:<tag>
@@ -159,9 +159,21 @@ ghcr.io/quokkify/path-of-exile-starter/spring-telegram-webhook:<tag>
 ghcr.io/quokkify/path-of-exile-starter/migrations:<tag>
 ```
 
+- **Release tags `vX.Y.Z`.** Work lands on `dev`. A maintainer cuts a release by running the `Release` workflow on `dev` from the Actions tab: it opens the pull request `Release X.Y.Z` from `release/X.Y.Z` into `main`. Merging it tags the merge commit `vX.Y.Z`, creates the GitHub Release and calls `Images`, which builds the tagged commit and pushes the three images as `vX.Y.Z`. Only after all three are pushed does `Release` open the back-merge of `main` into `dev`. [ci-kit onboarding](../ci-kit.md) describes the release flow in full. Deploy only these tags: `deploy.sh` accepts nothing else.
+- **`dev`.** After every successful `Tests` run for a push to `dev`, the three images of that commit are pushed as `dev`, so `:dev` follows the tip of `dev` once it has passed the tests. A commit that is no longer the tip of `dev` when its run starts, or right before the first push, is skipped with a notice; the newer commit publishes its own images. `:dev` is unreleased code for trying things out, not for production. A `:dev` push never touches a `vX.Y.Z` tag, and a release never moves `:dev`.
+
+Each image carries the labels `org.opencontainers.image.version` (`vX.Y.Z` or `dev`) and `org.opencontainers.image.revision` (the commit it was built from).
+
 First time only, make the three packages public in GitHub: open each package under the organization's Packages, then Package settings, Change visibility, Public. Alternatively keep them private and run `docker login ghcr.io` on the server with a personal access token that only has `read:packages`.
 
-Tags created before this packaging existed are refused by the workflow. If a publish run fails midway, re-run it or dispatch it again for the same tag: it republishes all three images.
+#### When image publishing fails part-way
+
+The three images are pushed one after the other (`migrations`, then `spring-webflux-aggregator`, then `spring-telegram-webhook`), so a failed run can leave a partial set:
+
+- **Release.** Some images exist as `vX.Y.Z` and the rest do not, so `deploy.sh vX.Y.Z` fails at the pull and leaves the running stack untouched. The tag and the GitHub Release exist, the back-merge into `dev` has not started. Re-run the failed jobs of the `Release` run: `publish` builds the tagged commit again and pushes all three images, and the back-merge follows. When the run can no longer be re-run, run `Images` from the Actions tab with the tag instead; it republishes the three images but starts no back-merge, so create the back-merge branch and its pull request by hand as the `create-release-branch` row of [When a job fails](../ci-kit.md#when-a-job-fails) describes. If publishing can never succeed for that commit, release the next patch through a hotfix. Never move or reuse a release tag. Republishing overwrites the existing `vX.Y.Z` images with a rebuild of the same commit.
+- **`dev`.** The `:dev` images briefly come from different commits; compare their `org.opencontainers.image.revision` labels. Re-run the failed `Images` run if the commit is still the tip of `dev` (otherwise it skips), or wait for the next push to `dev`, whose green `Tests` run pushes all three again.
+
+Tags created before this packaging existed are refused by the workflow.
 
 ### Caddy
 
