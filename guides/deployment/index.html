@@ -587,6 +587,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="GHCR images">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#when-image-publishing-fails-part-way" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When image publishing fails part-way
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -983,6 +1000,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="GHCR images">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#when-image-publishing-fails-part-way" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When image publishing fails part-way
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -1386,13 +1420,24 @@ openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> 
 rclone<span class="w"> </span>lsd<span class="w"> </span><span class="s2">"poe-crypt:"</span>
 </code></pre></div>
 <h3 id="ghcr-images">GHCR images<a class="headerlink" href="#ghcr-images" title="Permanent link">&para;</a></h3>
-<p>The three images are published by the <code>Images</code> workflow after a release tag (it can also be dispatched from the Actions tab with a tag):</p>
+<p>The <code>Images</code> workflow publishes three images, always as a set with one tag:</p>
 <div class="highlight"><pre><span></span><code>ghcr.io/quokkify/path-of-exile-starter/spring-webflux-aggregator:&lt;tag&gt;
 ghcr.io/quokkify/path-of-exile-starter/spring-telegram-webhook:&lt;tag&gt;
 ghcr.io/quokkify/path-of-exile-starter/migrations:&lt;tag&gt;
 </code></pre></div>
+<ul>
+<li><strong>Release tags <code>vX.Y.Z</code>.</strong> Work lands on <code>dev</code>. A maintainer cuts a release by running the <code>Release</code> workflow on <code>dev</code> from the Actions tab: it opens the pull request <code>Release X.Y.Z</code> from <code>release/X.Y.Z</code> into <code>main</code>. Merging it tags the merge commit <code>vX.Y.Z</code>, creates the GitHub Release and calls <code>Images</code>, which builds the tagged commit and pushes the three images as <code>vX.Y.Z</code>. Only after all three are pushed does <code>Release</code> open the back-merge of <code>main</code> into <code>dev</code>. <a href="../../ci-kit/">ci-kit onboarding</a> describes the release flow in full. Deploy only these tags: <code>deploy.sh</code> accepts nothing else.</li>
+<li><strong><code>dev</code>.</strong> After every successful <code>Tests</code> run for a push to <code>dev</code>, the three images of that commit are pushed as <code>dev</code>, so <code>:dev</code> follows the tip of <code>dev</code> once it has passed the tests. A commit that is no longer the tip of <code>dev</code> when its run starts, or right before the first push, is skipped with a notice; the newer commit publishes its own images. <code>:dev</code> is unreleased code for trying things out, not for production. A <code>:dev</code> push never touches a <code>vX.Y.Z</code> tag, and a release never moves <code>:dev</code>.</li>
+</ul>
+<p>Each image carries the labels <code>org.opencontainers.image.version</code> (<code>vX.Y.Z</code> or <code>dev</code>) and <code>org.opencontainers.image.revision</code> (the commit it was built from).</p>
 <p>First time only, make the three packages public in GitHub: open each package under the organization's Packages, then Package settings, Change visibility, Public. Alternatively keep them private and run <code>docker login ghcr.io</code> on the server with a personal access token that only has <code>read:packages</code>.</p>
-<p>Tags created before this packaging existed are refused by the workflow. If a publish run fails midway, re-run it or dispatch it again for the same tag: it republishes all three images.</p>
+<h4 id="when-image-publishing-fails-part-way">When image publishing fails part-way<a class="headerlink" href="#when-image-publishing-fails-part-way" title="Permanent link">&para;</a></h4>
+<p>The three images are pushed one after the other (<code>migrations</code>, then <code>spring-webflux-aggregator</code>, then <code>spring-telegram-webhook</code>), so a failed run can leave a partial set:</p>
+<ul>
+<li><strong>Release.</strong> Some images exist as <code>vX.Y.Z</code> and the rest do not, so <code>deploy.sh vX.Y.Z</code> fails at the pull and leaves the running stack untouched. The tag and the GitHub Release exist, the back-merge into <code>dev</code> has not started. Re-run the failed jobs of the <code>Release</code> run: <code>publish</code> builds the tagged commit again and pushes all three images, and the back-merge follows. When the run can no longer be re-run, run <code>Images</code> from the Actions tab with the tag instead; it republishes the three images but starts no back-merge, so create the back-merge branch and its pull request by hand as the <code>create-release-branch</code> row of <a href="../../ci-kit/#when-a-job-fails">When a job fails</a> describes. If publishing can never succeed for that commit, release the next patch through a hotfix. Never move or reuse a release tag. Republishing overwrites the existing <code>vX.Y.Z</code> images with a rebuild of the same commit.</li>
+<li><strong><code>dev</code>.</strong> The <code>:dev</code> images briefly come from different commits; compare their <code>org.opencontainers.image.revision</code> labels. Re-run the failed <code>Images</code> run if the commit is still the tip of <code>dev</code> (otherwise it skips), or wait for the next push to <code>dev</code>, whose green <code>Tests</code> run pushes all three again.</li>
+</ul>
+<p>Tags created before this packaging existed are refused by the workflow.</p>
 <h3 id="caddy">Caddy<a class="headerlink" href="#caddy" title="Permanent link">&para;</a></h3>
 <p>Add this block to the Caddyfile (usually <code>/etc/caddy/Caddyfile</code>), replacing the placeholder domain with yours. It forwards only <code>POST /</code> (Telegram) and <code>GET /health/ping</code> to the webhook and answers <code>404</code> to everything else:</p>
 <div class="highlight"><pre><span></span><code>poe.quokkify.dev<span class="w"> </span><span class="p">{</span>
