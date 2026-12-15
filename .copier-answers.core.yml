@@ -1,5 +1,5 @@
-_commit: v4.6.0
+_commit: v4.6.1
 _src_path: https://github.com/quokkify/ci-kit.git
 module: core
-toolkit_version: v4.6.0
+toolkit_version: v4.6.1
 project_name: my-project
