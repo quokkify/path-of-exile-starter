@@ -8,7 +8,7 @@ archgate = "0.4.0"
 tdlight = "3.5.9+td.1.8.68"
 assertj = "3.27.7"
 # q4j 0.17.0 resolves Allure 3.1.1 at runtime; allure-selenide must match it
-allure-selenide = "3.1.1"
+allure-selenide = "3.2.0"
 
 [libraries]
 q4j-config = { module = "dev.quokkify:config", version.ref = "q4j" }
