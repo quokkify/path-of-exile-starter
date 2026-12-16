@@ -28,13 +28,13 @@ jobs:
       base: ${{ steps.update.outputs.base }}
     steps:
       - name: Check out full repository history
-        uses: quokkify/ci-kit/actions/checkout@v4.6.1
+        uses: quokkify/ci-kit/actions/checkout@v5.0.0
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Set up Python and Copier
-        uses: quokkify/ci-kit/actions/setup-python@v4.6.1
+        uses: quokkify/ci-kit/actions/setup-python@v5.0.0
         with:
           python-version: "3.14"
           package-manager: pip
@@ -124,32 +124,6 @@ jobs:
           ci-kit update --repo . --to "$ref"
           git reset --soft "$base"
 
-          # Copier deliberately preserves files with local edits, even when the
-          # answers already name this ref. Verify the executable release helper
-          # against the selected template revision on every run, including a
-          # same-ref update. Do not overwrite a consumer customization here.
-          helper=".github/scripts/enrich_release_notes.py"
-          release=false
-          if [[ -f .copier-answers.release.yml ]]; then
-            release=true
-          fi
-          if [[ "$release" == "true" && ! -f "$helper" ]]; then
-            printf 'Refusing template update: %s is missing while the release module is installed. Restore the helper, then rerun.\n' "$helper" >&2
-            exit 1
-          fi
-          if [[ -f "$helper" ]]; then
-            template_helper="$(mktemp)"
-            trap 'rm -f "$template_helper"' EXIT
-            git fetch --quiet --depth=1 https://github.com/quokkify/ci-kit.git \
-              "refs/tags/$ref"
-            git show "FETCH_HEAD:modules/release/template/.github/scripts/enrich_release_notes.py.jinja" \
-              > "$template_helper"
-            if ! cmp -s "$template_helper" "$helper"; then
-              printf 'Refusing template update: %s differs from ci-kit %s. Reconcile this project-owned/customized helper with the template, then rerun.\n' "$helper" "$ref" >&2
-              exit 1
-            fi
-          fi
-
           # Stage before checking for changes so Copier-created untracked files
           # are included in the no-op decision.
           git add --all
@@ -185,7 +159,7 @@ jobs:
       contents: write
     steps:
       - name: Check out full repository history
-        uses: quokkify/ci-kit/actions/checkout@v4.6.1
+        uses: quokkify/ci-kit/actions/checkout@v5.0.0
         with:
           fetch-depth: 0
           persist-credentials: false

@@ -31,7 +31,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/release/')
     permissions:
       contents: read
-    uses: quokkify/ci-kit/.github/workflows/release-branch.yml@v4.6.1
+    uses: quokkify/ci-kit/.github/workflows/release-branch.yml@v5.0.0
     with:
       mode: cut
       bump: ${{ inputs.bump }}
@@ -44,7 +44,7 @@ jobs:
     if: startsWith(github.ref, 'refs/heads/release/') && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && !startsWith(github.event.head_commit.message, 'chore(release):'))) && !inputs.dry-run
     permissions:
       contents: read
-    uses: quokkify/ci-kit/.github/workflows/release-branch.yml@v4.6.1
+    uses: quokkify/ci-kit/.github/workflows/release-branch.yml@v5.0.0
     with:
       mode: refresh
       client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
@@ -55,12 +55,12 @@ jobs:
     if: github.event_name == 'pull_request'
     permissions:
       contents: read
-    uses: quokkify/ci-kit/.github/workflows/release-guard.yml@v4.6.1
+    uses: quokkify/ci-kit/.github/workflows/release-guard.yml@v5.0.0
   tag-release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
-    uses: quokkify/ci-kit/.github/workflows/release-tag.yml@v4.6.1
+    uses: quokkify/ci-kit/.github/workflows/release-tag.yml@v5.0.0
     with:
       client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
     secrets:
@@ -82,7 +82,7 @@ jobs:
     if: always() && needs.tag-release.outputs.released == 'true' && (needs.publish.result == 'success' || needs.publish.result == 'skipped')
     permissions:
       contents: read
-    uses: quokkify/ci-kit/.github/workflows/release-back-merge.yml@v4.6.1
+    uses: quokkify/ci-kit/.github/workflows/release-back-merge.yml@v5.0.0
     with:
       tag: ${{ needs.tag-release.outputs.tag }}
       sha: ${{ needs.tag-release.outputs.sha }}
