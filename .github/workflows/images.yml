@@ -217,12 +217,12 @@ jobs:
           echo "revision=$head" >> "$GITHUB_OUTPUT"
       - name: Set up Java and Gradle
         id: java
-        uses: quokkify/ci-kit/actions/setup-java-gradle@f0ff470f3a424f4035774d933f00d906965b6ed2 # v5.1.0
+        uses: quokkify/ci-kit/actions/setup-java-gradle@f557d376e7e346f887ef7dc229064fea56adb20b # v5.2.0
         with:
           java-version: "25"
           dependency-cache-mode: restore
       - name: Build service jars
-        uses: quokkify/ci-kit/actions/gradle-retry@f0ff470f3a424f4035774d933f00d906965b6ed2 # v5.1.0
+        uses: quokkify/ci-kit/actions/gradle-retry@f557d376e7e346f887ef7dc229064fea56adb20b # v5.2.0
         with:
           command: ${{ steps.java.outputs.gradle-command }} :modules:spring-webflux-aggregator:bootJar :modules:spring-telegram-webhook:bootJar --no-daemon --console=plain
       - name: Set up QEMU
