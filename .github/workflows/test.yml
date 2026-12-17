@@ -15,6 +15,8 @@ concurrency:
 
 env:
   CI: true
+  JUNIT_CANARY_VERSION: "0.1.0"
+  JUNIT_CANARY_SHA256: "6fc0f399df9524122dd151afbac27d6095822f8a69ac0d50626711172a9e5fe7"
   GRADLE_OPTS: -Dorg.gradle.console=plain
 
 jobs:
@@ -126,11 +128,22 @@ jobs:
         with:
           command: ${{ steps.java.outputs.gradle-command }} ${{ matrix.module }}:test --no-daemon --warning-mode all --console=plain
       - name: Publish JUnit summary
+        id: junit
         if: ${{ always() }}
         uses: quokkify/ci-kit/actions/junit-step-summary@f557d376e7e346f887ef7dc229064fea56adb20b # v5.2.0
         with:
           junit-paths: ${{ matrix.results_path }}/build/test-results/**/TEST-*.xml
           title: ${{ matrix.name }} test results
+      - name: Compare JUnit canary (shadow)
+        if: ${{ always() }}
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          ACTION_OUTCOME: ${{ steps.junit.outcome }}
+          ACTION_OUTPUTS: ${{ toJSON(steps.junit.outputs) }}
+          JUNIT_PATHS: ${{ matrix.results_path }}/build/test-results/**/TEST-*.xml
+          TITLE: ${{ matrix.name }} test results
+        run: node .github/scripts/junit-canary-shadow.mjs
       - name: Stage Allure results
         if: ${{ always() }}
         env:
@@ -214,11 +227,22 @@ jobs:
           working-directory: ${{ env.RESULTS_PATH }}
           command: ./gradlew test --no-daemon --warning-mode all --console=plain
       - name: Publish JUnit summary
+        id: junit
         if: ${{ always() }}
         uses: quokkify/ci-kit/actions/junit-step-summary@f557d376e7e346f887ef7dc229064fea56adb20b # v5.2.0
         with:
           junit-paths: modules/springless-integration-testng/build/test-results/**/TEST-*.xml
           title: integration test results
+      - name: Compare JUnit canary (shadow)
+        if: ${{ always() }}
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          ACTION_OUTCOME: ${{ steps.junit.outcome }}
+          ACTION_OUTPUTS: ${{ toJSON(steps.junit.outputs) }}
+          JUNIT_PATHS: modules/springless-integration-testng/build/test-results/**/TEST-*.xml
+          TITLE: integration test results
+        run: node .github/scripts/junit-canary-shadow.mjs
       - name: Stage Allure results
         if: ${{ always() }}
         run: |
