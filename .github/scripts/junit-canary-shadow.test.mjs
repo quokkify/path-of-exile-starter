@@ -6,6 +6,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
@@ -87,6 +88,17 @@ test("compares outcome as success against non-success", async t => {
   ]);
 });
 
+test("a canary terminated by a signal counts as a failure", async t => {
+  const { run } = await fixture(t, report() + 'process.kill(process.pid, "SIGTERM");');
+  assert.deepEqual(await run(), [warning + "outcome action=success canary=failure"]);
+});
+
+test("empty composite outputs match a failed canary with no outputs", async t => {
+  const { run } = await fixture(t, "process.exitCode = 2;");
+  const empty = Object.fromEntries(Object.keys(outputs).map(key => [key, ""]));
+  assert.deepEqual(await run({ ACTION_OUTCOME: "failure", ACTION_OUTPUTS: JSON.stringify(empty) }), [match]);
+});
+
 test("empty outputs on both sides match", async t => {
   const { run } = await fixture(t, "process.exitCode = 2;");
   assert.deepEqual(await run({ ACTION_OUTCOME: "failure", ACTION_OUTPUTS: "{}" }), [match]);
@@ -109,8 +121,10 @@ test("digest mismatch is unavailable and never runs the file", async t => {
 });
 
 test("canary timeout is unavailable", async t => {
-  const { run } = await fixture(t, "setTimeout(() => {}, 5000);");
+  const { run, file } = await fixture(t, 'setTimeout(() => writeFileSync("marker", "ran"), 2000);');
   assert.deepEqual(await run({ JUNIT_CANARY_TIMEOUT_MS: "300" }), [unavailable + "canary timed out after 300 ms"]);
+  await delay(2100);
+  await assert.rejects(readFile(file("marker")), { code: "ENOENT" });
 });
 
 test("job outputs and summary stay untouched", async t => {
@@ -136,9 +150,11 @@ test("passes Action inputs and defaults to the canary", async t => {
     writeFileSync("invocation.json", JSON.stringify({ args: process.argv.slice(2), env: process.env }));
   `);
   const inputs = { JUNIT_PATHS: "results/*.xml", TITLE: "Unit tests" };
-  assert.deepEqual(await run(inputs), [match]);
+  const privateEnv = { GITHUB_TOKEN: "test-only", GITHUB_ENV: file("env"), NODE_OPTIONS: "--no-warnings" };
+  assert.deepEqual(await run({ ...inputs, ...privateEnv }), [match]);
   const invocation = JSON.parse(await readFile(file("invocation.json"), "utf8"));
   assert.deepEqual(invocation.args, ["junit", "summary", "--format", "github"]);
+  for (const key of Object.keys(privateEnv)) assert.equal(Object.hasOwn(invocation.env, key), false, key);
   const { GITHUB_OUTPUT, GITHUB_STEP_SUMMARY, ...rest } = invocation.env;
   assert.ok(GITHUB_OUTPUT && GITHUB_STEP_SUMMARY);
   assert.notEqual(GITHUB_OUTPUT, env.GITHUB_OUTPUT);

@@ -67,12 +67,13 @@ async function execute(dir, bytes, timeout, action, logs) {
       },
       timeout,
       killSignal: "SIGKILL",
+      maxBuffer: 8 * 1024 * 1024,
     });
     logs.push(result.stdout, result.stderr);
   } catch (error) {
     logs.push(error.stdout, error.stderr);
     if (error.killed && error.signal === "SIGKILL") return unavailable(`canary timed out after ${timeout} ms`);
-    if (typeof error.code !== "number") throw error;
+    if (typeof error.code !== "number" && !error.signal) throw error;
     outcome = "failure";
   }
 
@@ -109,7 +110,8 @@ async function shadow(logs) {
     }
     bytes = new Uint8Array(await response.arrayBuffer());
   } catch (error) {
-    return unavailable(`download failed (${error.message})`);
+    const code = error.cause?.code;
+    return unavailable(`download failed (${error.message}${code ? ": " + code : ""})`);
   }
   if (createHash("sha256").update(bytes).digest("hex") !== env.JUNIT_CANARY_SHA256) {
     return unavailable("digest mismatch");
